@@ -36,6 +36,9 @@ body{background:#0b0506}
 .acts{display:flex;gap:16px;flex-wrap:wrap}
 #a{align-items:center;text-align:center;justify-content:flex-end;padding-bottom:9vh}
 #a p{font-family:var(--font-cond);font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#e2d9d3}
+/* the one way in: a real button under the cue */
+.entry-btn{pointer-events:auto;margin-top:22px;padding:13px 26px;font-size:13px}
+.entry-btn:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .bar{width:120px;height:2px;background:rgba(255,255,255,.18);margin:14px auto 0;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
 .nums{display:flex;gap:clamp(24px,7vw,120px);flex-wrap:wrap}
@@ -65,12 +68,24 @@ body{background:#0b0506}
 @media(max-height:560px){.ways{display:none}}
 /* old events section (restored) */
 .after{position:relative;z-index:2;background:#0e0d0d}
-.events-also-ran{margin-top:2.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.events-also-label{font-size:.7rem;letter-spacing:.12em;color:rgba(255,255,255,.35);white-space:nowrap;flex-shrink:0}
-.events-also-list{display:flex;flex-wrap:wrap;gap:.5rem}
-.events-also-chip{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.12);border-radius:2px;padding:4px 8px;white-space:nowrap;transition:color .2s,border-color .2s}
-.events-also-chip:hover{color:rgba(255,255,255,.85);border-color:rgba(227,27,35,.5)}
+/* the rest of the year: every other archived event, compact and scannable */
+.events-more{margin-top:clamp(20px,3vw,34px);padding-top:clamp(14px,2vw,22px);border-top:1px solid rgba(255,255,255,.08)}
+.events-more-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.events-more-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+.events-more-count{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(227,27,35,.9)}
+.events-more-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:2px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.05)}
+.ev-tile{position:relative;display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 15px 15px;background:#181616;text-decoration:none;color:inherit;transition:background .3s}
+.ev-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);transform:scaleY(0);transform-origin:top;transition:transform .35s var(--ease-out-expo)}
+.ev-tile:hover,.ev-tile:focus-visible{background:#211d1d}
+.ev-tile:hover::before,.ev-tile:focus-visible::before{transform:scaleY(1)}
+.ev-tile-meta{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.ev-tile-name{font-family:var(--font-cond);font-weight:700;font-size:15px;line-height:1.15;letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.ev-tile-place{font-size:11px;font-weight:300;line-height:1.35;color:rgba(255,255,255,.42)}
+.events-more-link{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:2px;transition:color .2s,border-color .2s}
+.events-more-link:hover{color:#fff;border-color:var(--red)}
+@media(max-width:560px){.events-more-grid{grid-template-columns:1fr 1fr}.ev-tile{padding:12px 11px}.ev-tile-name{font-size:13px}.ev-tile-place{display:none}}
 .event-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#events-preview{scroll-margin-top:calc(var(--nav-h) + 16px)}
 </style>
 </head>
 <body>
@@ -110,6 +125,7 @@ body{background:#0b0506}
   <div class="sc" id="a">
     <p class="px" id="hud">Assembling</p>
     <div class="bar px"><i id="hudbar"></i></div>
+    <button type="button" class="btn-primary entry-btn px" id="enter-btn"><span>Enter the site</span></button>
   </div>
 
   <div class="sc" id="b">
@@ -218,11 +234,24 @@ body{background:#0b0506}
           </div>
         </article>
       </div>
-      <div class="events-also-ran">
-        <span class="mono events-also-label">ALSO THIS YEAR:</span>
-        <div class="events-also-list">
-          <span class="events-also-chip">ROS2 Tutorial</span><span class="events-also-chip">Big Hero 6 Movie Night</span><span class="events-also-chip">SolidWorks CSWA &amp; CSWP</span><span class="events-also-chip">Mech Bull Night</span><span class="events-also-chip">Valentine's Day w/ MECU</span>
+      <div class="events-more">
+        <div class="events-more-head">
+          <span class="events-more-label">Also this year</span>
+          <span class="events-more-count">MCU runs 20+ events a year · the archive below shows the 13 logged so far</span>
         </div>
+        <ul class="events-more-grid">
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2026 · Social</span><span class="ev-tile-name">Rocket League RBGH</span><span class="ev-tile-place">Red Bull Gaming Hub, TMU</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2026 · Workshop</span><span class="ev-tile-name">International Design Team Showcase</span><span class="ev-tile-place">TMU Design Team Garage</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Social</span><span class="ev-tile-name">Mech Bull Night</span><span class="ev-tile-place">Gould Street, TMU</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">Sumobot Competition</span><span class="ev-tile-place">TMU Engineering Lab</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">PCB Soldering Workshop</span><span class="ev-tile-place">Kerr Hall Engineering Lab</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">Arduino Workshop</span><span class="ev-tile-place">TMU Engineering Lab</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">SolidWorks Beginner, CSWA &amp; CSWP</span><span class="ev-tile-place">TMU Engineering Labs</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">ROS2 Tutorial</span><span class="ev-tile-place">TMU Engineering</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Social</span><span class="ev-tile-name">Valentine's Day Event w/ MECU</span><span class="ev-tile-place">TMU Campus</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Social</span><span class="ev-tile-name">Big Hero 6 Movie Night</span><span class="ev-tile-place">TMU Campus</span></a></li>
+        </ul>
+        <a class="events-more-link" href="events.html">Open the full archive →</a>
       </div>
     </div>
   </section>
@@ -268,16 +297,27 @@ body{background:#0b0506}
   var S=[['b',.10,.33,.07],['c',.36,.50,.1],['d',.53,.82,.085],['e',.84,1,.07,1]].map(function(s){
     var el=document.getElementById(s[0]);return{el:el,a:s[1],b:s[2],step:s[3],keep:s[4],k:[].slice.call(el.querySelectorAll('.px'))}});
   var A=document.getElementById('a'), hud=document.getElementById('hud'), bar=document.getElementById('hudbar'), aK=[].slice.call(A.querySelectorAll('.px'));
+  var t0=performance.now();
   window.__scene={p:0,t:0,placed:0,total:1};
+
+  /* one clear way in: the button jumps to the events section */
+  var enterBtn=document.getElementById('enter-btn');
+  if(enterBtn)enterBtn.addEventListener('click',function(){
+    var target=document.getElementById('events-preview');
+    if(target){target.scrollIntoView()}else{scrollTo(0,story.offsetHeight)}
+  });
+
   function put(e,v,up){e.style.opacity=v;e.style.transform='translate3d(0,'+up+'px,0) scale('+(.94+.06*v)+')'}
   function tick(){
     var h=story.offsetHeight-innerHeight, p=clamp(scrollY/h,0,1), W=window.__scene; W.p=p;
-    var done=W.placed>=W.total, t=W.t;
+    /* the cue runs on its own clock, so it shows even if the 3D never loads */
+    var elapsed=(performance.now()-t0)/1000;
+    var done=W.total>1?W.placed>=W.total:elapsed>2.4, t=Math.max(W.t,elapsed);
     var av=clamp(ss(.2,.6,t)*(1-ss(.025,.09,p)),0,1);
     A.style.visibility=av>.01?'visible':'hidden';
     aK.forEach(function(e){put(e,av,(1-av)*20)});
     hud.textContent=done?'MCU online. Scroll to enter':'Assembling '+W.placed+' / '+W.total;
-    bar.style.transform='scaleX('+clamp(W.placed/W.total,0,1)+')';
+    bar.style.transform='scaleX('+(done?1:clamp(W.placed/W.total,0,1))+')';
     S.forEach(function(s){
       var q=(p-s.a)/(s.b-s.a), on=q>-.02&&q<1.04; s.el.style.visibility=on?'visible':'hidden'; if(!on)return;
       var out=s.keep?0:ss(.84,.99,q);
