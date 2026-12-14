@@ -2,12 +2,13 @@
    MCU — TEAM PAGE
    Reads window.MCU_TEAM and window.MCU_SECTIONS (team.html).
 
-   One plain page: a heading, then each team as its own section
-   with its members in a grid. Name and role are always on screen.
-   Native <details> holds the bio, so nothing needs JavaScript
-   to read a person's name or role.
+   Each team is its own section, with its members in a centred row
+   of cards. A card shows only the person: their photo (or initials)
+   and their name and role. Clicking a card opens the profile overlay.
 
-   No canvas, no scroll pinning, no drag, no overlays.
+   The overlay is a native <dialog>: Escape closes it, the backdrop
+   closes it, and the two arrows (or the arrow keys) step through the
+   whole team in page order. No canvas, no scroll pinning, no drag.
    ══════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -17,8 +18,9 @@
   if (!TEAM.length || !SECTIONS.length) return;
 
   var IMG = 'assets/images/';
-  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var doc = document;
 
+  function $(s, r) { return (r || doc).querySelector(s); }
   function pad(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -36,7 +38,6 @@
       id: c.id,
       label: c.label,
       sub: c.sub || '',
-      royal: !!c.royal,
       members: TEAM.filter(function (p) {
         return (c.g && c.g.indexOf(p.g) > -1) ||
                (c.port && p.port && c.port.indexOf(p.port) > -1);
@@ -46,6 +47,18 @@
 
   if (!GROUPS.length) return;
 
+  /* one flat list in page order: the overlay arrows walk this.
+     A member can sit in more than one team, so each card is its own
+     entry: the entry knows the team it was clicked from. */
+  var ORDER = [];
+  GROUPS.forEach(function (c) {
+    c.members = c.members.map(function (p) {
+      var e = { p: p, team: c.label, i: ORDER.length };
+      ORDER.push(e);
+      return e;
+    });
+  });
+
   /* ───────── cards ─────────
      Every portrait sits on a real placeholder: the member's initials on the
      MCU dark/red gradient, same box as the photo. It shows whenever a member
@@ -53,21 +66,21 @@
   function ph(p) {
     return '<span class="tm-ph" aria-hidden="true"><span>' + esc(initials(p.n)) + '</span></span>';
   }
-
-  function photo(p) {
+  function pic(p, cls) {
     if (!p.p) return '';
-    return '<img src="' + IMG + esc(p.p) + '" alt="' + esc(p.n) + '" loading="lazy" decoding="async" onerror="this.remove()">';
+    return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + IMG + esc(p.p) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">';
   }
 
-  function cardHTML(p) {
-    return '<article class="tm-card">' +
-      '<div class="tm-card-photo">' + ph(p) + photo(p) + '</div>' +
-      '<div class="tm-card-body">' +
-        '<p class="tm-card-role">' + esc(p.r || 'Member') + '</p>' +
-        '<h3 class="tm-card-name">' + esc(p.n) + '</h3>' +
-        (p.b ? '<details class="tm-card-bio"><summary>Bio</summary><p>' + esc(p.b) + '</p></details>' : '') +
-      '</div>' +
-    '</article>';
+  function cardHTML(e) {
+    var p = e.p;
+    return '<button class="tm-card" type="button" data-i="' + e.i + '" aria-haspopup="dialog">' +
+      '<span class="tm-card-photo">' + ph(p) + pic(p, 'tm-card-img') + '</span>' +
+      '<span class="tm-card-body">' +
+        '<span class="tm-card-name">' + esc(p.n) + '</span>' +
+        '<span class="tm-card-role">' + esc(p.r || 'Member') + '</span>' +
+      '</span>' +
+      '<span class="tm-card-shine" aria-hidden="true"></span>' +
+    '</button>';
   }
 
   function sectionHTML(c) {
@@ -95,10 +108,95 @@
     }).join('');
   }
 
-  [].forEach.call(document.querySelectorAll('[data-team-count]'), function (el) {
+  [].forEach.call(doc.querySelectorAll('[data-team-count]'), function (el) {
     el.textContent = TEAM.length;
   });
-  [].forEach.call(document.querySelectorAll('[data-section-count]'), function (el) {
+  [].forEach.call(doc.querySelectorAll('[data-section-count]'), function (el) {
     el.textContent = pad(GROUPS.length);
   });
+
+  /* ══════════════ PROFILE OVERLAY ══════════════ */
+  var X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var AL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var AR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
+  var modal = doc.createElement('dialog');
+  modal.className = 'tm-modal';
+  modal.setAttribute('aria-labelledby', 'tm-modal-name');
+  modal.innerHTML =
+    '<div class="tm-modal-shell">' +
+      '<div class="tm-modal-card">' +
+        '<button class="tm-modal-x" type="button" aria-label="Close">' + X + '</button>' +
+        '<div class="tm-modal-photo"></div>' +
+        '<div class="tm-modal-info">' +
+          '<p class="tm-modal-team"></p>' +
+          '<h2 class="tm-modal-name" id="tm-modal-name"></h2>' +
+          '<p class="tm-modal-role"></p>' +
+          '<p class="tm-modal-bio"></p>' +
+        '</div>' +
+      '</div>' +
+      '<button class="tm-modal-nav tm-modal-prev" type="button" aria-label="Previous person">' + AL + '</button>' +
+      '<button class="tm-modal-nav tm-modal-next" type="button" aria-label="Next person">' + AR + '</button>' +
+    '</div>';
+  doc.body.appendChild(modal);
+
+  var mCard = $('.tm-modal-card', modal);
+  var mPhoto = $('.tm-modal-photo', modal);
+  var mTeam = $('.tm-modal-team', modal);
+  var mName = $('.tm-modal-name', modal);
+  var mRole = $('.tm-modal-role', modal);
+  var mBio = $('.tm-modal-bio', modal);
+  var cur = 0, opener = null;
+
+  function render(i, dx) {
+    cur = (i + ORDER.length) % ORDER.length;
+    var e = ORDER[cur], p = e.p;
+    mPhoto.innerHTML = ph(p) + (p.p ? '<img src="' + IMG + esc(p.p) + '" alt="' + esc(p.n) + '" decoding="async" onerror="this.remove()">' : '');
+    mTeam.textContent = e.team;
+    mName.textContent = p.n;
+    mRole.textContent = p.r || 'Member';
+    mBio.textContent = p.b || '';
+    mBio.hidden = !p.b;
+    mCard.style.setProperty('--dx', (dx || 0) + 'px');
+    mCard.style.animation = 'none';
+    void mCard.offsetWidth;
+    mCard.style.animation = '';
+  }
+
+  function openModal(i, from) {
+    opener = from || null;
+    render(i, 0);
+    if (!modal.open) modal.showModal();
+    doc.documentElement.classList.add('tm-lock');
+    $('.tm-modal-x', modal).focus({ preventScroll: true });
+  }
+
+  function closeModal() { if (modal.open) modal.close(); }
+  function step(d) { render(cur + d, d > 0 ? 30 : -30); }
+
+  modal.addEventListener('click', function (e) {
+    if (e.target.closest('.tm-modal-next')) { step(1); return; }
+    if (e.target.closest('.tm-modal-prev')) { step(-1); return; }
+    if (e.target.closest('.tm-modal-x')) { closeModal(); return; }
+    if (!e.target.closest('.tm-modal-card')) closeModal();  /* backdrop click */
+  });
+
+  modal.addEventListener('close', function () {
+    doc.documentElement.classList.remove('tm-lock');
+    if (opener) opener.focus({ preventScroll: true });
+  });
+
+  doc.addEventListener('keydown', function (e) {
+    if (!modal.open) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+
+  if (body) {
+    body.addEventListener('click', function (e) {
+      var b = e.target.closest('.tm-card');
+      if (!b) return;
+      openModal(parseInt(b.getAttribute('data-i'), 10) || 0, b);
+    });
+  }
 })();

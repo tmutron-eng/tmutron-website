@@ -106,12 +106,9 @@
     $$('.folder', foldersEl).forEach(bindFolder);
 
     /* computed numbers come from the data array, curated ones from MCU_HIGHLIGHTS */
-    var fy = years[0], ly = years[years.length - 1];
     var tournaments = EV.filter(function (e) { return e.tournament; }).length;
-    var left = [{ num: by[fy].length, label: 'events in ' + fy }];
-    var right = [];
-    if (ly !== fy) right.push({ num: by[ly].length, label: 'events in ' + ly });
-    right.push({ num: EV.length, label: 'files in the archive' });
+    var left = [];
+    var right = [{ num: EV.length, label: 'files in the archive' }];
     if (tournaments) right.push({ num: tournaments, label: 'gaming tournaments' });
     HL.forEach(function (h) { (h.side === 'r' ? right : left).push(h); });
     colL.innerHTML = left.map(chipHTML).join('');

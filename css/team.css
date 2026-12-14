@@ -41,15 +41,6 @@
   color: var(--red);
   text-shadow: 0 0 42px rgba(227,27,35,0.45), 0 0 12px rgba(227,27,35,0.3);
 }
-.tm-hero-sub {
-  margin-top: clamp(16px, 2.2vw, 22px);
-  max-width: 60ch;
-  font-size: clamp(14px, 1.2vw, 16px);
-  font-weight: 300; line-height: 1.65;
-  color: rgba(255,255,255,0.66);
-}
-.tm-hero-sub b { font-weight: 500; color: #fff; }
-
 .tm-jump {
   display: flex; flex-wrap: wrap; gap: 8px;
   margin-top: clamp(20px, 3vw, 30px);
@@ -100,20 +91,46 @@
   text-align: right;
 }
 
+/* A centred grid per team: cards wrap, so a big team gets two rows.
+   Every card is a button, so the name and role read at a glance and the
+   whole card opens the profile overlay. The surface borrows the contact
+   page cards: glass gradient, accent edge, deep soft shadow. */
 .tm-cards {
-  display: grid; gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: clamp(16px, 1.9vw, 28px);
 }
 .tm-card {
   position: relative;
+  flex: 0 1 clamp(160px, 21vw, 236px);
   display: flex; flex-direction: column;
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.08);
-  transition: border-color 0.25s, background 0.25s, transform 0.25s var(--ease-out-expo);
+  margin: 0; padding: 0; border: 0;
+  border-radius: 22px; overflow: hidden;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(120% 62% at 50% -6%, rgba(227,27,35,0.28), rgba(227,27,35,0) 64%),
+    linear-gradient(168deg, rgba(255,255,255,0.075), rgba(255,255,255,0.02) 40%, #140d0d 78%, #0a0606);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.14),
+    inset 0 -34px 54px -38px rgba(0,0,0,0.9),
+    0 26px 54px -32px rgba(0,0,0,0.94),
+    0 0 44px -18px rgba(227,27,35,0.32);
+  transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s;
 }
-.tm-card:hover { border-color: rgba(227,27,35,0.45); background: rgba(255,255,255,0.04); }
+/* accent edge, painted once */
+.tm-card::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; border-radius: 22px; padding: 1px;
+  background: conic-gradient(from 205deg,
+    transparent 0 40%,
+    rgba(255,255,255,0.55) 54%,
+    rgba(227,27,35,0.95) 63%,
+    transparent 74% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0.3; pointer-events: none; transition: opacity 0.4s;
+}
 .tm-card-photo {
-  position: relative; width: 100%;
+  position: relative; display: block; width: 100%;
   aspect-ratio: 4 / 5;
   background: #17110f;
   overflow: hidden;
@@ -123,45 +140,51 @@
   width: 100%; height: 100%;
   object-fit: cover; object-position: 50% 20%;
   display: block;
-  filter: saturate(0.95) contrast(1.03);
+  filter: saturate(0.98) contrast(1.03);
+  transition: transform 0.7s var(--ease-out-expo);
 }
 .tm-card-photo::after {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(180deg, transparent 58%, rgba(6,3,4,0.85));
+  background: linear-gradient(180deg, transparent 56%, rgba(6,3,4,0.72));
 }
 .tm-card-body {
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 12px 13px 14px;
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 13px 14px 16px;
 }
 .tm-card-role {
+  order: -1;
   font-family: var(--font-mono);
-  font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--red);
+  font-size: 8.5px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--red-light);
 }
 .tm-card-name {
   font-family: var(--font-cond); font-weight: 700;
-  font-size: 17px; line-height: 1.15; letter-spacing: 0.02em;
+  font-size: clamp(17px, 1.5vw, 20px); line-height: 1.12; letter-spacing: 0.02em;
   color: #fff;
 }
-.tm-card-bio { margin-top: 6px; }
-.tm-card-bio summary {
-  font-family: var(--font-mono);
-  font-size: 8.5px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: rgba(255,255,255,0.42);
-  cursor: pointer;
-  list-style: none;
+/* the shine that sweeps across on hover */
+.tm-card-shine {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: linear-gradient(102deg, transparent 30%, rgba(255,255,255,0.16) 46%, rgba(255,255,255,0.05) 55%, transparent 68%);
+  transform: translate3d(-130%, 0, 0); opacity: 0;
+  transition: transform 0.95s var(--ease-out-expo), opacity 0.3s;
 }
-.tm-card-bio summary::-webkit-details-marker { display: none; }
-.tm-card-bio summary::before { content: "+ "; }
-.tm-card-bio[open] summary::before { content: "– "; }
-.tm-card-bio summary:hover,
-.tm-card-bio[open] summary { color: var(--red-light); }
-.tm-card-bio summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.tm-card-bio p {
-  margin-top: 7px;
-  font-size: 12.5px; font-weight: 300; line-height: 1.55;
-  color: rgba(255,255,255,0.62);
+@media (hover: hover) {
+  .tm-card:hover {
+    transform: translateY(-9px) scale(1.018);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.2),
+      inset 0 -34px 54px -38px rgba(0,0,0,0.9),
+      0 44px 76px -32px rgba(0,0,0,0.98),
+      0 0 72px -12px rgba(227,27,35,0.5);
+  }
+  .tm-card:hover::before { opacity: 0.95; }
+  .tm-card:hover .tm-card-shine { opacity: 1; transform: translate3d(130%, 0, 0); }
+  .tm-card:hover .tm-card-photo img { transform: scale(1.045); }
 }
+.tm-card:active { transform: translateY(-4px) scale(1.004); }
+.tm-card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
 .tm-ns { color: rgba(255,255,255,0.6); font-size: 14px; }
 
@@ -368,11 +391,12 @@
 @media (max-width: 760px) {
   .tm-hero { padding-top: calc(var(--nav-h) + 44px); }
   .tm-block-head span { text-align: left; }
-  .tm-cards { gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .tm-card-body { padding: 10px 11px 12px; }
+  .tm-cards { gap: 12px; }
+  .tm-card { flex: 0 1 160px; border-radius: 18px; }
+  .tm-card::before { border-radius: 18px; }
+  .tm-card-body { padding: 11px 12px 13px; }
   .tm-card-name { font-size: 15px; }
-  .tm-card-role { font-size: 8.5px; }
-  .tm-card-bio p { font-size: 12px; }
+  .tm-card-role { font-size: 8px; }
 
   .tm-open { padding: clamp(70px, 16vw, 100px) 0; }
   .tm-open-panel { padding: 24px 20px; }
@@ -381,6 +405,155 @@
   .tm-open-acts .btn-ghost { justify-content: center; }
 }
 
+/* ══════════════ PROFILE OVERLAY ══════════════
+   Native <dialog> in the top layer: Escape and the backdrop close it.
+   Arrows step through the whole team without closing. */
+html.tm-lock,
+html.tm-lock body { overflow: hidden; }
+
+.tm-modal {
+  position: fixed; inset: 0; z-index: 120;
+  width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+  margin: 0; padding: 0; border: 0; background: transparent;
+  overflow: auto; overscroll-behavior: contain;
+  color: #fff;
+}
+.tm-modal::backdrop {
+  background: rgba(5,2,3,0.84);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+.tm-modal-shell {
+  min-height: 100%;
+  display: grid; place-items: center;
+  padding: clamp(18px, 4vw, 48px) clamp(58px, 9vw, 124px);
+}
+
+.tm-modal-card {
+  position: relative;
+  width: min(860px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(22px, 3vw, 40px);
+  padding: clamp(18px, 2.4vw, 30px);
+  border-radius: 26px; overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(227,27,35,0.34), rgba(227,27,35,0) 62%),
+    linear-gradient(168deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025) 38%, #140d0d 76%, #0a0606);
+  border: 1px solid rgba(227,27,35,0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.16),
+    0 60px 120px -50px rgba(0,0,0,1),
+    0 0 100px -30px rgba(227,27,35,0.4);
+  animation: tm-pop 0.5s var(--ease-out-expo) both;
+}
+@keyframes tm-pop {
+  from { opacity: 0; transform: translate3d(var(--dx, 0px), 18px, 0) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.tm-modal-photo {
+  position: relative; width: 100%;
+  min-height: 300px;
+  border-radius: 18px; overflow: hidden;
+  background: #17110f;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1), 0 30px 60px -40px #000;
+}
+.tm-modal-photo img {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 22%;
+  display: block;
+  filter: saturate(1.02) contrast(1.03);
+}
+
+.tm-modal-info {
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 8px; min-width: 0;
+  padding: 6px clamp(38px, 4vw, 46px) 6px 0;
+}
+.tm-modal-team {
+  font-family: var(--font-mono);
+  font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+}
+.tm-modal-name {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(34px, 4.2vw, 58px);
+  line-height: 0.92; letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0 10px 44px rgba(0,0,0,0.6);
+}
+.tm-modal-role {
+  font-family: var(--font-cond); font-weight: 700;
+  font-size: clamp(13px, 1.3vw, 16px);
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--red-light);
+}
+.tm-modal-bio {
+  margin-top: 8px; padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  max-width: 54ch;
+  font-size: clamp(13.5px, 1.15vw, 15.5px);
+  font-weight: 300; line-height: 1.7;
+  color: rgba(255,255,255,0.72);
+}
+
+.tm-modal-x {
+  position: absolute; top: 12px; right: 12px; z-index: 6;
+  width: 36px; height: 36px; display: grid; place-items: center;
+  cursor: pointer; color: #fff;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.tm-modal-x:hover { background: rgba(227,27,35,0.6); border-color: transparent; transform: rotate(90deg); }
+.tm-modal-x:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.tm-modal-nav {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 7;
+  width: 52px; height: 52px; display: grid; place-items: center;
+  cursor: pointer; color: #fff;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(12,7,8,0.72);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+.tm-modal-prev { left: clamp(10px, 3vw, 34px); }
+.tm-modal-next { right: clamp(10px, 3vw, 34px); }
+@media (hover: hover) {
+  .tm-modal-nav:hover {
+    background: rgba(227,27,35,0.62);
+    border-color: transparent;
+    transform: translateY(-50%) scale(1.06);
+  }
+}
+.tm-modal-nav:active { transform: translateY(-50%) scale(0.96); }
+.tm-modal-nav:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .tm-modal-shell { padding: 16px 16px 88px; }
+  .tm-modal-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 14px;
+    border-radius: 20px;
+  }
+  .tm-modal-photo { aspect-ratio: 1 / 1; min-height: 0; max-height: 30vh; margin: 0 auto; width: min(100%, 340px); }
+  .tm-modal-info { padding: 0 6px 4px; gap: 6px; }
+  .tm-modal-name { font-size: clamp(30px, 9vw, 42px); }
+  .tm-modal-bio { font-size: 14px; }
+  .tm-modal-x { top: 10px; right: 10px; }
+  .tm-modal-nav { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); transform: none; width: 46px; height: 46px; }
+  .tm-modal-prev { left: calc(50% - 56px); }
+  .tm-modal-next { right: calc(50% - 56px); }
+  .tm-modal-nav:active { transform: scale(0.96); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tm-card { transition: none; }
+  .tm-card-shine { display: none; }
+  .tm-modal-card { animation: none; }
 }
+

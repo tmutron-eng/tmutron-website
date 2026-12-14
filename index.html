@@ -36,9 +36,6 @@ body{background:#0b0506}
 .acts{display:flex;gap:16px;flex-wrap:wrap}
 #a{align-items:center;text-align:center;justify-content:flex-end;padding-bottom:9vh}
 #a p{font-family:var(--font-cond);font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#e2d9d3}
-/* the one way in: a real button under the cue */
-.entry-btn{pointer-events:auto;margin-top:22px;padding:13px 26px;font-size:13px}
-.entry-btn:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .bar{width:120px;height:2px;background:rgba(255,255,255,.18);margin:14px auto 0;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
 .nums{display:flex;gap:clamp(24px,7vw,120px);flex-wrap:wrap}
@@ -85,7 +82,6 @@ body{background:#0b0506}
 .events-more-link:hover{color:#fff;border-color:var(--red)}
 @media(max-width:560px){.events-more-grid{grid-template-columns:1fr 1fr}.ev-tile{padding:12px 11px}.ev-tile-name{font-size:13px}.ev-tile-place{display:none}}
 .event-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#events-preview{scroll-margin-top:calc(var(--nav-h) + 16px)}
 </style>
 </head>
 <body>
@@ -125,7 +121,6 @@ body{background:#0b0506}
   <div class="sc" id="a">
     <p class="px" id="hud">Assembling</p>
     <div class="bar px"><i id="hudbar"></i></div>
-    <button type="button" class="btn-primary entry-btn px" id="enter-btn"><span>Enter the site</span></button>
   </div>
 
   <div class="sc" id="b">
@@ -142,7 +137,7 @@ body{background:#0b0506}
     <div class="px scrim c"></div>
     <div class="nums">
       <div class="px"><b>300+</b><span>active members</span></div>
-      <div class="px"><b>10+</b><span>events a year</span></div>
+      <div class="px"><b>20+</b><span>events a year</span></div>
       <div class="px"><b>2025</b><span>the year we started</span></div>
     </div>
   </div>
@@ -299,13 +294,6 @@ body{background:#0b0506}
   var A=document.getElementById('a'), hud=document.getElementById('hud'), bar=document.getElementById('hudbar'), aK=[].slice.call(A.querySelectorAll('.px'));
   var t0=performance.now();
   window.__scene={p:0,t:0,placed:0,total:1};
-
-  /* one clear way in: the button jumps to the events section */
-  var enterBtn=document.getElementById('enter-btn');
-  if(enterBtn)enterBtn.addEventListener('click',function(){
-    var target=document.getElementById('events-preview');
-    if(target){target.scrollIntoView()}else{scrollTo(0,story.offsetHeight)}
-  });
 
   function put(e,v,up){e.style.opacity=v;e.style.transform='translate3d(0,'+up+'px,0) scale('+(.94+.06*v)+')'}
   function tick(){
@@ -472,7 +460,7 @@ function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/
 addEventListener('resize',resize); resize();
 let mx=0,my=0; addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 let lenis=null;
-if(!reduce){try{const m=await import('https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs');lenis=new m.default({smoothWheel:true})}catch(e){}}
+if(!reduce){try{const m=await import('https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs');lenis=new m.default({smoothWheel:true,wheelMultiplier:.55,lerp:.075})}catch(e){}}
 
 /* ---------- loop ---------- */
 let last=performance.now(), time=0, t0=null, pc=0, started=false, built=false;
