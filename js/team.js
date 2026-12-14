@@ -109,9 +109,9 @@
       paths.map(function (d) { return '<path pathLength="100" d="' + d + '"/>'; }).join('') +
       '</svg>';
   }
-  var RUN_CARD = runSVG(264, 96, ['M100 86H208V72H248', 'M264 46H242V68H214']);
-  var RUN_SECTION = runSVG(1200, 420, ['M0 70H300V112H620', 'M1200 360H940V306H720', 'M620 112H780V70H1080']);
-  var RUN_MODAL = runSVG(1000, 600, ['M0 26H300V50H560', 'M1000 74H860V96H760']);
+  var RUN_CARD = runSVG(264, 96, ['M264 60H240V84H208', 'M168 90H226V82H252']);
+  var RUN_SECTION = runSVG(1200, 420, ['M0 66H320V108H640', 'M1200 362H940V310H720', 'M1200 92H920V148H700']);
+  var RUN_MODAL = runSVG(1000, 600, ['M0 30H340V56H620', 'M1000 30H740V56H660']);
 
   function cardHTML(e) {
     var p = e.p;

@@ -12,7 +12,7 @@
 /* ══════════════ HEADING ══════════════ */
 .tm-hero {
   /* the trace drawing, filled by the still layer and by the light pass */
-  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 520' width='1200' height='520' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='2'><path d='M0 60H380V108H600'/><path d='M1200 90H980V150H840'/><path d='M600 108V170H720'/><path d='M1200 300H1020V250H840'/><path d='M1200 430H960V380H820'/><circle cx='380' cy='60' r='6' fill='white' stroke='none'/><circle cx='600' cy='108' r='6' fill='white' stroke='none'/><circle cx='720' cy='170' r='6' fill='white' stroke='none'/><circle cx='980' cy='90' r='6' fill='white' stroke='none'/><circle cx='840' cy='150' r='6' fill='white' stroke='none'/><circle cx='1020' cy='300' r='6' fill='white' stroke='none'/><circle cx='840' cy='250' r='6' fill='white' stroke='none'/><circle cx='960' cy='430' r='6' fill='white' stroke='none'/><circle cx='820' cy='380' r='6' fill='white' stroke='none'/><rect x='594' y='102' width='13' height='13' fill='white' stroke='none'/><rect x='814' y='374' width='13' height='13' fill='white' stroke='none'/></svg>");
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 520' width='1200' height='520' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='1'><path d='M0 96H420V150H760'/><path d='M1200 128H980V196H700'/><path d='M520 320H860V268H1040'/><path d='M1200 404H900V344H660'/><circle cx='420' cy='96' r='2.6' fill='white' stroke='none'/><circle cx='760' cy='150' r='2.6' fill='white' stroke='none'/><circle cx='980' cy='128' r='2.6' fill='white' stroke='none'/><circle cx='700' cy='196' r='2.6' fill='white' stroke='none'/><circle cx='520' cy='320' r='2.6' fill='white' stroke='none'/><circle cx='1040' cy='268' r='2.6' fill='white' stroke='none'/><circle cx='900' cy='404' r='2.6' fill='white' stroke='none'/><circle cx='660' cy='344' r='2.6' fill='white' stroke='none'/></svg>");
   --tm-wire-size: 100% 100%;
   --tm-wire-pos: 50% 50%;
   position: relative;
@@ -26,9 +26,8 @@
 /* wiring behind the title, far enough back to keep the title the clearest thing */
 .tm-hero::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: color-mix(in srgb, var(--tm-ac, #e31b23) 44%, #fff);
-  opacity: 0.42;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--tm-ac, #e31b23) 80%, transparent));
+  background: var(--tm-ac, #e31b23);
+  opacity: 0.34;
   -webkit-mask-image: var(--tm-wire);
   mask-image: var(--tm-wire);
   -webkit-mask-size: cover; mask-size: cover;
@@ -84,7 +83,7 @@
 /* on a phone the same drawing would shrink to hairlines, so the hero
    uses a wider-spaced trace set for the narrow screen */
 @media (max-width: 760px) {
-  .tm-hero { --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 300' width='390' height='300' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='2.2'><path d='M0 24H96V52H150'/><path d='M150 52V72H196'/><path d='M390 20H300V46H258'/><path d='M390 104H322V138H286'/><path d='M390 260H330V290H296'/><circle cx='96' cy='24' r='4.4' fill='white' stroke='none'/><circle cx='150' cy='52' r='4.4' fill='white' stroke='none'/><circle cx='196' cy='72' r='4.4' fill='white' stroke='none'/><circle cx='300' cy='20' r='4.4' fill='white' stroke='none'/><circle cx='258' cy='46' r='4.4' fill='white' stroke='none'/><circle cx='322' cy='104' r='4.4' fill='white' stroke='none'/><circle cx='286' cy='138' r='4.4' fill='white' stroke='none'/><circle cx='330' cy='260' r='4.4' fill='white' stroke='none'/><circle cx='296' cy='290' r='4.4' fill='white' stroke='none'/><rect x='145' y='47' width='10' height='10' fill='white' stroke='none'/><rect x='281' y='133' width='10' height='10' fill='white' stroke='none'/></svg>"); }
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 300' width='390' height='300' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='1'><path d='M0 26H96V54H160'/><path d='M390 22H300V48H250'/><path d='M390 250H320V276H280'/><circle cx='96' cy='26' r='2.6' fill='white' stroke='none'/><circle cx='160' cy='54' r='2.6' fill='white' stroke='none'/><circle cx='300' cy='22' r='2.6' fill='white' stroke='none'/><circle cx='250' cy='48' r='2.6' fill='white' stroke='none'/><circle cx='320' cy='250' r='2.6' fill='white' stroke='none'/><circle cx='280' cy='276' r='2.6' fill='white' stroke='none'/></svg>");
   .tm-cards { --tm-wire-size: auto 100%; }
 }
 
@@ -121,7 +120,7 @@
    the whole portrait (never cropped), and a plated strip for the name
    and role. Rows wrap and stay centred, so a big team gets two rows. */
 .tm-cards {
-  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' preserveAspectRatio='none' width='1200' height='420' fill='none' stroke='white' stroke-width='2'><path d='M0 70H300V112H620'/><path d='M1200 96H900V150H700'/><path d='M0 336H240V286H520'/><path d='M1200 360H940V306H720'/><path d='M620 112H780V70H1080'/><path d='M520 286H640V336H860'/><circle cx='300' cy='70' r='5' fill='white' stroke='none'/><circle cx='620' cy='112' r='5' fill='white' stroke='none'/><circle cx='900' cy='96' r='5' fill='white' stroke='none'/><circle cx='700' cy='150' r='5' fill='white' stroke='none'/><circle cx='240' cy='336' r='5' fill='white' stroke='none'/><circle cx='520' cy='286' r='5' fill='white' stroke='none'/><circle cx='940' cy='360' r='5' fill='white' stroke='none'/><circle cx='720' cy='306' r='5' fill='white' stroke='none'/><circle cx='1080' cy='70' r='5' fill='white' stroke='none'/><circle cx='860' cy='336' r='5' fill='white' stroke='none'/><rect x='614' y='106' width='11' height='11' fill='white' stroke='none'/><rect x='234' y='330' width='11' height='11' fill='white' stroke='none'/></svg>");
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' width='1200' height='420' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='1'><path d='M0 66H320V108H640'/><path d='M1200 92H920V148H700'/><path d='M0 340H260V292H520'/><path d='M1200 362H940V310H720'/><circle cx='320' cy='66' r='2.6' fill='white' stroke='none'/><circle cx='640' cy='108' r='2.6' fill='white' stroke='none'/><circle cx='920' cy='92' r='2.6' fill='white' stroke='none'/><circle cx='700' cy='148' r='2.6' fill='white' stroke='none'/><circle cx='260' cy='340' r='2.6' fill='white' stroke='none'/><circle cx='520' cy='292' r='2.6' fill='white' stroke='none'/><circle cx='940' cy='362' r='2.6' fill='white' stroke='none'/><circle cx='720' cy='310' r='2.6' fill='white' stroke='none'/></svg>");
   --tm-wire-size: 100% 100%;
   --tm-wire-pos: 50% 50%;
   position: relative;
@@ -131,9 +130,8 @@
 /* each row carries that team's own wiring, low behind the cards */
 .tm-cards::before {
   content: ""; position: absolute; inset: -28px -14px -24px; z-index: 0; pointer-events: none;
-  background: color-mix(in srgb, var(--tm-ac, #e31b23) 44%, #fff);
-  opacity: 0.34;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tm-ac, #e31b23) 80%, transparent));
+  background: var(--tm-ac, #e31b23);
+  opacity: 0.28;
   -webkit-mask-image: var(--tm-wire);
   mask-image: var(--tm-wire);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
@@ -217,7 +215,7 @@
 }
 /* plated strip: name, a fine rule, then the role */
 .tm-card-body {
-  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 96' preserveAspectRatio='none' width='264' height='96' fill='none' stroke='white' stroke-width='1.8'><path d='M264 12H234V34H206'/><path d='M264 46H242V68H214'/><path d='M100 86H208V72H248'/><path d='M0 86H40V78H70'/><circle cx='234' cy='12' r='3.2' fill='white' stroke='none'/><circle cx='206' cy='34' r='3.2' fill='white' stroke='none'/><circle cx='242' cy='46' r='3.2' fill='white' stroke='none'/><circle cx='214' cy='68' r='3.2' fill='white' stroke='none'/><circle cx='208' cy='86' r='3.2' fill='white' stroke='none'/><circle cx='248' cy='72' r='3.2' fill='white' stroke='none'/><circle cx='40' cy='86' r='3.2' fill='white' stroke='none'/><circle cx='70' cy='78' r='3.2' fill='white' stroke='none'/><rect x='200' y='30' width='7' height='7' fill='white' stroke='none'/><rect x='240' y='64' width='7' height='7' fill='white' stroke='none'/></svg>");
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 96' width='264' height='96' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='1'><path d='M264 60H240V84H208'/><path d='M168 90H226V82H252'/><circle cx='240' cy='60' r='2.6' fill='white' stroke='none'/><circle cx='208' cy='84' r='2.6' fill='white' stroke='none'/><circle cx='226' cy='82' r='2.6' fill='white' stroke='none'/></svg>");
   --tm-wire-size: 100% 100%;
   --tm-wire-pos: 50% 50%;
   position: relative; z-index: 2;
@@ -230,9 +228,8 @@
    It sits under the name and the role, never over the photo. */
 .tm-card-body::after {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: color-mix(in srgb, var(--tm-ac, #e31b23) 40%, #fff);
-  opacity: 0.55;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tm-ac, #e31b23) 75%, transparent));
+  background: var(--tm-ac, #e31b23);
+  opacity: 0.22;
   -webkit-mask-image: var(--tm-wire);
   mask-image: var(--tm-wire);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
@@ -339,12 +336,12 @@
 .tm-run { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tm-run path {
   fill: none;
-  stroke: color-mix(in srgb, var(--tm-ac, #e31b23) 26%, #fff);
-  stroke-width: 2.6;
+  stroke: color-mix(in srgb, var(--tm-ac, #e31b23) 30%, #fff);
+  stroke-width: 1.6;
   stroke-linecap: round;
-  stroke-dasharray: 16 100;
+  stroke-dasharray: 12 100;
   opacity: 0;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tm-ac, #e31b23) 85%, transparent));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tm-ac, #e31b23) 90%, transparent));
   animation:
     tm-current var(--run-dur, 10s) linear var(--run-delay, 0s) infinite,
     tm-current-fade var(--run-dur, 10s) linear var(--run-delay, 0s) infinite;
@@ -360,7 +357,7 @@
   opacity: 0;
   animation: tm-wire-spark var(--fx-sdur, 10s) ease-in-out var(--fx-sdelay, -2s) infinite;
 }
-.tm-hero .tm-fx::after  { --fx-spark: 0.62; --fx-sdur: 10s; --fx-sdelay: -2s;
+.tm-hero .tm-fx::after  { --fx-spark: 0.4; --fx-sdur: 10s; --fx-sdelay: -2s;
   background-image:
     radial-gradient(circle 8px at 31.7% 11.5%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 8px at 50.0% 20.8%, var(--tm-ac, #e31b23), transparent),
@@ -370,7 +367,7 @@
     radial-gradient(circle 8px at 85.0% 57.7%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 8px at 68.3% 73.1%, var(--tm-ac, #e31b23), transparent);
 }
-.tm-cards .tm-fx::after  { --fx-spark: 0.56; --fx-sdur: 12s; --fx-sdelay: -5s;
+.tm-cards .tm-fx::after  { --fx-spark: 0.36; --fx-sdur: 12s; --fx-sdelay: -5s;
   background-image:
     radial-gradient(circle 7px at 25.0% 16.7%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 7px at 51.7% 26.7%, var(--tm-ac, #e31b23), transparent),
@@ -380,7 +377,7 @@
     radial-gradient(circle 7px at 78.3% 85.7%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 7px at 71.7% 80.0%, var(--tm-ac, #e31b23), transparent);
 }
-.tm-modal-card > .tm-fx::after  { --fx-spark: 0.62; --fx-sdur: 10s; --fx-sdelay: -4s;
+.tm-modal-card > .tm-fx::after  { --fx-spark: 0.4; --fx-sdur: 10s; --fx-sdelay: -4s;
   background-image:
     radial-gradient(circle 8px at 30.0% 4.3%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 8px at 56.0% 8.3%, var(--tm-ac, #e31b23), transparent),
@@ -391,7 +388,7 @@
 }
 /* the card plate runs its own current: right side and bottom edge only */
 .tm-card-body { position: relative; }
-.tm-card-body .tm-run path { stroke-width: 2.2; }
+.tm-card-body .tm-run path { stroke-width: 1.4; }
 /* three phases down the page, so the rows do not all light together */
 .tm-block:nth-child(3n+2) .tm-run path,
 .tm-block:nth-child(3n+2) .tm-fx::after { animation-delay: -3.6s; }
@@ -709,7 +706,7 @@ html.tm-lock body { overflow: hidden; }
    body, the portrait window on one side at full height, the spec plate
    with name, role, team and bio on the other */
 .tm-modal-card {
-  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' preserveAspectRatio='none' width='1000' height='600' fill='none' stroke='white' stroke-width='2'><path d='M0 26H300V50H560'/><path d='M1000 26H720V50H620'/><path d='M1000 74H860V96H760'/><circle cx='300' cy='26' r='5.5' fill='white' stroke='none'/><circle cx='560' cy='50' r='5.5' fill='white' stroke='none'/><circle cx='720' cy='26' r='5.5' fill='white' stroke='none'/><circle cx='620' cy='50' r='5.5' fill='white' stroke='none'/><circle cx='860' cy='74' r='5.5' fill='white' stroke='none'/><circle cx='760' cy='96' r='5.5' fill='white' stroke='none'/><rect x='554' y='44' width='12' height='12' fill='white' stroke='none'/><rect x='754' y='90' width='12' height='12' fill='white' stroke='none'/></svg>");
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' width='1000' height='600' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='1'><path d='M0 30H340V56H620'/><path d='M1000 30H740V56H660'/><circle cx='340' cy='30' r='2.6' fill='white' stroke='none'/><circle cx='620' cy='56' r='2.6' fill='white' stroke='none'/><circle cx='740' cy='30' r='2.6' fill='white' stroke='none'/><circle cx='660' cy='56' r='2.6' fill='white' stroke='none'/></svg>");
   --tm-wire-size: 100% 100%;
   --tm-wire-pos: 50% 50%;
   position: relative;
@@ -737,9 +734,8 @@ html.tm-lock body { overflow: hidden; }
 /* wiring across the plate, in the team colour, under everything */
 .tm-modal-card::after {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: 20px;
-  background: color-mix(in srgb, var(--tm-ac, #e31b23) 44%, #fff);
-  opacity: 0.36;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--tm-ac, #e31b23) 80%, transparent));
+  background: var(--tm-ac, #e31b23);
+  opacity: 0.26;
   -webkit-mask-image: var(--tm-wire);
   mask-image: var(--tm-wire);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
