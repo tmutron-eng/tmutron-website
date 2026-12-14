@@ -70,11 +70,22 @@
     if (!p.p) return '';
     return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + IMG + esc(p.p) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">';
   }
+  /* the photo file name is our own data, but keep the style attribute clean */
+  function safeSrc(p) { return String(p.p || '').replace(/[^A-Za-z0-9._\/-]/g, ''); }
+  /* a soft, blurred copy of the same photo fills the window behind the
+     uncropped picture, so the frame is never empty and nothing is cut */
+  function matte(p) {
+    if (!p.p) return '';
+    /* an absolute URL: a path in a custom property resolves against the
+       stylesheet, not the page */
+    var src = new URL(IMG + safeSrc(p), document.baseURI).href;
+    return '<span class="tm-matte" aria-hidden="true" style="--photo:url(\'' + src + '\')"></span>';
+  }
 
   function cardHTML(e) {
     var p = e.p;
     return '<button class="tm-card" type="button" data-i="' + e.i + '" aria-haspopup="dialog">' +
-      '<span class="tm-card-photo">' + ph(p) + pic(p, 'tm-card-img') + '</span>' +
+      '<span class="tm-card-photo">' + ph(p) + matte(p) + pic(p, 'tm-card-img') + '</span>' +
       '<span class="tm-card-body">' +
         '<span class="tm-card-name">' + esc(p.n) + '</span>' +
         '<span class="tm-card-role">' + esc(p.r || 'Member') + '</span>' +
@@ -151,7 +162,19 @@
   function render(i, dx) {
     cur = (i + ORDER.length) % ORDER.length;
     var e = ORDER[cur], p = e.p;
-    mPhoto.innerHTML = ph(p) + (p.p ? '<img src="' + IMG + esc(p.p) + '" alt="' + esc(p.n) + '" decoding="async" onerror="this.remove()">' : '');
+    mPhoto.innerHTML = ph(p) + matte(p) + (p.p ? '<img src="' + IMG + esc(p.p) + '" alt="' + esc(p.n) + '" decoding="async" onerror="this.remove()">' : '');
+    /* the window takes the photo's own shape, so the enlarged picture fills
+       its frame with nothing cut and nothing left empty */
+    var mi = mPhoto.querySelector('img');
+    if (mi) {
+      var fit = function () {
+        if (mi.naturalWidth) mPhoto.style.setProperty('--ar', mi.naturalWidth + ' / ' + mi.naturalHeight);
+      };
+      mi.addEventListener('load', fit, { once: true });
+      if (mi.complete) fit();
+    } else {
+      mPhoto.style.removeProperty('--ar');
+    }
     mTeam.textContent = e.team;
     mName.textContent = p.n;
     mRole.textContent = p.r || 'Member';
