@@ -111,24 +111,27 @@
     linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0) 16%),
     linear-gradient(158deg, #32323a 0%, #1e1e24 34%, #141418 68%, #0b0b0e 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.2),
-    inset 0 0 0 1px rgba(255,255,255,0.05),
+    inset 0 1px 0 rgba(255,255,255,0.26),
+    inset 0 0 0 1px rgba(255,255,255,0.06),
+    inset 0 -70px 90px -70px rgba(0,0,0,0.85),
+    0 2px 3px rgba(0,0,0,0.5),
     0 16px 26px -18px rgba(0,0,0,0.95),
-    0 34px 64px -40px rgba(0,0,0,1);
-  transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s;
+    0 34px 64px -40px rgba(0,0,0,1),
+    0 64px 104px -72px rgba(0,0,0,1);
+  transition: transform 0.65s var(--ease-out-expo), box-shadow 0.65s;
 }
-/* machined rim: a lit edge that turns red under the cursor */
+/* machined rim: a fine lit edge, in the team colour */
 .tm-card::before {
   content: ""; position: absolute; inset: 0; z-index: 6; border-radius: 16px; padding: 1px;
   background: conic-gradient(from 200deg,
-    rgba(255,255,255,0.75) 0deg,
-    transparent 64deg 236deg,
-    rgba(255,255,255,0.3) 286deg,
-    rgba(227,27,35,0.9) 316deg,
-    rgba(255,255,255,0.75) 360deg);
+    rgba(255,255,255,0.8) 0deg,
+    transparent 58deg 232deg,
+    rgba(255,255,255,0.26) 284deg,
+    var(--tm-ac, #e31b23) 314deg,
+    rgba(255,255,255,0.8) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
-  opacity: 0.34; pointer-events: none; transition: opacity 0.4s;
+  opacity: 0.46; pointer-events: none; transition: opacity 0.45s;
 }
 /* the portrait window: a matte plate with a fine engineering grid,
    and the image scaled to fit inside it so the whole person shows */
@@ -180,22 +183,25 @@
 }
 .tm-card-name {
   font-family: var(--font-cond); font-weight: 700;
-  font-size: clamp(17px, 1.5vw, 20px); line-height: 1.1; letter-spacing: 0.045em;
+  font-size: clamp(18px, 1.55vw, 22px); line-height: 1.05; letter-spacing: 0.005em;
   text-transform: uppercase; color: #fff;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.55);
 }
+/* engraved label: a fine rule, wide air, and the team accent */
 .tm-card-role {
-  padding-top: 7px;
-  border-top: 1px solid rgba(255,255,255,0.14);
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--tm-ac, #e31b23) 28%, rgba(255,255,255,0.1));
   font-family: var(--font-mono);
-  font-size: 8.5px; letter-spacing: 0.16em; text-transform: uppercase;
-  color: rgba(255,255,255,0.62);
+  font-size: 8.5px; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--tm-tx, #ff6b71);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.7);
 }
-/* small status light, the one moving part on the plate */
+/* small status light in the team colour */
 .tm-card-role::before {
   content: ""; display: inline-block;
-  width: 5px; height: 5px; margin-right: 7px; vertical-align: middle;
-  border-radius: 50%; background: var(--red);
-  box-shadow: 0 0 8px rgba(227,27,35,0.9);
+  width: 5px; height: 5px; margin-right: 8px; vertical-align: middle;
+  border-radius: 50%; background: var(--tm-ac, #e31b23);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--tm-ac, #e31b23) 85%, transparent);
 }
 /* the chrome sweep that catches the light on hover */
 .tm-card-shine {
@@ -207,21 +213,23 @@
     rgba(255,255,255,0.06) 56%,
     transparent 68%);
   transform: translate3d(-140%, 0, 0); opacity: 0;
-  transition: transform 1.05s var(--ease-out-expo), opacity 0.3s;
+  transition: transform 1.3s var(--ease-out-expo), opacity 0.4s;
 }
 @media (hover: hover) {
   .tm-card:hover {
-    transform: translateY(-10px) scale(1.015);
+    transform: translateY(-11px) scale(1.016);
     box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.28),
-      inset 0 0 0 1px rgba(255,255,255,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.32),
+      inset 0 0 0 1px rgba(255,255,255,0.09),
+      inset 0 -70px 90px -70px rgba(0,0,0,0.85),
+      0 3px 4px rgba(0,0,0,0.5),
       0 26px 40px -20px rgba(0,0,0,1),
-      0 50px 80px -40px rgba(0,0,0,1),
-      0 0 58px -16px rgba(227,27,35,0.45);
+      0 52px 84px -40px rgba(0,0,0,1),
+      0 0 62px -16px color-mix(in srgb, var(--tm-glow, #a01218) 62%, transparent);
   }
-  .tm-card:hover::before { opacity: 0.92; }
+  .tm-card:hover::before { opacity: 0.95; }
   .tm-card:hover .tm-card-shine { opacity: 1; transform: translate3d(140%, 0, 0); }
-  .tm-card:hover .tm-card-role { color: rgba(255,255,255,0.85); }
+  .tm-card:hover .tm-card-role { color: color-mix(in srgb, var(--tm-tx, #ff6b71) 76%, #fff); }
 }
 .tm-card:active { transform: translateY(-4px) scale(1.004); }
 .tm-card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
@@ -438,7 +446,7 @@
   .tm-card-photo::after { inset: 5px; }
   .tm-card-body { padding: 10px 11px 12px; gap: 6px; }
   .tm-card-name { font-size: 15px; letter-spacing: 0.03em; }
-  .tm-card-role { font-size: 8px; padding-top: 6px; }
+  .tm-card-role { font-size: 8px; letter-spacing: 0.2em; padding-top: 6px; }
 
   .tm-open { padding: clamp(70px, 16vw, 100px) 0; }
   .tm-open-panel { padding: 24px 20px; }
@@ -487,10 +495,13 @@ html.tm-lock body { overflow: hidden; }
     linear-gradient(158deg, #32323a 0%, #1d1d23 36%, #131318 70%, #0a0a0d 100%);
   border: 1px solid rgba(255,255,255,0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.22),
-    inset 0 0 0 1px rgba(255,255,255,0.04),
+    inset 0 1px 0 rgba(255,255,255,0.24),
+    inset 0 0 0 1px rgba(255,255,255,0.05),
+    inset 0 -120px 160px -120px rgba(0,0,0,0.9),
+    0 4px 6px rgba(0,0,0,0.5),
     0 70px 130px -60px rgba(0,0,0,1),
-    0 0 120px -40px rgba(227,27,35,0.32);
+    0 110px 190px -110px rgba(0,0,0,1),
+    0 0 130px -44px color-mix(in srgb, var(--tm-glow, #a01218) 55%, transparent);
   animation: tm-pop 0.5s var(--ease-out-expo) both;
 }
 /* faint engineering grid across the plate */
@@ -507,14 +518,14 @@ html.tm-lock body { overflow: hidden; }
 .tm-modal-card::before {
   content: ""; position: absolute; inset: 0; z-index: 6; border-radius: 20px; padding: 1px;
   background: conic-gradient(from 200deg,
-    rgba(255,255,255,0.75) 0deg,
-    transparent 64deg 236deg,
-    rgba(255,255,255,0.3) 286deg,
-    rgba(227,27,35,0.9) 316deg,
-    rgba(255,255,255,0.75) 360deg);
+    rgba(255,255,255,0.8) 0deg,
+    transparent 58deg 232deg,
+    rgba(255,255,255,0.26) 284deg,
+    var(--tm-ac, #e31b23) 314deg,
+    rgba(255,255,255,0.8) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
-  opacity: 0.5; pointer-events: none;
+  opacity: 0.55; pointer-events: none;
 }
 @keyframes tm-pop {
   from { opacity: 0; transform: translate3d(var(--dx, 0px), 18px, 0) scale(0.97); }
@@ -570,23 +581,25 @@ html.tm-lock body { overflow: hidden; }
 }
 .tm-modal-team::before {
   content: ""; display: block; flex: 0 0 auto;
-  width: 24px; height: 1px;
-  background: linear-gradient(90deg, rgba(227,27,35,0.95), transparent);
+  width: 26px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--tm-ac, #e31b23), transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tm-ac, #e31b23) 60%, transparent);
 }
 .tm-modal-name {
   font-family: var(--font-display); font-weight: 400;
-  font-size: clamp(38px, 4.6vw, 68px);
-  line-height: 0.88; letter-spacing: 0.012em;
+  font-size: clamp(40px, 4.8vw, 72px);
+  line-height: 0.86; letter-spacing: -0.004em;
   color: #fff;
   text-shadow: 0 12px 44px rgba(0,0,0,0.7);
 }
 .tm-modal-role {
   font-family: var(--font-mono);
   font-size: clamp(10px, 0.9vw, 11.5px);
-  letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--red-light);
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.14);
+  letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--tm-tx, #ff6b71);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.7);
+  padding-bottom: 13px;
+  border-bottom: 1px solid color-mix(in srgb, var(--tm-ac, #e31b23) 24%, rgba(255,255,255,0.12));
 }
 .tm-modal-bio {
   margin-top: 2px;
@@ -647,7 +660,7 @@ html.tm-lock body { overflow: hidden; }
   .tm-modal-photo::after { inset: 6px; }
   .tm-modal-info { padding: 2px 6px 6px; gap: 8px; }
   .tm-modal-name { font-size: clamp(30px, 9vw, 44px); }
-  .tm-modal-role { font-size: 9.5px; padding-bottom: 9px; }
+  .tm-modal-role { font-size: 9.5px; letter-spacing: 0.22em; padding-bottom: 9px; }
   .tm-modal-bio { font-size: 13.5px; line-height: 1.65; }
   .tm-modal-x { top: 10px; right: 10px; }
   .tm-modal-nav { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); transform: none; width: 46px; height: 46px; }

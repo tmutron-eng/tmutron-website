@@ -32,12 +32,31 @@
     return (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase();
   }
 
+  /* ───────── one accent per team ─────────
+     [ lit edge and dot, lighter label text, deeper glow ].
+     The plate stays dark metal: the colour is only the accent. */
+  var PALETTE = {
+    execs:      ['#c9a227', '#f2d98a', '#8a6b12'],  /* gold */
+    operations: ['#1fbf7a', '#8ff0c0', '#0c7d4e'],  /* emerald */
+    events:     ['#c8622a', '#f5a877', '#8f3f16'],  /* copper */
+    comms:      ['#2f7df6', '#9cc2ff', '#1b4fb0'],  /* electric blue */
+    academics:  ['#8b5cf6', '#cbb2ff', '#5b32c0'],  /* violet */
+    corporate:  ['#b9c0cc', '#eef2f7', '#767d8a'],  /* platinum */
+    finance:    ['#12a8a8', '#7fe6e6', '#0a6e6e'],  /* teal */
+    fyr:        ['#f0827d', '#ffc0bc', '#b8504c'],  /* rose */
+    webmaster:  ['#e31b23', '#ff6b71', '#a01218']   /* the existing red */
+  };
+  function palVars(pal) {
+    return pal ? ' style="--tm-ac:' + pal[0] + ';--tm-tx:' + pal[1] + ';--tm-glow:' + pal[2] + '"' : '';
+  }
+
   /* ───────── who is in which team ───────── */
   var GROUPS = SECTIONS.map(function (c) {
     return {
       id: c.id,
       label: c.label,
       sub: c.sub || '',
+      pal: PALETTE[c.id] || PALETTE.webmaster,
       members: TEAM.filter(function (p) {
         return (c.g && c.g.indexOf(p.g) > -1) ||
                (c.port && p.port && c.port.indexOf(p.port) > -1);
@@ -53,7 +72,7 @@
   var ORDER = [];
   GROUPS.forEach(function (c) {
     c.members = c.members.map(function (p) {
-      var e = { p: p, team: c.label, i: ORDER.length };
+      var e = { p: p, team: c.label, pal: c.pal, i: ORDER.length };
       ORDER.push(e);
       return e;
     });
@@ -96,7 +115,7 @@
 
   function sectionHTML(c) {
     var headId = 'tm-team-' + c.id + '-h';
-    return '<section class="tm-block" id="tm-team-' + esc(c.id) + '" aria-labelledby="' + headId + '">' +
+    return '<section class="tm-block" id="tm-team-' + esc(c.id) + '"' + palVars(c.pal) + ' aria-labelledby="' + headId + '">' +
       '<div class="tm-block-head">' +
         '<h2 id="' + headId + '">' + esc(c.label) + '</h2>' +
         '<span class="mono">' +
@@ -176,6 +195,11 @@
       mPhoto.style.removeProperty('--ar');
     }
     mTeam.textContent = e.team;
+    if (e.pal) {
+      mCard.style.setProperty('--tm-ac', e.pal[0]);
+      mCard.style.setProperty('--tm-tx', e.pal[1]);
+      mCard.style.setProperty('--tm-glow', e.pal[2]);
+    }
     mName.textContent = p.n;
     mRole.textContent = p.r || 'Member';
     mBio.textContent = p.b || '';
