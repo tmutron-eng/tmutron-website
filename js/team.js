@@ -88,7 +88,7 @@
     var host = $('#tm-roster-body');
     if (!host) return;
     host.innerHTML = CATS.map(function (c, i) {
-      return '<div class="tm-block">' +
+      return '<div class="tm-block" id="tm-team-' + esc(c.id) + '">' +
         '<div class="tm-block-head"><h3>' + esc(c.label) + '</h3>' +
           '<span>' + pad(i + 1) + ' / ' + pad(CATS.length) + ' · ' + c.members.length + ' members</span></div>' +
         '<div class="tm-cards">' + c.members.map(function (p, k) { return cardHTML(p, k, c.royal); }).join('') + '</div>' +
@@ -101,10 +101,48 @@
   var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* Anyone who can't get the hall still gets the whole team. */
-  if (!ctx || reduce.matches) return;
+  /* ───────── Hall view / Grid view ─────────
+     The hall stays the default look. Grid view is the plain roster:
+     every member grouped by team with a name and role, nothing to drag. */
+  var viewBar = $('#tm-viewbar');
+  var viewBtns = viewBar ? [].slice.call(viewBar.querySelectorAll('[data-view]')) : [];
+  var hallPossible = !!(ctx && !reduce.matches);
+  var VIEW_KEY = 'mcu_team_view';
 
-  document.body.classList.add('tunnel-on');
+  function setView(mode, remember) {
+    var grid = mode === 'grid' || !hallPossible;
+    document.body.classList.toggle('grid-on', grid);
+    document.body.classList.toggle('tunnel-on', !grid);
+    viewBtns.forEach(function (b) {
+      var hallBtn = b.getAttribute('data-view') === 'hall';
+      var on = b.getAttribute('data-view') === (grid ? 'grid' : 'hall');
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (hallBtn && !hallPossible) b.hidden = true;
+    });
+    if (remember) { try { localStorage.setItem(VIEW_KEY, grid ? 'grid' : 'hall'); } catch (e) {} }
+    if (!grid) { layout(); start(); }
+  }
+
+  viewBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var toGrid = b.getAttribute('data-view') === 'grid';
+      setView(toGrid ? 'grid' : 'hall', true);
+      if (toGrid) {
+        var roster = $('#tm-roster');
+        var top = roster ? roster.getBoundingClientRect().top + window.scrollY - 96 : 0;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    });
+  });
+
+  /* Anyone who can't get the hall still gets the whole team. */
+  if (!hallPossible) {
+    setView('grid', false);
+    return;
+  }
 
   var section = $('#tunnel');
   var stage = $('#tm-stage');
@@ -166,6 +204,20 @@
       z: 0, x: 0, y: 33,
       el: framesHost.children[i]
     };
+  });
+
+  /* every frame is a real button: click, or Enter / Space on focus */
+  frames.forEach(function (f) {
+    f.el.setAttribute('role', 'button');
+    f.el.setAttribute('tabindex', '-1');
+    f.el.setAttribute('aria-label', 'Open ' + f.cat.label + ', ' + f.cat.members.length + ' members');
+  });
+  framesHost.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var f = e.target.closest && e.target.closest('.tm-frame');
+    if (!f) return;
+    e.preventDefault();
+    openSector(+f.dataset.i, f);
   });
 
   /* ───────── world ───────── */
@@ -395,6 +447,7 @@
       }
       if (op < 0.004) {
         if (f.el.style.visibility !== 'hidden') f.el.style.visibility = 'hidden';
+        if (f.el.getAttribute('tabindex') !== '-1') f.el.setAttribute('tabindex', '-1');
         continue;
       }
       var s = F / dz;
@@ -402,6 +455,8 @@
       f.el.style.visibility = 'visible';
       f.el.style.opacity = op.toFixed(3);
       f.el.style.pointerEvents = op > 0.55 ? 'auto' : 'none';
+      var tabbable = op > 0.55 ? '0' : '-1';
+      if (f.el.getAttribute('tabindex') !== tabbable) f.el.setAttribute('tabindex', tabbable);
       f.el.style.transform =
         'translate(-50%,-50%) translate3d(' + (f.x * s).toFixed(1) + 'px,' +
         (-f.y * s).toFixed(1) + 'px,0) scale(' + k.toFixed(3) + ')';
@@ -420,7 +475,7 @@
     if (wallcapEl) wallcapEl.style.opacity = clamp((p - 0.855) / 0.09, 0, 1).toFixed(3);
 
     /* HUD */
-    var idx = clamp(Math.round((camZ + 470 - Z0) / GAP), 0, CATS.length - 1);
+    var idx = clamp(Math.round((camZ + 1900 - Z0) / GAP), 0, CATS.length - 1);
     if (idx !== lastSector) {
       lastSector = idx;
       if (sectorHud) {
@@ -451,7 +506,7 @@
 
   /* ───────── sector dock ───────── */
   railEl.innerHTML = CATS.map(function (c, i) {
-    return '<button type="button" class="tm-dock-btn" data-i="' + i + '" aria-label="Open ' + esc(c.label) + ', ' + c.members.length + ' members">' +
+    return '<button type="button" class="tm-dock-btn" data-i="' + i + '" aria-label="Jump to ' + esc(c.label) + ', ' + c.members.length + ' members">' +
       '<span class="tm-dock-no mono">' + pad(i + 1) + '</span>' +
       '<span class="tm-dock-label">' + esc(c.label) + '</span>' +
       '<span class="tm-dock-count mono">' + c.members.length + '</span>' +
@@ -466,14 +521,15 @@
     goStation(+b.dataset.i);
   });
 
+  /* dock tabs walk the hall rather than hijacking it with a popup */
   function goStation(i) {
-    var z = Z0 + i * GAP - 470;
-    var prog = clamp(z / TRAVEL, 0, 1);
+    /* stop with sector i framed at the same depth the hall reads best */
+    var z = Z0 + i * GAP - 1900;
+    var prog = clamp(z / TRAVEL, 0.04, 1);
     var total = Math.max(1, section.offsetHeight - window.innerHeight);
-    /* jump instantly: the overlay covers the move, and closing the
-       sector should land you exactly where that sector sits */
-    window.scrollTo({ top: sectionTop() + prog * total, behavior: 'auto' });
-    openSector(i, railBtns[i]);
+    var target = sectionTop() + prog * total;
+    if (sectorOpen) closeSector();
+    window.scrollTo({ top: target, behavior: reduce.matches ? 'auto' : 'smooth' });
   }
 
   /* ───────── opening frames ───────── */
@@ -762,5 +818,9 @@
     document.fonts.ready.then(function () { layout(); });
   }
 
+  /* start in the view the visitor used last, hall if it is their first visit */
+  var initialView = 'hall';
+  try { if (localStorage.getItem(VIEW_KEY) === 'grid') initialView = 'grid'; } catch (e) {}
+  setView(initialView, false);
   start();
 })();

@@ -466,6 +466,72 @@ body:not(.tunnel-on) .tm-tunnel { display: none; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
+/* intro hint under the cue */
+.tm-intro-hint {
+  margin-top: clamp(10px, 1.8vh, 16px);
+  font-size: 8.5px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(255,255,255,0.36);
+}
+.tm-intro-hint b { color: rgba(255,255,255,0.8); font-weight: 400; }
+
+/* ══════════════ HALL / GRID SWITCH ══════════════ */
+.tm-viewbar {
+  position: fixed; z-index: 500;
+  top: calc(var(--nav-h) + 46px); left: clamp(12px, 3.4vw, 46px);
+  display: flex; align-items: stretch; gap: 2px;
+  padding: 4px;
+  background: linear-gradient(180deg, rgba(20,10,12,0.84), rgba(8,4,5,0.92));
+  border: 1px solid rgba(255,255,255,0.1);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: 0 20px 50px -26px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.tm-viewbar-label {
+  display: flex; align-items: center; padding: 0 8px 0 6px;
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(255,255,255,0.32);
+}
+.tm-viewbar-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 12px; border: 0; border-radius: 2px; cursor: pointer;
+  background: transparent; color: rgba(255,255,255,0.56);
+  font-family: var(--font-cond); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  transition: color 0.25s, background 0.25s, box-shadow 0.3s;
+}
+.tm-viewbar-btn svg { width: 13px; height: 13px; }
+.tm-viewbar-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+.tm-viewbar-btn.is-on {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(227,27,35,0.92), rgba(150,16,23,0.9));
+  box-shadow: 0 0 22px -6px rgba(227,27,35,0.9), inset 0 1px 0 rgba(255,255,255,0.24);
+}
+.tm-viewbar-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* grid view: the plain roster, ordinary page scrolling, hall switched off */
+body.grid-on .tm-tunnel { display: none; }
+body.grid-on .tm-roster {
+  display: block;
+  padding-top: calc(var(--nav-h) + 104px);
+}
+body.grid-on .tm-roster-head h2 { font-size: clamp(38px, 6vw, 72px); }
+/* keep the directory scannable: smaller portraits, bios trimmed to a teaser */
+body.grid-on .tm-cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+body.grid-on .tm-card-photo { aspect-ratio: 1 / 1; }
+body.grid-on .tm-card-bio {
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .tm-viewbar { top: calc(var(--nav-h) + 32px); gap: 1px; padding: 3px; }
+  .tm-viewbar-label { display: none; }
+  .tm-viewbar-btn { padding: 7px 9px; font-size: 10px; gap: 5px; }
+  .tm-viewbar-btn svg { width: 12px; height: 12px; }
+  .tm-intro-hint { display: none; }
+  body.grid-on .tm-roster { padding-top: calc(var(--nav-h) + 88px); }
+}
+
 /* ══════════════ FALLBACK ROSTER ══════════════ */
 .tm-roster {
   padding: var(--section-pad) 0;
@@ -482,7 +548,12 @@ body.tunnel-on .tm-roster { display: none; }
   font-family: var(--font-display); font-weight: 400;
   font-size: clamp(34px, 5vw, 60px); line-height: 0.95; color: #fff;
 }
-.tm-block { margin-bottom: clamp(30px, 4vw, 52px); }
+.tm-roster-sub {
+  margin-top: 12px; max-width: 48ch;
+  font-size: 14px; font-weight: 300; line-height: 1.6;
+  color: rgba(255,255,255,0.58);
+}
+.tm-block { margin-bottom: clamp(30px, 4vw, 52px); scroll-margin-top: calc(var(--nav-h) + 90px); }
 .tm-block-head {
   display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
   padding-bottom: 12px; margin-bottom: 18px;
@@ -585,7 +656,8 @@ body.tunnel-on .tm-roster { display: none; }
 .tm-sector-panel {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
-  padding: clamp(16px, 3.2vh, 34px) clamp(14px, 3.4vw, 48px) clamp(10px, 2vh, 22px);
+  /* clear the fixed site nav so the sector bar never sits under it */
+  padding: calc(var(--nav-h) + clamp(10px, 1.8vh, 22px)) clamp(14px, 3.4vw, 48px) clamp(10px, 2vh, 22px);
 }
 
 .tm-sector-bar {
@@ -1146,7 +1218,7 @@ body.tunnel-on .tm-roster { display: none; }
   .tm-dock-btn { flex: 0 0 auto; padding: 9px 10px; font-size: 10px; letter-spacing: 0.08em; }
   .tm-dock-no { font-size: 8px; }
 
-  .tm-sector-panel { padding: 14px 12px 10px; }
+  .tm-sector-panel { padding: calc(var(--nav-h) + 8px) 12px 10px; }
   .tm-sector-bar {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 10px;

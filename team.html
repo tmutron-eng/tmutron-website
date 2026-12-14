@@ -148,6 +148,19 @@ window.MCU_TUNNEL = [
 
 <main class="tm-page">
 
+  <!-- ═══════════════ VIEW SWITCH (always reachable) ═══════════════ -->
+  <div class="tm-viewbar" id="tm-viewbar" role="group" aria-label="Choose how to view the team">
+    <span class="tm-viewbar-label mono" aria-hidden="true">View</span>
+    <button type="button" class="tm-viewbar-btn is-on" data-view="hall" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-7h6v7"/></svg>
+      Hall
+    </button>
+    <button type="button" class="tm-viewbar-btn" data-view="grid" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Grid
+    </button>
+  </div>
+
   <!-- ═══════════════ THE HALL ═══════════════ -->
   <section id="tunnel" class="tm-tunnel" aria-label="MCU team hall. Scroll down the hall to pass every sector, or open one from the dock.">
     <div class="tm-stage" id="tm-stage">
@@ -179,6 +192,7 @@ window.MCU_TUNNEL = [
           <span><b>2026–27</b> term</span>
         </div>
         <span class="tm-cue mono"><span class="tm-cue-line" aria-hidden="true"></span>Scroll to enter the hall</span>
+        <p class="tm-intro-hint mono">Click a frame to open a sector · use the <b>Grid</b> view for a plain list</p>
       </div>
 
       <div class="tm-wallcap" id="tm-wallcap">
@@ -196,7 +210,7 @@ window.MCU_TUNNEL = [
         <div class="tm-dock-progress" aria-hidden="true"><i id="tm-progress"></i></div>
       </div>
 
-      <p class="tm-a11y mono">Sectors open with a click on a frame, or from the dock below.</p>
+      <p class="tm-a11y mono">Click a frame to open a sector, or jump between sectors with the tabs below. Use Grid view for a plain list of everyone.</p>
     </div>
   </section>
 
@@ -206,6 +220,7 @@ window.MCU_TUNNEL = [
       <div class="tm-roster-head">
         <p class="tm-kicker mono">MCU 2026–27</p>
         <h2>The people behind MCU.</h2>
+        <p class="tm-roster-sub">Every member, grouped by team, with their role. No dragging, no cards to open.</p>
       </div>
       <div id="tm-roster-body"></div>
       <noscript><p class="tm-ns">The roster needs JavaScript. The full team is also on our Instagram and Discord, or email tmutron@torontomu.ca.</p></noscript>
