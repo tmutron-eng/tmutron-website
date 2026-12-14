@@ -101,6 +101,18 @@
     return '<span class="tm-matte" aria-hidden="true" style="--photo:url(\'' + src + '\')"></span>';
   }
 
+  /* the current that runs along the traces: one path per trace, dashed, with
+     the dash moving. pathLength 100 makes one dash cycle one pass on any
+     trace, so every path takes the same time to light up end to end. */
+  function runSVG(w, h, paths) {
+    return '<svg class="tm-run" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      paths.map(function (d) { return '<path pathLength="100" d="' + d + '"/>'; }).join('') +
+      '</svg>';
+  }
+  var RUN_CARD = runSVG(264, 96, ['M100 86H208V72H248', 'M264 46H242V68H214']);
+  var RUN_SECTION = runSVG(1200, 420, ['M0 70H300V112H620', 'M1200 360H940V306H720', 'M620 112H780V70H1080']);
+  var RUN_MODAL = runSVG(1000, 600, ['M0 26H300V50H560', 'M1000 74H860V96H760']);
+
   function cardHTML(e) {
     var p = e.p;
     return '<button class="tm-card" type="button" data-i="' + e.i + '" aria-haspopup="dialog">' +
@@ -108,6 +120,7 @@
       '<span class="tm-card-body">' +
         '<span class="tm-card-name">' + esc(p.n) + '</span>' +
         '<span class="tm-card-role">' + esc(p.r || 'Member') + '</span>' +
+        RUN_CARD +
       '</span>' +
       '<span class="tm-card-shine" aria-hidden="true"></span>' +
     '</button>';
@@ -123,7 +136,7 @@
           c.members.length + (c.members.length === 1 ? ' member' : ' members') +
         '</span>' +
       '</div>' +
-      '<div class="tm-cards"><i class="tm-fx" aria-hidden="true"></i>' + c.members.map(cardHTML).join('') + '</div>' +
+      '<div class="tm-cards"><i class="tm-fx" aria-hidden="true">' + RUN_SECTION + '</i>' + c.members.map(cardHTML).join('') + '</div>' +
     '</section>';
   }
 
@@ -163,7 +176,7 @@
   modal.setAttribute('aria-labelledby', 'tm-modal-name');
   modal.innerHTML =
     '<div class="tm-modal-shell">' +
-      '<div class="tm-modal-card"><i class="tm-fx" aria-hidden="true"></i>' +
+      '<div class="tm-modal-card"><i class="tm-fx" aria-hidden="true">' + RUN_MODAL + '</i>' +
         '<button class="tm-modal-x" type="button" aria-label="Close">' + X + '</button>' +
         '<div class="tm-modal-photo"></div>' +
         '<div class="tm-modal-info">' +

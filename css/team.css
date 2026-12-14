@@ -325,34 +325,42 @@
 }
 
 /* ══════════════ LIVE WIRING ══════════════
-   The wiring that is already drawn now carries a slow light pass and a few
-   soft sparkles on the solder pads. Both new layers animate opacity only,
-   on their own element, so the browser composites them and runs no layout
-   or paint in between. The still layers keep their own low strength. */
+   The wiring now carries current. A short bright segment runs from one end
+   of a trace to the other, then starts again, so the wiring moves instead
+   of only brightening. The travel is a dash on an inline SVG path: the
+   browser moves the dash, so no script runs per frame. The traces stay lit
+   the whole time through the still layer underneath. */
 .tm-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .tm-cards .tm-fx { inset: -28px -14px -24px; }
-.tm-fx::before,
 .tm-fx::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-/* the light pass runs over the same traces as the still layer, so only the
-   lines themselves brighten: never the gap between them */
-.tm-fx::before {
-  background: color-mix(in srgb, var(--tm-ac, #e31b23) 44%, #fff);
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--tm-ac, #e31b23) 80%, transparent));
-  -webkit-mask-image: var(--tm-wire); mask-image: var(--tm-wire);
-  -webkit-mask-size: var(--tm-wire-size, 100% 100%); mask-size: var(--tm-wire-size, 100% 100%);
-  -webkit-mask-position: var(--tm-wire-pos, 50% 50%); mask-position: var(--tm-wire-pos, 50% 50%);
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+/* the current: one path per trace, dashed, with the dash running along it.
+   pathLength is set to 100 on every path, so one dash cycle is one pass on
+   any trace, whatever its real length. */
+.tm-run { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tm-run path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--tm-ac, #e31b23) 26%, #fff);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 16 100;
   opacity: 0;
-  animation: tm-wire-wave var(--fx-dur, 16s) linear var(--fx-delay, 0s) infinite;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tm-ac, #e31b23) 85%, transparent));
+  animation:
+    tm-current var(--run-dur, 10s) linear var(--run-delay, 0s) infinite,
+    tm-current-fade var(--run-dur, 10s) linear var(--run-delay, 0s) infinite;
 }
-/* the sparkles sit on the solder pads and the corner joints */
+/* some traces run the other way, so the page reads as a live network */
+.tm-run path:nth-child(even) { animation-direction: reverse; }
+.tm-run path:nth-child(2) { --run-delay: -3.4s; }
+.tm-run path:nth-child(3) { --run-delay: -6.2s; }
+.tm-run path:nth-child(4) { --run-delay: -1.6s; }
+/* the sparkles sit on the solder pads and open as the current reaches them */
 .tm-fx::after {
   background-repeat: no-repeat;
   opacity: 0;
-  animation: tm-wire-spark var(--fx-sdur, 13s) ease-in-out var(--fx-sdelay, 0s) infinite;
+  animation: tm-wire-spark var(--fx-sdur, 10s) ease-in-out var(--fx-sdelay, -2s) infinite;
 }
-.tm-hero .tm-fx::before { --fx-peak: 0.34; --fx-dur: 14s; }
-.tm-hero .tm-fx::after  { --fx-spark: 0.62; --fx-sdur: 12s; --fx-sdelay: 2s;
+.tm-hero .tm-fx::after  { --fx-spark: 0.62; --fx-sdur: 10s; --fx-sdelay: -2s;
   background-image:
     radial-gradient(circle 8px at 31.7% 11.5%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 8px at 50.0% 20.8%, var(--tm-ac, #e31b23), transparent),
@@ -362,8 +370,7 @@
     radial-gradient(circle 8px at 85.0% 57.7%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 8px at 68.3% 73.1%, var(--tm-ac, #e31b23), transparent);
 }
-.tm-cards .tm-fx::before { --fx-peak: 0.3; --fx-dur: 16s; }
-.tm-cards .tm-fx::after  { --fx-spark: 0.56; --fx-sdur: 14s; --fx-sdelay: 5s;
+.tm-cards .tm-fx::after  { --fx-spark: 0.56; --fx-sdur: 12s; --fx-sdelay: -5s;
   background-image:
     radial-gradient(circle 7px at 25.0% 16.7%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 7px at 51.7% 26.7%, var(--tm-ac, #e31b23), transparent),
@@ -373,8 +380,7 @@
     radial-gradient(circle 7px at 78.3% 85.7%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 7px at 71.7% 80.0%, var(--tm-ac, #e31b23), transparent);
 }
-.tm-modal-card > .tm-fx::before { --fx-peak: 0.32; --fx-dur: 12s; }
-.tm-modal-card > .tm-fx::after  { --fx-spark: 0.62; --fx-sdur: 11s; --fx-sdelay: 4s;
+.tm-modal-card > .tm-fx::after  { --fx-spark: 0.62; --fx-sdur: 10s; --fx-sdelay: -4s;
   background-image:
     radial-gradient(circle 8px at 30.0% 4.3%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 8px at 56.0% 8.3%, var(--tm-ac, #e31b23), transparent),
@@ -383,39 +389,43 @@
     radial-gradient(circle 8px at 86.0% 12.3%, var(--tm-ac, #e31b23), transparent),
     radial-gradient(circle 8px at 76.0% 16.0%, var(--tm-ac, #e31b23), transparent);
 }
-/* the plated strip on each card gets the same pass, in that team's colour */
-.tm-card-body::before {
-  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: color-mix(in srgb, var(--tm-ac, #e31b23) 44%, #fff);
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--tm-ac, #e31b23) 80%, transparent));
-  -webkit-mask-image: var(--tm-wire); mask-image: var(--tm-wire);
-  -webkit-mask-size: var(--tm-wire-size, 100% 100%); mask-size: var(--tm-wire-size, 100% 100%);
-  -webkit-mask-position: var(--tm-wire-pos, 50% 50%); mask-position: var(--tm-wire-pos, 50% 50%);
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  --fx-peak: 0.32;
-  opacity: 0;
-  animation: tm-wire-wave 18s linear var(--fx-delay, 0s) infinite;
+/* the card plate runs its own current: right side and bottom edge only */
+.tm-card-body { position: relative; }
+.tm-card-body .tm-run path { stroke-width: 2.2; }
+/* three phases down the page, so the rows do not all light together */
+.tm-block:nth-child(3n+2) .tm-run path,
+.tm-block:nth-child(3n+2) .tm-fx::after { animation-delay: -3.6s; }
+.tm-block:nth-child(3n) .tm-run path,
+.tm-block:nth-child(3n) .tm-fx::after { animation-delay: -7.2s; }
+.tm-card:nth-child(3n+2) .tm-run path { --run-delay: -3.3s; }
+.tm-card:nth-child(3n) .tm-run path   { --run-delay: -6.6s; }
+@keyframes tm-current {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -116; }
 }
-/* three phases tell the light across a row of cards and down the sections */
-.tm-card:nth-child(3n+2) .tm-card-body::before { --fx-delay: 6s; }
-.tm-card:nth-child(3n) .tm-card-body::before   { --fx-delay: 12s; }
-.tm-block:nth-child(3n+2) .tm-cards { --fx-delay: 5.6s; --fx-sdelay: 9s; }
-.tm-block:nth-child(3n) .tm-cards   { --fx-delay: 11.2s; --fx-sdelay: 12s; }
-@keyframes tm-wire-wave {
-  0%, 58%   { opacity: 0; }
-  72%       { opacity: var(--fx-peak, 0.09); }
-  86%, 100% { opacity: 0; }
+@keyframes tm-current-fade {
+  0%        { opacity: 0; }
+  7%        { opacity: 1; }
+  84%       { opacity: 1; }
+  92%, 100% { opacity: 0; }
 }
 @keyframes tm-wire-spark {
   0%, 100% { opacity: 0; }
   50%      { opacity: var(--fx-spark, 0.2); }
 }
 /* a section you cannot see does not animate */
-.tm-off .tm-fx::before,
-.tm-off .tm-fx::after,
-.tm-off .tm-card-body::before { animation-play-state: paused; }
+.tm-off .tm-run path,
+.tm-off .tm-fx::after { animation-play-state: paused; }
+.tm-run--narrow { display: none; }
+/* the row drawing is cropped on a phone, so the row keeps still wiring there
+   and the current runs on the cards, the title and the profile */
+@media (max-width: 760px) {
+  .tm-cards .tm-run { display: none; }
+  .tm-run--wide { display: none; }
+  .tm-run--narrow { display: block; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tm-fx::before, .tm-fx::after, .tm-card-body::before { animation: none; opacity: 0; }
+  .tm-run path, .tm-fx::after { animation: none; opacity: 0; }
 }
 
 /* ══════════════ BREAK BEFORE THE CREW PHOTO ══════════════ */
