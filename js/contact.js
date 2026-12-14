@@ -16,11 +16,13 @@
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6.8 9 6.2 9-6.2"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg>'
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg>',
+    form: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 11h8M8 15h8M8 19h4"/></svg>'
   };
 
   var DISCORD = 'https://discord.gg/zHs7e9KayC';
   var MAPS = 'https://www.google.com/maps/search/?api=1&query=Eric+Palin+Hall+Toronto+Metropolitan+University';
+  var FEEDBACK = 'https://forms.gle/QUAvoprii5rYwHq99';
 
   var CHANNELS = [
     {
@@ -62,6 +64,14 @@
       desc: 'Our office in Eric Palin Hall. Study halls and drop-in sessions run here during the year.',
       tags: ['EPH 117', 'Eric Palin Hall', 'Office'],
       url: MAPS, cta: 'Open in maps'
+    },
+    {
+      id: 'feedback', name: 'Feedback', handle: 'Master Feedback Form',
+      label: 'Feedback', icon: 'form', accent: '#e31b23',
+      short: 'Suggestions, course reviews and feedback about the program. Reviewed regularly by the MCU.',
+      desc: 'The MCU Master Feedback Form. Suggestions, course reviews and feedback about the program. Reviewed regularly by the MCU team.',
+      tags: ['Suggestions', 'Course reviews', 'Program feedback'],
+      url: FEEDBACK, cta: 'Open the form'
     }
   ];
 
@@ -90,7 +100,6 @@
 
   var stage = document.getElementById('arr-stage');
   var ring = document.getElementById('arr-ring');
-  var dotsWrap = document.getElementById('arr-dots');
   if (!stage || !ring) return;
 
   var cards = CHANNELS.map(function (c, i) {
@@ -114,178 +123,18 @@
     return wrap;
   });
 
-  var dots = CHANNELS.map(function (c, i) {
-    var d = document.createElement('button');
-    d.type = 'button';
-    d.setAttribute('aria-label', 'Show ' + c.name);
-    d.tabIndex = -1;
-    d.addEventListener('click', function (e) { e.preventDefault(); goTo(i); });
-    dotsWrap && dotsWrap.appendChild(d);
-    return d;
-  });
-
-  /* ─── DECK ─── */
-  var n = cards.length;
-  var pos = 0, target = 0, vel = 0, dragging = false, moved = 0;
-  var startX = 0, startPos = 0, lastX = 0, lastT = 0, touched = false, hovering = false;
-  var spacing = 270, depth = 180;
-  var lastPos = -999, inView = true;
-  var mq = window.matchMedia('(max-width: 760px)');
-  var stacked = mq.matches;
-
-  function measure() {
-    var w = stage.clientWidth;
-    var cw = cards[0] ? cards[0].offsetWidth : 284;
-    /* keep all five cards fully on screen: two gaps either side of centre */
-    spacing = Math.max(120, Math.min(300, (w / 2 - cw / 2 - 14) / 2));
-    depth = Math.max(90, Math.min(220, w * 0.17));
-    lastPos = -999;
-  }
-
-  function clearPositions() {
-    cards.forEach(function (el) {
-      el.style.transform = '';
-      el.style.opacity = '';
-      el.style.zIndex = '';
-      el.classList.remove('is-active');
-    });
-    dots.forEach(function (d) { d.classList.remove('on'); });
-  }
-
-  function wrapOff(v) {
-    var x = ((v % n) + n) % n;
-    return x > n / 2 ? x - n : x;
-  }
-
-  function render() {
-    for (var i = 0; i < n; i++) {
-      var off = wrapOff(i - pos);
-      var a = Math.abs(off);
-      var el = cards[i];
-      el.style.transform =
-        'translate3d(' + (off * spacing).toFixed(1) + 'px,0,' + (-a * depth).toFixed(1) + 'px) ' +
-        'rotateY(' + (-off * 18).toFixed(2) + 'deg) scale(' + Math.max(0.68, 1 - a * 0.075).toFixed(3) + ')';
-      el.style.opacity = Math.max(0.4, 1 - a * 0.16).toFixed(3);
-      el.style.zIndex = String(200 - Math.round(a * 10));
-      el.classList.toggle('is-active', a < 0.5);
-    }
-    var nearest = ((Math.round(pos) % n) + n) % n;
-    dots.forEach(function (d, i) { d.classList.toggle('on', i === nearest); });
-  }
-
-  function tick() {
-    requestAnimationFrame(tick);
-    if (stacked || !inView || document.hidden) return;
-    if (!dragging) {
-      if (Math.abs(vel) > 0.004) { pos += vel; vel *= 0.92; }
-      else {
-        vel = 0;
-        target = Math.round(target);
-        pos += (target - pos) * 0.16;
-        if (Math.abs(target - pos) < 0.0008) pos = target;
-      }
-    }
-    if (Math.abs(pos - lastPos) > 0.0008) { render(); lastPos = pos; }
-  }
-
-  function applyMode() {
-    var wasStacked = stacked;
-    stacked = mq.matches;
-    measure();
-    if (stacked) clearPositions();
-    else {
-      if (wasStacked) { pos = target = 0; vel = 0; }
-      render();            /* always repaint: the rAF loop may be paused */
-    }
-  }
-
-  measure();
-  if (stacked) clearPositions(); else render();
-  tick();
-
-  if (mq.addEventListener) mq.addEventListener('change', applyMode);
-  else if (mq.addListener) mq.addListener(applyMode);
-  window.addEventListener('resize', applyMode, { passive: true });
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      inView = entries[0].isIntersecting;
-    }, { rootMargin: '180px' }).observe(stage);
-  }
-
-  function goTo(i) {
-    if (stacked) return;
-    var d = i - pos;
-    while (d > n / 2) d -= n;
-    while (d < -n / 2) d += n;
-    target = pos + d; touched = true; vel = 0;
-  }
-
-  /* No timed auto-rotation: a card that moves on its own can slide away
-     between mousedown and mouseup, which swallows the click. The deck still
-     moves by drag, arrows, dots and keyboard. */
-
-  /* drag the deck; a drag must never fire the link */
-  stage.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('.ac-more')) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (stacked) return;
-    dragging = true; touched = true; vel = 0;
-    moved = 0; startX = e.clientX; startPos = pos; lastX = e.clientX; lastT = performance.now();
-    stage.classList.add('dragging');
-    /* No setPointerCapture here: capturing on the stage retargets the click
-       to the stage, which silently kills the card's link. Window listeners
-       handle the drag instead, so a plain left click still opens the card. */
-  });
-
-  window.addEventListener('pointermove', function (e) {
-    if (!dragging) return;
-    var dx = e.clientX - startX;
-    moved = Math.max(moved, Math.abs(dx));
-    pos = startPos - dx / spacing;
-    var now = performance.now(), dt = now - lastT;
-    if (dt > 0) vel = -(e.clientX - lastX) / spacing / dt * 16;
-    lastX = e.clientX; lastT = now;
-  }, { passive: true });
-
-  function endDrag() {
-    if (!dragging) return;
-    dragging = false;
-    stage.classList.remove('dragging');
-    if (Math.abs(vel) < 0.02) vel = 0;
-    target = Math.abs(vel) > 0.02 ? pos + vel * 2.2 : Math.round(pos);
-    /* let the click that ends a drag be swallowed, then clear the flag so the
-       next click (or keyboard activation) is never blocked */
-    var wasDrag = moved > 8;
-    if (wasDrag) setTimeout(function () { moved = 0; }, 300);
-  }
-  stage.addEventListener('pointerup', endDrag);
-  stage.addEventListener('pointercancel', endDrag);
-  window.addEventListener('pointerup', endDrag);
-
-  stage.addEventListener('click', function (e) {
-    if (moved > 8 && e.target.closest('.ac-hit')) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, true);
-
-  stage.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      e.preventDefault();
-      moved = 0;
-      touched = true; vel = 0;
-      target = Math.round(pos) + (e.key === 'ArrowRight' ? 1 : -1);
-    }
-  });
-
-  document.addEventListener('mcu:perfchange', function () { vel = 0; });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) vel = 0; });
-
+  /* Wide screens show the whole row at once, so the arrows are only there
+     for narrow screens, where the cards scroll sideways. */
   var prevBtn = document.getElementById('arr-prev');
   var nextBtn = document.getElementById('arr-next');
-  prevBtn && prevBtn.addEventListener('click', function () { touched = true; vel = 0; target = Math.round(pos) - 1; });
-  nextBtn && nextBtn.addEventListener('click', function () { touched = true; vel = 0; target = Math.round(pos) + 1; });
+
+  function step(dir) {
+    var card = cards[0];
+    var w = card ? card.getBoundingClientRect().width + 12 : 300;
+    ring.scrollBy({ left: dir * w, behavior: 'smooth' });
+  }
+  prevBtn && prevBtn.addEventListener('click', function () { step(-1); });
+  nextBtn && nextBtn.addEventListener('click', function () { step(1); });
 
   /* ─── DETAILS POPUP ─── */
   var modal = document.getElementById('cx-modal');
