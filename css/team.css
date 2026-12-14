@@ -11,6 +11,10 @@
 
 /* ══════════════ HEADING ══════════════ */
 .tm-hero {
+  /* the trace drawing, filled by the still layer and by the light pass */
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 520' fill='none' stroke='white' stroke-width='1'><path d='M0 120H240V182H420'/><path d='M0 404H160V352H300'/><path d='M1200 92H980V152H820'/><path d='M1200 432H1040V382H900'/><path d='M420 182H520V120H680'/><path d='M300 352H460V300H600'/><path d='M680 120H760V210H880'/><path d='M600 300H700V380H800'/><circle cx='420' cy='182' r='3.4' fill='white' stroke='none'/><circle cx='300' cy='352' r='3.4' fill='white' stroke='none'/><circle cx='820' cy='152' r='3.4' fill='white' stroke='none'/><circle cx='900' cy='382' r='3.4' fill='white' stroke='none'/><circle cx='680' cy='120' r='3.4' fill='white' stroke='none'/><circle cx='600' cy='300' r='3.4' fill='white' stroke='none'/><rect x='877' y='207' width='7' height='7' fill='white' stroke='none'/><rect x='797' y='377' width='7' height='7' fill='white' stroke='none'/></svg>");
+  --tm-wire-size: cover;
+  --tm-wire-pos: 50% 50%;
   position: relative;
   overflow: hidden;
   padding: calc(var(--nav-h) + clamp(56px, 9vw, 110px)) 0 clamp(28px, 4vw, 46px);
@@ -109,6 +113,9 @@
    the whole portrait (never cropped), and a plated strip for the name
    and role. Rows wrap and stay centred, so a big team gets two rows. */
 .tm-cards {
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' fill='none' stroke='white' stroke-width='1'><path d='M0 58H180V96H320'/><path d='M0 300H120V262H240'/><path d='M1200 78H1020V120H880'/><path d='M1200 330H1060V290H940'/><path d='M320 96H420V58H560'/><path d='M880 120H780V158H660'/><path d='M560 362H700V320H820'/><path d='M240 262H340V220H460'/><circle cx='320' cy='96' r='3.2' fill='white' stroke='none'/><circle cx='240' cy='262' r='3.2' fill='white' stroke='none'/><circle cx='880' cy='120' r='3.2' fill='white' stroke='none'/><circle cx='940' cy='290' r='3.2' fill='white' stroke='none'/><circle cx='560' cy='58' r='3.2' fill='white' stroke='none'/><circle cx='660' cy='158' r='3.2' fill='white' stroke='none'/><circle cx='820' cy='320' r='3.2' fill='white' stroke='none'/><rect x='457' y='217' width='6' height='6' fill='white' stroke='none'/><rect x='577' y='55' width='6' height='6' fill='white' stroke='none'/></svg>");
+  --tm-wire-size: 100% 100%;
+  --tm-wire-pos: 50% 50%;
   position: relative;
   display: flex; flex-wrap: wrap; justify-content: center;
   gap: clamp(18px, 2vw, 30px);
@@ -201,6 +208,9 @@
 }
 /* plated strip: name, a fine rule, then the role */
 .tm-card-body {
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 96' fill='none' stroke='white' stroke-width='1'><path d='M0 14H30V28H56'/><path d='M0 62H18V48H42'/><path d='M264 18H238V34H208'/><path d='M264 66H242V54H214'/><circle cx='56' cy='28' r='2.4' fill='white' stroke='none'/><circle cx='42' cy='48' r='2.4' fill='white' stroke='none'/><circle cx='208' cy='34' r='2.4' fill='white' stroke='none'/><circle cx='214' cy='54' r='2.4' fill='white' stroke='none'/></svg>");
+  --tm-wire-size: 100% 100%;
+  --tm-wire-pos: 50% 50%;
   position: relative; z-index: 2;
   display: flex; flex-direction: column; gap: 7px;
   padding: 11px 13px 14px;
@@ -302,6 +312,97 @@
   font-family: var(--font-display); font-weight: 400;
   font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: 0.06em;
   color: #fff; text-shadow: 0 0 30px rgba(227,27,35,0.7);
+}
+
+/* ══════════════ LIVE WIRING ══════════════
+   The wiring that is already drawn now carries a slow light pass and a few
+   soft sparkles on the solder pads. Both new layers animate opacity only,
+   on their own element, so the browser composites them and runs no layout
+   or paint in between. The still layers keep their own low strength. */
+.tm-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.tm-cards .tm-fx { inset: -28px -14px -24px; }
+.tm-fx::before,
+.tm-fx::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+/* the light pass runs over the same traces as the still layer, so only the
+   lines themselves brighten: never the gap between them */
+.tm-fx::before {
+  background: var(--tm-ac, #e31b23);
+  -webkit-mask-image: var(--tm-wire); mask-image: var(--tm-wire);
+  -webkit-mask-size: var(--tm-wire-size, 100% 100%); mask-size: var(--tm-wire-size, 100% 100%);
+  -webkit-mask-position: var(--tm-wire-pos, 50% 50%); mask-position: var(--tm-wire-pos, 50% 50%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  opacity: 0;
+  animation: tm-wire-wave var(--fx-dur, 16s) linear var(--fx-delay, 0s) infinite;
+}
+/* the sparkles sit on the solder pads and the corner joints */
+.tm-fx::after {
+  background-repeat: no-repeat;
+  opacity: 0;
+  animation: tm-wire-spark var(--fx-sdur, 13s) ease-in-out var(--fx-sdelay, 0s) infinite;
+}
+.tm-hero .tm-fx::before { --fx-peak: 0.09; --fx-dur: 15s; }
+.tm-hero .tm-fx::after  { --fx-spark: 0.2; --fx-sdur: 12s; --fx-sdelay: 2s;
+  background-image:
+    radial-gradient(circle 5px at 35.0% 35.0%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 25.0% 67.7%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 68.3% 29.2%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 75.0% 73.5%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 56.7% 23.1%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 73.4% 40.5%, var(--tm-ac, #e31b23), transparent);
+}
+.tm-cards .tm-fx::before { --fx-peak: 0.08; --fx-dur: 17s; }
+.tm-cards .tm-fx::after  { --fx-spark: 0.18; --fx-sdur: 14s; --fx-sdelay: 5s;
+  background-image:
+    radial-gradient(circle 4.5px at 26.7% 22.9%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 4.5px at 20.0% 62.4%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 4.5px at 73.3% 28.6%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 4.5px at 78.3% 69.0%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 4.5px at 46.7% 13.8%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 4.5px at 38.3% 52.4%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 4.5px at 68.3% 76.2%, var(--tm-ac, #e31b23), transparent);
+}
+.tm-modal-card > .tm-fx::before { --fx-peak: 0.09; --fx-dur: 13s; }
+.tm-modal-card > .tm-fx::after  { --fx-spark: 0.2; --fx-sdur: 11s; --fx-sdelay: 4s;
+  background-image:
+    radial-gradient(circle 5px at 30.0% 25.0%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 26.0% 70.7%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 70.0% 28.7%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 74.0% 73.3%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 54.0% 15.0%, var(--tm-ac, #e31b23), transparent),
+    radial-gradient(circle 5px at 50.0% 38.7%, var(--tm-ac, #e31b23), transparent);
+}
+/* the plated strip on each card gets the same pass, in that team's colour */
+.tm-card-body::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--tm-ac, #e31b23);
+  -webkit-mask-image: var(--tm-wire); mask-image: var(--tm-wire);
+  -webkit-mask-size: var(--tm-wire-size, 100% 100%); mask-size: var(--tm-wire-size, 100% 100%);
+  -webkit-mask-position: var(--tm-wire-pos, 50% 50%); mask-position: var(--tm-wire-pos, 50% 50%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  --fx-peak: 0.1;
+  opacity: 0;
+  animation: tm-wire-wave 18s linear var(--fx-delay, 0s) infinite;
+}
+/* three phases tell the light across a row of cards and down the sections */
+.tm-card:nth-child(3n+2) .tm-card-body::before { --fx-delay: 6s; }
+.tm-card:nth-child(3n) .tm-card-body::before   { --fx-delay: 12s; }
+.tm-block:nth-child(3n+2) .tm-cards { --fx-delay: 5.6s; --fx-sdelay: 9s; }
+.tm-block:nth-child(3n) .tm-cards   { --fx-delay: 11.2s; --fx-sdelay: 12s; }
+@keyframes tm-wire-wave {
+  0%, 58%   { opacity: 0; }
+  72%       { opacity: var(--fx-peak, 0.09); }
+  86%, 100% { opacity: 0; }
+}
+@keyframes tm-wire-spark {
+  0%, 100% { opacity: 0; }
+  50%      { opacity: var(--fx-spark, 0.2); }
+}
+/* a section you cannot see does not animate */
+.tm-off .tm-fx::before,
+.tm-off .tm-fx::after,
+.tm-off .tm-card-body::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .tm-fx::before, .tm-fx::after, .tm-card-body::before { animation: none; opacity: 0; }
 }
 
 /* ══════════════ BREAK BEFORE THE CREW PHOTO ══════════════ */
@@ -585,6 +686,9 @@ html.tm-lock body { overflow: hidden; }
    body, the portrait window on one side at full height, the spec plate
    with name, role, team and bio on the other */
 .tm-modal-card {
+  --tm-wire: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' fill='none' stroke='white' stroke-width='1'><path d='M0 90H150V150H300'/><path d='M0 486H120V424H260'/><path d='M1000 112H860V172H700'/><path d='M1000 500H880V440H740'/><path d='M300 150H400V90H540'/><path d='M700 172H620V232H500'/><path d='M260 424H380V364H500'/><path d='M740 440H640V392H540'/><circle cx='300' cy='150' r='3.4' fill='white' stroke='none'/><circle cx='260' cy='424' r='3.4' fill='white' stroke='none'/><circle cx='700' cy='172' r='3.4' fill='white' stroke='none'/><circle cx='740' cy='440' r='3.4' fill='white' stroke='none'/><circle cx='540' cy='90' r='3.4' fill='white' stroke='none'/><circle cx='500' cy='232' r='3.4' fill='white' stroke='none'/><rect x='537' y='361' width='7' height='7' fill='white' stroke='none'/><rect x='497' y='229' width='7' height='7' fill='white' stroke='none'/></svg>");
+  --tm-wire-size: 100% 100%;
+  --tm-wire-pos: 50% 50%;
   position: relative;
   width: min(980px, 100%);
   display: grid;

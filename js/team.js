@@ -123,13 +123,21 @@
           c.members.length + (c.members.length === 1 ? ' member' : ' members') +
         '</span>' +
       '</div>' +
-      '<div class="tm-cards">' + c.members.map(cardHTML).join('') + '</div>' +
+      '<div class="tm-cards"><i class="tm-fx" aria-hidden="true"></i>' + c.members.map(cardHTML).join('') + '</div>' +
     '</section>';
   }
 
   /* ───────── build the page ───────── */
   var body = $('#tm-roster-body');
   if (body) body.innerHTML = GROUPS.map(sectionHTML).join('');
+
+  /* the light pass and the sparkles pause on the sections you cannot see */
+  if (body && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var fxio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { en.target.classList.toggle('tm-off', !en.isIntersecting); });
+    }, { rootMargin: '160px' });
+    [].forEach.call(body.querySelectorAll('.tm-block'), function (b) { fxio.observe(b); });
+  }
 
   var jump = $('#tm-jump');
   if (jump) {
@@ -155,7 +163,7 @@
   modal.setAttribute('aria-labelledby', 'tm-modal-name');
   modal.innerHTML =
     '<div class="tm-modal-shell">' +
-      '<div class="tm-modal-card">' +
+      '<div class="tm-modal-card"><i class="tm-fx" aria-hidden="true"></i>' +
         '<button class="tm-modal-x" type="button" aria-label="Close">' + X + '</button>' +
         '<div class="tm-modal-photo"></div>' +
         '<div class="tm-modal-info">' +
