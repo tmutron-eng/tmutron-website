@@ -89,11 +89,22 @@ body{background:#0b0506}
 @media(max-height:560px){.ways{display:none}}
 /* old events section (restored) */
 .after{position:relative;z-index:2;background:#0e0d0d}
-.events-also-ran{margin-top:2.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.events-also-label{font-size:.7rem;letter-spacing:.12em;color:rgba(255,255,255,.35);white-space:nowrap;flex-shrink:0}
-.events-also-list{display:flex;flex-wrap:wrap;gap:.5rem}
-.events-also-chip{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.12);border-radius:2px;padding:4px 8px;white-space:nowrap;transition:color .2s,border-color .2s}
-.events-also-chip:hover{color:rgba(255,255,255,.85);border-color:rgba(227,27,35,.5)}
+/* the rest of the year: every other archived event, compact and scannable */
+.events-more{margin-top:clamp(20px,3vw,34px);padding-top:clamp(14px,2vw,22px);border-top:1px solid rgba(255,255,255,.08)}
+.events-more-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.events-more-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+.events-more-count{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(227,27,35,.9)}
+.events-more-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:2px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.05)}
+.ev-tile{position:relative;display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 15px 15px;background:#181616;text-decoration:none;color:inherit;transition:background .3s}
+.ev-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);transform:scaleY(0);transform-origin:top;transition:transform .35s var(--ease-out-expo)}
+.ev-tile:hover,.ev-tile:focus-visible{background:#211d1d}
+.ev-tile:hover::before,.ev-tile:focus-visible::before{transform:scaleY(1)}
+.ev-tile-meta{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.ev-tile-name{font-family:var(--font-cond);font-weight:700;font-size:15px;line-height:1.15;letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.ev-tile-place{font-size:11px;font-weight:300;line-height:1.35;color:rgba(255,255,255,.42)}
+.events-more-link{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:2px;transition:color .2s,border-color .2s}
+.events-more-link:hover{color:#fff;border-color:var(--red)}
+@media(max-width:560px){.events-more-grid{grid-template-columns:1fr 1fr}.ev-tile{padding:12px 11px}.ev-tile-name{font-size:13px}.ev-tile-place{display:none}}
 .event-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #events-preview{scroll-margin-top:calc(var(--nav-h) + 16px)}
 </style>
@@ -249,11 +260,24 @@ body{background:#0b0506}
           </div>
         </article>
       </div>
-      <div class="events-also-ran">
-        <span class="mono events-also-label">ALSO THIS YEAR:</span>
-        <div class="events-also-list">
-          <span class="events-also-chip">ROS2 Tutorial</span><span class="events-also-chip">Big Hero 6 Movie Night</span><span class="events-also-chip">SolidWorks CSWA &amp; CSWP</span><span class="events-also-chip">Mech Bull Night</span><span class="events-also-chip">Valentine's Day w/ MECU</span>
+      <div class="events-more">
+        <div class="events-more-head">
+          <span class="events-more-label">Also this year</span>
+          <span class="events-more-count">10 more · 13 in the archive</span>
         </div>
+        <ul class="events-more-grid">
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2026 · Social</span><span class="ev-tile-name">Rocket League RBGH</span><span class="ev-tile-place">Red Bull Gaming Hub, TMU</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2026 · Workshop</span><span class="ev-tile-name">International Design Team Showcase</span><span class="ev-tile-place">TMU Design Team Garage</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Social</span><span class="ev-tile-name">Mech Bull Night</span><span class="ev-tile-place">Gould Street, TMU</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">Sumobot Competition</span><span class="ev-tile-place">TMU Engineering Lab</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">PCB Soldering Workshop</span><span class="ev-tile-place">Kerr Hall Engineering Lab</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">Arduino Workshop</span><span class="ev-tile-place">TMU Engineering Lab</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">SolidWorks Beginner, CSWA &amp; CSWP</span><span class="ev-tile-place">TMU Engineering Labs</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Workshop</span><span class="ev-tile-name">ROS2 Tutorial</span><span class="ev-tile-place">TMU Engineering</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Social</span><span class="ev-tile-name">Valentine's Day Event w/ MECU</span><span class="ev-tile-place">TMU Campus</span></a></li>
+          <li><a class="ev-tile" href="events.html"><span class="ev-tile-meta">2025 · Social</span><span class="ev-tile-name">Big Hero 6 Movie Night</span><span class="ev-tile-place">TMU Campus</span></a></li>
+        </ul>
+        <a class="events-more-link" href="events.html">Open the full archive →</a>
       </div>
     </div>
   </section>
