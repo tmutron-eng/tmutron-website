@@ -12,12 +12,25 @@
 /* ══════════════ HEADING ══════════════ */
 .tm-hero {
   position: relative;
+  overflow: hidden;
   padding: calc(var(--nav-h) + clamp(56px, 9vw, 110px)) 0 clamp(28px, 4vw, 46px);
   background:
     radial-gradient(ellipse 70% 90% at 14% 0%, rgba(227,27,35,0.18), rgba(227,27,35,0) 62%),
     linear-gradient(180deg, #14090b 0%, #0b0506 72%);
   border-bottom: 1px solid rgba(255,255,255,0.06);
 }
+/* wiring behind the title, far enough back to keep the title the clearest thing */
+.tm-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: rgba(227,27,35,0.85);
+  opacity: 0.13;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 520' fill='none' stroke='white' stroke-width='1'><path d='M0 120H240V182H420'/><path d='M0 404H160V352H300'/><path d='M1200 92H980V152H820'/><path d='M1200 432H1040V382H900'/><path d='M420 182H520V120H680'/><path d='M300 352H460V300H600'/><path d='M680 120H760V210H880'/><path d='M600 300H700V380H800'/><circle cx='420' cy='182' r='3.4' fill='white' stroke='none'/><circle cx='300' cy='352' r='3.4' fill='white' stroke='none'/><circle cx='820' cy='152' r='3.4' fill='white' stroke='none'/><circle cx='900' cy='382' r='3.4' fill='white' stroke='none'/><circle cx='680' cy='120' r='3.4' fill='white' stroke='none'/><circle cx='600' cy='300' r='3.4' fill='white' stroke='none'/><rect x='877' y='207' width='7' height='7' fill='white' stroke='none'/><rect x='797' y='377' width='7' height='7' fill='white' stroke='none'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 520' fill='none' stroke='white' stroke-width='1'><path d='M0 120H240V182H420'/><path d='M0 404H160V352H300'/><path d='M1200 92H980V152H820'/><path d='M1200 432H1040V382H900'/><path d='M420 182H520V120H680'/><path d='M300 352H460V300H600'/><path d='M680 120H760V210H880'/><path d='M600 300H700V380H800'/><circle cx='420' cy='182' r='3.4' fill='white' stroke='none'/><circle cx='300' cy='352' r='3.4' fill='white' stroke='none'/><circle cx='820' cy='152' r='3.4' fill='white' stroke='none'/><circle cx='900' cy='382' r='3.4' fill='white' stroke='none'/><circle cx='680' cy='120' r='3.4' fill='white' stroke='none'/><circle cx='600' cy='300' r='3.4' fill='white' stroke='none'/><rect x='877' y='207' width='7' height='7' fill='white' stroke='none'/><rect x='797' y='377' width='7' height='7' fill='white' stroke='none'/></svg>");
+  -webkit-mask-size: cover; mask-size: cover;
+  -webkit-mask-position: 50% 50%; mask-position: 50% 50%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.tm-hero .container { position: relative; z-index: 1; }
 .tm-hero-kicker {
   display: flex; align-items: center; gap: 12px;
   font-size: 9.5px; letter-spacing: 0.28em; text-transform: uppercase;
@@ -96,8 +109,19 @@
    the whole portrait (never cropped), and a plated strip for the name
    and role. Rows wrap and stay centred, so a big team gets two rows. */
 .tm-cards {
+  position: relative;
   display: flex; flex-wrap: wrap; justify-content: center;
   gap: clamp(18px, 2vw, 30px);
+}
+/* each row carries that team's own wiring, low behind the cards */
+.tm-cards::before {
+  content: ""; position: absolute; inset: -28px -14px -24px; z-index: 0; pointer-events: none;
+  background: var(--tm-ac, #e31b23);
+  opacity: 0.1;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' fill='none' stroke='white' stroke-width='1'><path d='M0 58H180V96H320'/><path d='M0 300H120V262H240'/><path d='M1200 78H1020V120H880'/><path d='M1200 330H1060V290H940'/><path d='M320 96H420V58H560'/><path d='M880 120H780V158H660'/><path d='M560 362H700V320H820'/><path d='M240 262H340V220H460'/><circle cx='320' cy='96' r='3.2' fill='white' stroke='none'/><circle cx='240' cy='262' r='3.2' fill='white' stroke='none'/><circle cx='880' cy='120' r='3.2' fill='white' stroke='none'/><circle cx='940' cy='290' r='3.2' fill='white' stroke='none'/><circle cx='560' cy='58' r='3.2' fill='white' stroke='none'/><circle cx='660' cy='158' r='3.2' fill='white' stroke='none'/><circle cx='820' cy='320' r='3.2' fill='white' stroke='none'/><rect x='457' y='217' width='6' height='6' fill='white' stroke='none'/><rect x='577' y='55' width='6' height='6' fill='white' stroke='none'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' fill='none' stroke='white' stroke-width='1'><path d='M0 58H180V96H320'/><path d='M0 300H120V262H240'/><path d='M1200 78H1020V120H880'/><path d='M1200 330H1060V290H940'/><path d='M320 96H420V58H560'/><path d='M880 120H780V158H660'/><path d='M560 362H700V320H820'/><path d='M240 262H340V220H460'/><circle cx='320' cy='96' r='3.2' fill='white' stroke='none'/><circle cx='240' cy='262' r='3.2' fill='white' stroke='none'/><circle cx='880' cy='120' r='3.2' fill='white' stroke='none'/><circle cx='940' cy='290' r='3.2' fill='white' stroke='none'/><circle cx='560' cy='58' r='3.2' fill='white' stroke='none'/><circle cx='660' cy='158' r='3.2' fill='white' stroke='none'/><circle cx='820' cy='320' r='3.2' fill='white' stroke='none'/><rect x='457' y='217' width='6' height='6' fill='white' stroke='none'/><rect x='577' y='55' width='6' height='6' fill='white' stroke='none'/></svg>");
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 .tm-card {
   position: relative;
@@ -188,7 +212,7 @@
 .tm-card-body::after {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: var(--tm-ac, #e31b23);
-  opacity: 0.16;
+  opacity: 0.26;
   -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 96' fill='none' stroke='white' stroke-width='1'><path d='M0 14H30V28H56'/><path d='M0 62H18V48H42'/><path d='M264 18H238V34H208'/><path d='M264 66H242V54H214'/><circle cx='56' cy='28' r='2.4' fill='white' stroke='none'/><circle cx='42' cy='48' r='2.4' fill='white' stroke='none'/><circle cx='208' cy='34' r='2.4' fill='white' stroke='none'/><circle cx='214' cy='54' r='2.4' fill='white' stroke='none'/></svg>");
   mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 96' fill='none' stroke='white' stroke-width='1'><path d='M0 14H30V28H56'/><path d='M0 62H18V48H42'/><path d='M264 18H238V34H208'/><path d='M264 66H242V54H214'/><circle cx='56' cy='28' r='2.4' fill='white' stroke='none'/><circle cx='42' cy='48' r='2.4' fill='white' stroke='none'/><circle cx='208' cy='34' r='2.4' fill='white' stroke='none'/><circle cx='214' cy='54' r='2.4' fill='white' stroke='none'/></svg>");
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
@@ -280,13 +304,32 @@
   color: #fff; text-shadow: 0 0 30px rgba(227,27,35,0.7);
 }
 
+/* ══════════════ BREAK BEFORE THE CREW PHOTO ══════════════ */
+.tm-break {
+  display: flex; align-items: center; gap: 14px;
+  max-width: 1020px;
+  margin: clamp(40px, 5.5vw, 76px) auto 0;
+}
+.tm-break::before,
+.tm-break::after {
+  content: ""; flex: 1 1 auto; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+}
+.tm-break span {
+  flex: 0 0 auto; display: block;
+  width: 7px; height: 7px; transform: rotate(45deg);
+  background: rgba(227,27,35,0.3);
+  border: 1px solid rgba(227,27,35,0.75);
+  box-shadow: 0 0 14px rgba(227,27,35,0.55);
+}
+
 /* ══════════════ THE WHOLE CREW ══════════════
    One framed plate, built from the same metal, edge and shadow as the
    cards. The picture keeps its true shape, whole, with air around it. */
 .tm-crew {
   position: relative;
   max-width: 1020px;
-  margin: clamp(46px, 6vw, 88px) auto 0;
+  margin: clamp(20px, 2.6vw, 32px) auto 0;
   padding: clamp(10px, 1.2vw, 18px);
   border-radius: 20px;
   background:
@@ -550,6 +593,7 @@ html.tm-lock body { overflow: hidden; }
   padding: clamp(12px, 1.5vw, 18px);
   border-radius: 20px; overflow: hidden;
   background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.026) 0 1px, transparent 1px 7px),
     linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0) 14%),
     linear-gradient(158deg, #32323a 0%, #1d1d23 36%, #131318 70%, #0a0a0d 100%);
   border: 1px solid rgba(255,255,255,0.14);
@@ -563,15 +607,15 @@ html.tm-lock body { overflow: hidden; }
     0 0 130px -44px color-mix(in srgb, var(--tm-glow, #a01218) 55%, transparent);
   animation: tm-pop 0.5s var(--ease-out-expo) both;
 }
-/* faint engineering grid across the plate */
+/* wiring across the plate, in the team colour, under everything */
 .tm-modal-card::after {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: 20px;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.038) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.038) 1px, transparent 1px);
-  background-size: 30px 30px;
-  -webkit-mask-image: radial-gradient(ellipse 72% 84% at 76% 42%, #000, transparent 78%);
-  mask-image: radial-gradient(ellipse 72% 84% at 76% 42%, #000, transparent 78%);
+  background: var(--tm-ac, #e31b23);
+  opacity: 0.12;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' fill='none' stroke='white' stroke-width='1'><path d='M0 90H150V150H300'/><path d='M0 486H120V424H260'/><path d='M1000 112H860V172H700'/><path d='M1000 500H880V440H740'/><path d='M300 150H400V90H540'/><path d='M700 172H620V232H500'/><path d='M260 424H380V364H500'/><path d='M740 440H640V392H540'/><circle cx='300' cy='150' r='3.4' fill='white' stroke='none'/><circle cx='260' cy='424' r='3.4' fill='white' stroke='none'/><circle cx='700' cy='172' r='3.4' fill='white' stroke='none'/><circle cx='740' cy='440' r='3.4' fill='white' stroke='none'/><circle cx='540' cy='90' r='3.4' fill='white' stroke='none'/><circle cx='500' cy='232' r='3.4' fill='white' stroke='none'/><rect x='537' y='361' width='7' height='7' fill='white' stroke='none'/><rect x='497' y='229' width='7' height='7' fill='white' stroke='none'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' fill='none' stroke='white' stroke-width='1'><path d='M0 90H150V150H300'/><path d='M0 486H120V424H260'/><path d='M1000 112H860V172H700'/><path d='M1000 500H880V440H740'/><path d='M300 150H400V90H540'/><path d='M700 172H620V232H500'/><path d='M260 424H380V364H500'/><path d='M740 440H640V392H540'/><circle cx='300' cy='150' r='3.4' fill='white' stroke='none'/><circle cx='260' cy='424' r='3.4' fill='white' stroke='none'/><circle cx='700' cy='172' r='3.4' fill='white' stroke='none'/><circle cx='740' cy='440' r='3.4' fill='white' stroke='none'/><circle cx='540' cy='90' r='3.4' fill='white' stroke='none'/><circle cx='500' cy='232' r='3.4' fill='white' stroke='none'/><rect x='537' y='361' width='7' height='7' fill='white' stroke='none'/><rect x='497' y='229' width='7' height='7' fill='white' stroke='none'/></svg>");
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 /* machined rim, the same lit edge as the card face */
 .tm-modal-card::before {
@@ -713,7 +757,7 @@ html.tm-lock body { overflow: hidden; }
     border-radius: 18px;
   }
   .tm-modal-card::before { border-radius: 18px; }
-  .tm-modal-card::after { display: none; }
+  .tm-modal-card::after { opacity: 0.08; }
   .tm-modal-photo {
     aspect-ratio: var(--ar, 4 / 5);
     max-height: 40vh;
