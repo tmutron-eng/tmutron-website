@@ -20,6 +20,7 @@
 }}
 </script>
 <style>
+html{scroll-behavior:auto} /* the smooth wheel driver owns scrolling here */
 body{background:#0b0506}
 #gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
 /* dark scrims behind the intro text so it always reads */
@@ -295,25 +296,60 @@ body{background:#0b0506}
   var t0=performance.now();
   window.__scene={p:0,t:0,placed:0,total:1};
 
-  function put(e,v,up){e.style.opacity=v;e.style.transform='translate3d(0,'+up+'px,0) scale('+(.94+.06*v)+')'}
-  function tick(){
-    var h=story.offsetHeight-innerHeight, p=clamp(scrollY/h,0,1), W=window.__scene; W.p=p;
+  /* smooth wheel, started here so it never waits on the 3D. Slower per turn
+     and eased the same in both directions. */
+  var lenis=null;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    import('https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs').then(function(m){
+      lenis=new m.default({smoothWheel:true,wheelMultiplier:.42,lerp:.09});
+    }).catch(function(){});
+  }
+
+  /* heights are measured on resize only, never inside a frame */
+  var storyH=0, span=1;
+  function measure(){storyH=story.offsetHeight;span=Math.max(1,storyH-innerHeight);window.__scene.storyH=storyH}
+  measure();
+  addEventListener('resize',measure,{passive:true});
+  addEventListener('load',measure);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+
+  /* a style is written only when its value really changes, so a still frame
+     touches nothing and costs no layout or paint */
+  function put(e,v,up){
+    if(e._o===v&&e._u===up)return;
+    e._o=v; e._u=up;
+    e.style.opacity=v;
+    e.style.transform='translate3d(0,'+up+'px,0) scale('+(.94+.06*v)+')';
+  }
+  function vis(el,on){
+    if(el._v===on)return;
+    el._v=on; el.style.visibility=on?'visible':'hidden';
+  }
+  var lastHud='', lastBar=-1;
+  function tick(now){
+    requestAnimationFrame(tick);
+    if(lenis)lenis.raf(now);
+    if(document.hidden)return;
+    var p=clamp(scrollY/span,0,1), W=window.__scene; W.p=p;
     /* the cue runs on its own clock, so it shows even if the 3D never loads */
-    var elapsed=(performance.now()-t0)/1000;
+    var elapsed=(now-t0)/1000;
     var done=W.total>1?W.placed>=W.total:elapsed>2.4, t=Math.max(W.t,elapsed);
     var av=clamp(ss(.2,.6,t)*(1-ss(.025,.09,p)),0,1);
-    A.style.visibility=av>.01?'visible':'hidden';
-    aK.forEach(function(e){put(e,av,(1-av)*20)});
-    hud.textContent=done?'MCU online. Scroll to enter':'Assembling '+W.placed+' / '+W.total;
-    bar.style.transform='scaleX('+(done?1:clamp(W.placed/W.total,0,1))+')';
-    S.forEach(function(s){
-      var q=(p-s.a)/(s.b-s.a), on=q>-.02&&q<1.04; s.el.style.visibility=on?'visible':'hidden'; if(!on)return;
+    vis(A,av>.01);
+    for(var i=0;i<aK.length;i++)put(aK[i],av,(1-av)*20);
+    var txt=done?'MCU online. Scroll to enter':'Assembling '+W.placed+' / '+W.total;
+    if(txt!==lastHud){hud.textContent=txt; lastHud=txt}
+    var sc=done?1:clamp(W.placed/W.total,0,1);
+    if(sc!==lastBar){lastBar=sc; bar.style.transform='scaleX('+sc+')'}
+    for(var j=0;j<S.length;j++){
+      var s=S[j], q=(p-s.a)/(s.b-s.a), on=q>-.02&&q<1.04;
+      vis(s.el,on);
+      if(!on)continue;
       var out=s.keep?0:ss(.84,.99,q);
-      s.k.forEach(function(e,i){var d=i*s.step, inn=ss(d,d+.16,q), v=inn*(1-out); put(e,v,(1-inn)*56-out*44)});
-    });
-    requestAnimationFrame(tick);
+      for(var k=0;k<s.k.length;k++){var e=s.k[k],d=k*s.step,inn=ss(d,d+.16,q),v=inn*(1-out);put(e,v,(1-inn)*56-out*44)}
+    }
   }
-  tick();
+  requestAnimationFrame(tick);
 })();
 </script>
 
@@ -459,15 +495,13 @@ function spawn(x,y,z,n){for(let k=0;k<n;k++){const i=(si++)%SN;sp.set([x,y,z],i*
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();composer&&composer.setSize(innerWidth,innerHeight);layout()}
 addEventListener('resize',resize); resize();
 let mx=0,my=0; addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
-let lenis=null;
-if(!reduce){try{const m=await import('https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs');lenis=new m.default({smoothWheel:true,wheelMultiplier:.55,lerp:.075})}catch(e){}}
 
 /* ---------- loop ---------- */
 let last=performance.now(), time=0, t0=null, pc=0, started=false, built=false;
 function frame(now){
   requestAnimationFrame(frame);
-  const dt=Math.min(.05,(now-last)/1000); last=now; time+=dt; lenis&&lenis.raf(now);
-  if(scrollY>document.getElementById('story').offsetHeight+50&&started) return;   // story off screen: draw nothing
+  const dt=Math.min(.05,(now-last)/1000); last=now; time+=dt;
+  if(started&&scrollY>W.storyH+50) return;   // story off screen: draw nothing
   if(!started){started=true;t0=now}
   const t=reduce?99:(now-t0)/1000-.7; W.t=Math.max(t,0);
   pc+=(W.p-pc)*.08;
