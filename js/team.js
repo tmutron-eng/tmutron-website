@@ -483,7 +483,7 @@
     if (wallcapEl) wallcapEl.style.opacity = clamp((p - 0.855) / 0.09, 0, 1).toFixed(3);
 
     /* HUD */
-    var idx = clamp(Math.round((camZ + 1900 - Z0) / GAP), 0, CATS.length - 1);
+    var idx = clamp(Math.floor((camZ + 1900 - Z0) / GAP), 0, CATS.length - 1);
     if (idx !== lastSector) {
       lastSector = idx;
       if (sectorHud) {

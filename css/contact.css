@@ -249,12 +249,6 @@ main { position: relative; z-index: 1; }
 }
 .arr-btn:hover { background: rgba(227,27,35,.16); border-color: rgba(227,27,35,.6); transform: translateY(-2px); }
 .arr-btn svg { width: 15px; height: 15px; }
-.arr-dots { display: none; }
-.arr-dots button {
-  width: 22px; height: 3px; border: 0; padding: 0; cursor: pointer;
-  background: rgba(255,255,255,.18); transition: background .25s, width .25s;
-}
-.arr-dots button.on { width: 40px; background: var(--red); box-shadow: 0 0 10px rgba(227,27,35,.7); }
 
 /* ══════════════ DISCORD ══════════════ */
 #cx-discord {
