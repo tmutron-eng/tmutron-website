@@ -42,7 +42,8 @@ body{background:#0b0506}
 .entry-kicker{font-family:var(--font-mono);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .entry-status{font-family:var(--font-cond);font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#e2d9d3}
 .entry-cue{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#fff}
-.entry-arrow{display:inline-block;color:var(--red);animation:entry-bob 1.8s ease-in-out infinite}
+.entry-arrow{display:inline-flex;color:var(--red);animation:entry-bob 1.8s ease-in-out infinite}
+.entry-arrow svg{width:15px;height:15px;display:block}
 @keyframes entry-bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
 .entry-btn{pointer-events:auto;margin-top:2px;padding:13px 26px;font-size:13px}
 .entry-btn:focus-visible{outline:2px solid #fff;outline-offset:4px}
@@ -148,7 +149,7 @@ body{background:#0b0506}
       <p class="entry-kicker">MCU · Mechatronics Course Union</p>
       <p class="entry-status" id="hud">Assembling</p>
       <div class="bar"><i id="hudbar"></i></div>
-      <p class="entry-cue"><span class="entry-arrow" aria-hidden="true">↓</span> Scroll to enter</p>
+      <p class="entry-cue"><span class="entry-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14"/><path d="m6 12 6 6 6-6"/></svg></span> Scroll to enter</p>
       <button type="button" class="btn-primary entry-btn" id="enter-btn"><span>Enter the site</span></button>
       <a class="entry-skip" href="#events-preview" id="skip-intro">Skip the intro</a>
     </div>
@@ -354,7 +355,7 @@ body{background:#0b0506}
     var total=W.total||1, placed=W.placed||0;
     var done=W.total>1?placed>=W.total:elapsed>2.4;
     var pct=done?100:clamp(Math.round(placed/Math.max(1,total)*100),0,99);
-    if(hud)hud.textContent=done?'MCU online. Scroll to enter':'Assembling MCU online · '+pct+'%';
+    if(hud)hud.textContent=done?'MCU online':'Assembling MCU online · '+pct+'%';
     if(bar)bar.style.transform='scaleX('+(done?1:pct/100)+')';
     S.forEach(function(s){
       var q=(p-s.a)/(s.b-s.a), on=q>-.02&&q<1.04; s.el.style.visibility=on?'visible':'hidden'; if(!on)return;
