@@ -187,7 +187,9 @@
     var mi = mPhoto.querySelector('img');
     if (mi) {
       var fit = function () {
-        if (mi.naturalWidth) mPhoto.style.setProperty('--ar', mi.naturalWidth + ' / ' + mi.naturalHeight);
+        if (!mi.naturalWidth) return;
+        mPhoto.style.setProperty('--ar', mi.naturalWidth + ' / ' + mi.naturalHeight);
+        mPhoto.style.setProperty('--arw', (mi.naturalWidth / mi.naturalHeight).toFixed(4));
       };
       mi.addEventListener('load', fit, { once: true });
       if (mi.complete) fit();
