@@ -25,7 +25,7 @@ body{background:#0b0506}
 /* dark scrims behind the intro text so it always reads */
 .scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(6,2,2,.9),rgba(6,2,2,.62) 52%,rgba(6,2,2,.12) 88%)}
 .scrim.c{background:radial-gradient(ellipse at 38% 50%,rgba(6,2,2,.88),rgba(6,2,2,.5) 65%,transparent 100%)}
-#story{position:relative;z-index:1;height:760vh}
+#story{position:relative;z-index:1;height:600vh}
 .stage{position:sticky;top:0;height:100vh;overflow:hidden;pointer-events:none}
 .stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 38%,rgba(8,3,3,.72) 100%)}
 .sc{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav-h) + 20px) clamp(20px,5vw,64px) 28px;visibility:hidden;text-shadow:0 0 14px rgba(0,0,0,.95),0 2px 28px rgba(0,0,0,.85)}
@@ -34,8 +34,32 @@ body{background:#0b0506}
 .big{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,min(11vw,17vh),190px);line-height:.9;letter-spacing:.005em}
 .sub{max-width:44ch;font-size:clamp(16px,min(1.7vw,2.7vh),21px);font-weight:400;line-height:1.6;color:#fff;margin:20px 0 24px}
 .acts{display:flex;gap:16px;flex-wrap:wrap}
-#a{align-items:center;text-align:center;justify-content:flex-end;padding-bottom:9vh}
+#a{align-items:center;text-align:center;justify-content:flex-end;padding-bottom:clamp(20px,7vh,80px);visibility:visible;transition:opacity .45s var(--ease-out-expo),transform .45s var(--ease-out-expo)}
+#a.gone{opacity:0;transform:translateY(18px)}
 #a p{font-family:var(--font-cond);font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#e2d9d3}
+/* the entry panel: always visible until the visitor scrolls or presses the button */
+.entry-panel{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:clamp(16px,2.6vh,26px) clamp(18px,4vw,40px);background:linear-gradient(180deg,rgba(12,6,7,.55),rgba(10,5,6,.9));border:1px solid rgba(227,27,35,.34);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:0 28px 70px -34px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06)}
+.entry-kicker{font-family:var(--font-mono);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.entry-status{font-family:var(--font-cond);font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#e2d9d3}
+.entry-cue{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#fff}
+.entry-arrow{display:inline-block;color:var(--red);animation:entry-bob 1.8s ease-in-out infinite}
+@keyframes entry-bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+.entry-btn{pointer-events:auto;margin-top:2px;padding:13px 26px;font-size:13px}
+.entry-btn:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.entry-skip{pointer-events:auto;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.22);padding-bottom:2px;transition:color .2s,border-color .2s}
+.entry-skip:hover{color:#fff;border-color:var(--red)}
+.entry-skip:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media (max-height:560px){.entry-panel{gap:8px;padding:12px 18px}.entry-cue{display:none}}
+/* reduced motion: show the hero straight away, no scrub, no cue */
+@media (prefers-reduced-motion:reduce){
+  #story{height:auto!important}
+  .stage{position:relative;height:auto;min-height:100svh;overflow:visible;display:flex;align-items:center;pointer-events:auto}
+  .sc{display:none!important}
+  #b{display:flex!important;position:relative;inset:auto;visibility:visible!important;padding-top:calc(var(--nav-h) + 40px)}
+  #b .px{opacity:1!important;transform:none!important}
+  #a{display:none!important}
+  .entry-arrow{animation:none}
+}
 .bar{width:120px;height:2px;background:rgba(255,255,255,.18);margin:14px auto 0;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
 .nums{display:flex;gap:clamp(24px,7vw,120px);flex-wrap:wrap}
@@ -71,6 +95,7 @@ body{background:#0b0506}
 .events-also-chip{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.12);border-radius:2px;padding:4px 8px;white-space:nowrap;transition:color .2s,border-color .2s}
 .events-also-chip:hover{color:rgba(255,255,255,.85);border-color:rgba(227,27,35,.5)}
 .event-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#events-preview{scroll-margin-top:calc(var(--nav-h) + 16px)}
 </style>
 </head>
 <body>
@@ -108,8 +133,14 @@ body{background:#0b0506}
  <div class="stage">
 
   <div class="sc" id="a">
-    <p class="px" id="hud">Assembling</p>
-    <div class="bar px"><i id="hudbar"></i></div>
+    <div class="entry-panel">
+      <p class="entry-kicker">MCU · Mechatronics Course Union</p>
+      <p class="entry-status" id="hud">Assembling</p>
+      <div class="bar"><i id="hudbar"></i></div>
+      <p class="entry-cue"><span class="entry-arrow" aria-hidden="true">↓</span> Scroll to enter</p>
+      <button type="button" class="btn-primary entry-btn" id="enter-btn"><span>Enter the site</span></button>
+      <a class="entry-skip" href="#events-preview" id="skip-intro">Skip the intro</a>
+    </div>
   </div>
 
   <div class="sc" id="b">
@@ -265,19 +296,42 @@ body{background:#0b0506}
   var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
   var ss=function(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
   var story=document.getElementById('story');
-  var S=[['b',.10,.33,.07],['c',.36,.50,.1],['d',.53,.82,.085],['e',.84,1,.07,1]].map(function(s){
+  /* scene windows: wide fades, so nothing snaps past while you scroll */
+  var S=[['b',.06,.34,.08],['c',.36,.56,.1],['d',.58,.85,.09],['e',.86,1,.08,1]].map(function(s){
     var el=document.getElementById(s[0]);return{el:el,a:s[1],b:s[2],step:s[3],keep:s[4],k:[].slice.call(el.querySelectorAll('.px'))}});
-  var A=document.getElementById('a'), hud=document.getElementById('hud'), bar=document.getElementById('hudbar'), aK=[].slice.call(A.querySelectorAll('.px'));
+  var A=document.getElementById('a'), hud=document.getElementById('hud'), bar=document.getElementById('hudbar');
   window.__scene={p:0,t:0,placed:0,total:1};
+
+  /* ── the entry panel: stays until it is used, and always offers a way in ── */
+  var used=false, t0=performance.now();
+  function hideEntry(){
+    if(used||!A)return; used=true;
+    A.classList.add('gone'); A.setAttribute('aria-hidden','true');
+    setTimeout(function(){A.hidden=true},460);
+  }
+  function enterSite(){
+    hideEntry();
+    var target=document.getElementById('events-preview');
+    if(target){target.scrollIntoView({behavior:'auto',block:'start'})}
+    else{scrollTo(0,story.offsetHeight)}
+  }
+  var enterBtn=document.getElementById('enter-btn');
+  if(enterBtn)enterBtn.addEventListener('click',enterSite);
+  var skip=document.getElementById('skip-intro');
+  if(skip)skip.addEventListener('click',function(e){e.preventDefault();enterSite()});
+  addEventListener('scroll',function(){if(scrollY>12)hideEntry()},{passive:true});
+  addEventListener('wheel',function(){if(scrollY>12)hideEntry()},{passive:true});
+
   function put(e,v,up){e.style.opacity=v;e.style.transform='translate3d(0,'+up+'px,0) scale('+(.94+.06*v)+')'}
   function tick(){
-    var h=story.offsetHeight-innerHeight, p=clamp(scrollY/h,0,1), W=window.__scene; W.p=p;
-    var done=W.placed>=W.total, t=W.t;
-    var av=clamp(ss(.2,.6,t)*(1-ss(.025,.09,p)),0,1);
-    A.style.visibility=av>.01?'visible':'hidden';
-    aK.forEach(function(e){put(e,av,(1-av)*20)});
-    hud.textContent=done?'MCU online. Scroll to enter':'Assembling '+W.placed+' / '+W.total;
-    bar.style.transform='scaleX('+clamp(W.placed/W.total,0,1)+')';
+    var h=Math.max(1,story.offsetHeight-innerHeight), p=clamp(scrollY/h,0,1), W=window.__scene; W.p=p;
+    /* own clock, so the cue still settles to "ready" if the 3D never loads */
+    var elapsed=(performance.now()-t0)/1000;
+    var total=W.total||1, placed=W.placed||0;
+    var done=W.total>1?placed>=W.total:elapsed>2.4;
+    var pct=done?100:clamp(Math.round(placed/Math.max(1,total)*100),0,99);
+    if(hud)hud.textContent=done?'MCU online. Scroll to enter':'Assembling MCU online · '+pct+'%';
+    if(bar)bar.style.transform='scaleX('+(done?1:pct/100)+')';
     S.forEach(function(s){
       var q=(p-s.a)/(s.b-s.a), on=q>-.02&&q<1.04; s.el.style.visibility=on?'visible':'hidden'; if(!on)return;
       var out=s.keep?0:ss(.84,.99,q);
@@ -368,7 +422,7 @@ let LW=7.4; if(LW*ROWS/COLS>5) LW=5*COLS/ROWS;
 const CW=LW/COLS, LH=CW*ROWS;
 const pcs=cells.map(([c,r])=>({tx:(c+.5-COLS/2)*CW,ty:(ROWS/2-r-.5)*CW+.25,tz:0,key:c+rnd()*9,o:new THREE.Vector3(rnd()-.5,rnd(),rnd()),cur:new THREE.Vector3(),done:0}));
 pcs.sort((a,b)=>a.key-b.key);
-const N=pcs.length, DUR=.85, BUILD=5.2; W.total=N;
+const N=pcs.length, DUR=.95, BUILD=7.4; W.total=N;
 pcs.forEach((p,i)=>{p.t0=.9+i*(BUILD/N); p.arm=(p.tx>0?1:0)+(p.ty>.25?2:0)});
 const doneAt=pcs[N-1].t0+DUR+1;
 const cubes=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xffffff,metalness:.85,roughness:.3,envMapIntensity:.8}),N);
