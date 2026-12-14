@@ -508,6 +508,10 @@ body:not(.tunnel-on) .tm-tunnel { display: none; }
 }
 .tm-viewbar-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
+/* the switch steps aside for the sector overlay and the team photo */
+body.sector-open .tm-viewbar,
+body.photo-open .tm-viewbar { display: none; }
+
 /* grid view: the plain roster, ordinary page scrolling, hall switched off */
 body.grid-on .tm-tunnel { display: none; }
 body.grid-on .tm-roster {
@@ -624,6 +628,39 @@ body.tunnel-on .tm-roster { display: none; }
   color: rgba(255,255,255,0.6);
   margin-top: 2px;
 }
+
+/* ══════════════ PORTRAIT PLACEHOLDER ══════════════
+   Sits under every portrait and fills the same box, so a member with no
+   photo (or a file that fails to load) still reads as a deliberate card:
+   their initials on the MCU dark/red gradient. */
+.tm-ph {
+  position: absolute; inset: 0; z-index: 0;
+  display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(130% 95% at 50% -10%, rgba(227,27,35,0.55), rgba(227,27,35,0.18) 38%, rgba(227,27,35,0) 72%),
+    linear-gradient(168deg, #2b1215 0%, #180c0e 46%, #0a0506 100%);
+}
+.tm-ph::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(rgba(255,255,255,0.055) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(255,255,255,0.055) 1px, transparent 1px) 0 0 / 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 74% 74% at 50% 42%, #000 20%, transparent 80%);
+  mask-image: radial-gradient(ellipse 74% 74% at 50% 42%, #000 20%, transparent 80%);
+}
+.tm-ph::after {
+  content: ""; position: absolute; left: 11px; top: 11px; width: 15px; height: 15px;
+  border-left: 2px solid rgba(227,27,35,0.9); border-top: 2px solid rgba(227,27,35,0.9);
+}
+.tm-ph > span {
+  position: relative; z-index: 1;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(30px, 4vw, 56px); line-height: 1; letter-spacing: 0.06em;
+  color: #fff; text-shadow: 0 0 30px rgba(227,27,35,0.7);
+}
+.tm-face .tm-ph > span { font-size: clamp(13px, 1.3vw, 20px); }
+.tm-card-photo .tm-ph > span { font-size: 44px; }
+.tm-ph-lg > span { font-size: clamp(70px, 10vw, 150px); }
 
 /* ══════════════ SECTOR OVERLAY ══════════════ */
 .tm-sector {
@@ -1192,6 +1229,8 @@ body.tunnel-on .tm-roster { display: none; }
 }
 
 @media (max-width: 760px) {
+  .tm-face .tm-ph::after { display: none; }
+  .tm-face .tm-ph > span { font-size: 13px; }
   .tm-hud { font-size: 8.5px; letter-spacing: 0.14em; padding-top: calc(var(--nav-h) + 10px); }
   .tm-hud-right { display: none; }
 

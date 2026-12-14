@@ -61,7 +61,15 @@
     el.textContent = pad(CATS.length);
   });
 
-  /* ───────── cards ───────── */
+  /* ───────── cards ─────────
+     Every portrait sits on a real placeholder: the member's initials on the
+     MCU dark/red gradient, same box as the photo. It shows whenever a member
+     has no file or the file fails to load, so the team always looks complete. */
+  function ph(p, mod) {
+    return '<span class="tm-ph' + (mod ? ' ' + mod : '') + '" aria-hidden="true">' +
+      '<span>' + esc(initials(p.n)) + '</span></span>';
+  }
+
   function photo(p, cls, eager) {
     if (!p.p) return '';
     return '<img class="' + cls + '" src="' + IMG + esc(p.p) + '" alt="' + esc(p.n) + '"' +
@@ -72,7 +80,7 @@
   function cardHTML(p, i, royal) {
     return '<article class="tm-card' + (royal ? ' royal' : '') + '">' +
       '<div class="tm-card-photo">' +
-        '<span class="tm-mono" aria-hidden="true">' + esc(initials(p.n)) + '</span>' +
+        ph(p) +
         photo(p, '') +
         '<span class="tm-card-no mono">' + pad(i + 1) + '</span>' +
       '</div>' +
@@ -170,7 +178,7 @@
   /* ───────── frame chips ───────── */
   function faceHTML(p) {
     return '<span class="tm-face">' +
-      '<i class="tm-face-init" aria-hidden="true">' + esc(initials(p.n)) + '</i>' +
+      ph(p, 'tm-ph-sm') +
       photo(p, '') +
     '</span>';
   }
@@ -549,7 +557,7 @@
     return '<div class="tm-person' + (royal ? ' is-royal' : '') + '" data-k="' + k + '" style="--i:' + k + '">' +
       '<div class="tm-person-float">' +
         '<button type="button" class="tm-person-card" data-k="' + k + '" aria-label="Read the bio of ' + esc(p.n) + ', ' + esc(p.f || p.r || 'member') + '">' +
-          '<span class="tm-person-init" aria-hidden="true">' + esc(initials(p.n)) + '</span>' +
+          ph(p) +
           photo(p, 'tm-person-img', true) +
           '<span class="tm-person-shade" aria-hidden="true"></span>' +
           '<span class="tm-person-no mono" aria-hidden="true">' + pad(k + 1) + '</span>' +
@@ -580,6 +588,7 @@
     castEl.innerHTML = c.members.map(function (p, k) { return personHTML(p, k, c.royal); }).join('');
 
     sectorEl.hidden = false;
+    document.body.classList.add('sector-open');
     lockScroll(true);
 
     requestAnimationFrame(function () {
@@ -603,6 +612,7 @@
     if (!sectorEl || sectorEl.hidden) return;
     closeDetail(true);
     sectorEl.classList.remove('is-open');
+    document.body.classList.remove('sector-open');
     lockScroll(false);
     setTimeout(function () {
       if (!sectorEl.classList.contains('is-open')) {
@@ -688,7 +698,7 @@
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
         '</button>' +
         '<div class="tm-detail-photo">' +
-          '<span class="tm-detail-init" aria-hidden="true">' + esc(initials(p0.n)) + '</span>' +
+          ph(p0, 'tm-ph-lg') +
           photo(p0, '', true) +
           '<span class="tm-detail-chip mono">SECTOR ' + pad(currentIndex + 1) + ' · ' + esc(current.label) + '</span>' +
         '</div>' +
@@ -762,6 +772,7 @@
     lightboxImg.src = IMG + 'team.mcu.jpg';
     lightboxImg.alt = 'The MCU 2026-27 team together';
     lightbox.hidden = false;
+    document.body.classList.add('photo-open');
     document.body.style.overflow = 'hidden';
     var b = lightbox.querySelector('.tm-lightbox-close');
     if (b) b.focus({ preventScroll: true });
@@ -769,6 +780,7 @@
   function closePhoto() {
     if (!lightbox || lightbox.hidden) return;
     lightbox.hidden = true;
+    document.body.classList.remove('photo-open');
     if (!sectorOpen) document.body.style.overflow = '';
   }
 
