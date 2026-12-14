@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Team | MCU | Mechatronics Course Union · TMU</title>
-<meta name="description" content="Meet the people behind the Mechatronics Course Union at Toronto Metropolitan University. Walk the tunnel, open a frame, meet the team." />
+<meta name="description" content="Meet the people behind the Mechatronics Course Union at Toronto Metropolitan University: the 2026-27 team, grouped by team, with each member's role." />
 <meta name="theme-color" content="#0b0506" />
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -103,10 +103,10 @@ window.MCU_TEAM = [
     b: `Hola folks, I am the person behind what you're seeing right now. I just recently transferred from Computer to Mechatronics Engineering, because I finally realized what true peak is. I joined MCU because I like the color red and cool things, and would you look at that...MCU has both of them!! #ShockEmoji.` }
 ];
 
-/* Tunnel frames, in the order you walk past them.
-   A person lands in a frame if their group OR portfolio matches. */
-window.MCU_TUNNEL = [
-  { id: "execs",      label: "EXECS",          sub: "President & Vice Presidents", note: "Royal frame", royal: true,
+/* Team sections, in the order they appear on the page.
+   A person lands in a section if their group OR portfolio matches. */
+window.MCU_SECTIONS = [
+  { id: "execs",      label: "EXECS",          sub: "President & Vice Presidents", royal: true,
     g: ["president", "vps"], port: ["Presidency"] },
   { id: "operations", label: "OPERATIONS",     sub: "Logistics, planning, the works", g: [], port: ["Operations"] },
   { id: "events",     label: "EVENTS",         sub: "Socials, workshops & engagement", g: [], port: ["Events", "Engagement"] },
@@ -148,82 +148,28 @@ window.MCU_TUNNEL = [
 
 <main class="tm-page">
 
-  <!-- ═══════════════ VIEW SWITCH (always reachable) ═══════════════ -->
-  <div class="tm-viewbar" id="tm-viewbar" role="group" aria-label="Choose how to view the team">
-    <span class="tm-viewbar-label mono" aria-hidden="true">View</span>
-    <button type="button" class="tm-viewbar-btn is-on" data-view="hall" aria-pressed="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-7h6v7"/></svg>
-      Hall
-    </button>
-    <button type="button" class="tm-viewbar-btn" data-view="grid" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-      Grid
-    </button>
-  </div>
-
-  <!-- ═══════════════ THE HALL ═══════════════ -->
-  <section id="tunnel" class="tm-tunnel" aria-label="MCU team hall. Scroll down the hall to pass every sector, or open one from the dock.">
-    <div class="tm-stage" id="tm-stage">
-      <canvas id="tm-canvas" aria-hidden="true"></canvas>
-
-      <button type="button" class="tm-wall" id="tm-wall" aria-label="Open the full team photo">
-        <img src="assets/images/team.mcu.jpg" alt="The MCU 2026-27 team together" />
-        <span class="tm-wall-plaque mono"><i aria-hidden="true"></i>The whole crew · click for full size</span>
-      </button>
-
-      <div class="tm-frames" id="tm-frames" aria-hidden="true"></div>
-      <div class="tm-grade" aria-hidden="true"></div>
-
-      <div class="tm-hud">
-        <div class="tm-hud-left">
-          <span class="tm-live" aria-hidden="true"></span>
-          <span class="mono" id="tm-sector-label">SECTOR 01 / 09 · EXECS</span>
-        </div>
-        <div class="tm-hud-right mono" id="tm-depth">DEPTH 0000</div>
-      </div>
-
-      <div class="tm-intro" id="tm-intro">
-        <p class="tm-intro-kicker"><i aria-hidden="true"></i><span class="mono">MCU 2026–27 · Team Directory</span><i aria-hidden="true"></i></p>
-        <h1><span>The People</span><span>Behind <em>MCU</em></span></h1>
-        <p class="tm-intro-p" id="tm-intro-p">Walk the hall to meet the 24 members behind MCU this year.</p>
-        <div class="tm-intro-meta mono">
-          <span><b data-sector-count>09</b> sectors</span><i aria-hidden="true"></i>
-          <span><b data-team-count>24</b> members</span><i aria-hidden="true"></i>
-          <span><b>2026–27</b> term</span>
-        </div>
-        <span class="tm-cue mono"><span class="tm-cue-line" aria-hidden="true"></span>Scroll to enter the hall</span>
-        <p class="tm-intro-hint mono">Click a frame to open a sector · use the <b>Grid</b> view for a plain list</p>
-      </div>
-
-      <div class="tm-wallcap" id="tm-wallcap">
-        <p class="mono">End of the hall · MCU 2026–27</p>
-        <h2>The whole crew.</h2>
-        <p class="tm-wallcap-p" id="tm-wallcap-p"></p>
-        <button type="button" class="tm-wallcap-btn" id="tm-wallcap-btn">
-          View the full photo
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </button>
-      </div>
-
-      <div class="tm-dock">
-        <div class="tm-rail" id="tm-rail" role="group" aria-label="Open a team sector"></div>
-        <div class="tm-dock-progress" aria-hidden="true"><i id="tm-progress"></i></div>
-      </div>
-
-      <p class="tm-a11y mono">Click a frame to open a sector, or jump between sectors with the tabs below. Use Grid view for a plain list of everyone.</p>
+  <!-- ═══════════════ HEADING ═══════════════ -->
+  <section class="tm-hero">
+    <div class="container">
+      <p class="tm-hero-kicker mono"><i aria-hidden="true"></i>MCU 2026–27 · Team Directory</p>
+      <h1 class="tm-hero-title"><span>The People</span><span>Behind <em>MCU</em></span></h1>
+      <p class="tm-hero-sub">Every member of this year's team, grouped by team, with their role. <b data-team-count>24</b> members across <b data-section-count>09</b> teams.</p>
+      <nav class="tm-jump" id="tm-jump" aria-label="Jump to a team"></nav>
     </div>
   </section>
 
-  <!-- ═══════════════ FALLBACK / PLAIN ROSTER ═══════════════ -->
+  <!-- ═══════════════ THE TEAM, IN PLAIN SECTIONS ═══════════════ -->
   <section class="tm-roster" id="tm-roster" aria-label="Full team roster">
     <div class="container">
-      <div class="tm-roster-head">
-        <p class="tm-kicker mono">MCU 2026–27</p>
-        <h2>The people behind MCU.</h2>
-        <p class="tm-roster-sub">Every member, grouped by team, with their role. No dragging, no cards to open.</p>
-      </div>
       <div id="tm-roster-body"></div>
       <noscript><p class="tm-ns">The roster needs JavaScript. The full team is also on our Instagram and Discord, or email tmutron@torontomu.ca.</p></noscript>
+
+      <figure class="tm-crew">
+        <a href="assets/images/team.mcu.jpg" target="_blank" rel="noopener noreferrer">
+          <img src="assets/images/team.mcu.jpg" alt="The MCU 2026-27 team together" loading="lazy" decoding="async" />
+        </a>
+        <figcaption class="mono">The whole crew · MCU 2026–27 · open for full size</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -262,7 +208,7 @@ window.MCU_TUNNEL = [
           <p class="tm-open-status">CLOSED<span>.</span></p>
           <div class="tm-open-facts">
             <div class="tm-open-fact"><span>Seats filled</span><b data-team-count>24</b></div>
-            <div class="tm-open-fact"><span>Sectors</span><b data-sector-count>09</b></div>
+            <div class="tm-open-fact"><span>Teams</span><b data-section-count>09</b></div>
             <div class="tm-open-fact"><span>Next intake</span><b>2027–28</b></div>
           </div>
           <p class="tm-open-note">Watch Instagram and Discord — that’s where roles are posted first.</p>
@@ -300,46 +246,6 @@ window.MCU_TUNNEL = [
     </div>
   </div>
 </footer>
-
-<!-- ═══════════════ SECTOR OVERLAY ═══════════════ -->
-<div class="tm-sector" id="tm-sector" hidden>
-  <div class="tm-sector-veil" aria-hidden="true"></div>
-  <div class="tm-sector-haze" aria-hidden="true"></div>
-  <div class="tm-sector-panel" role="dialog" aria-modal="true" aria-labelledby="tm-sector-title">
-    <header class="tm-sector-bar">
-      <button type="button" class="tm-sector-back" id="tm-sector-back">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span class="tm-back-long">Back to the hall</span>
-        <span class="tm-back-short">Hall</span>
-      </button>
-      <div class="tm-sector-id">
-        <span class="tm-sector-index mono" id="tm-sector-index">Sector 01 / 09</span>
-        <h2 class="tm-sector-title" id="tm-sector-title">Execs</h2>
-      </div>
-      <div class="tm-sector-side">
-        <span class="tm-sector-count mono" id="tm-sector-count">7 members</span>
-        <span class="tm-sector-hint mono">Esc to exit</span>
-      </div>
-    </header>
-
-    <div class="tm-cast" id="tm-cast"></div>
-
-    <footer class="tm-sector-foot mono">
-      <span id="tm-sector-sub"></span>
-      <span>Click a card for the bio · MCU 2026–27</span>
-    </footer>
-
-    <div class="tm-detail" id="tm-detail" hidden></div>
-  </div>
-</div>
-
-<!-- ═══════════════ TEAM PHOTO LIGHTBOX ═══════════════ -->
-<div class="tm-lightbox" id="tm-lightbox" hidden>
-  <button type="button" class="tm-lightbox-close" data-close aria-label="Close photo">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-  </button>
-  <img id="tm-lightbox-img" alt="The MCU 2026-27 team together" />
-</div>
 
 <script src="js/main.js"></script>
 <script src="js/team.js"></script>
