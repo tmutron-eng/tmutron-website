@@ -76,7 +76,7 @@ main { position: relative; z-index: 1; }
 /* ══════════════ CARD DECK ══════════════ */
 #cx-deck {
   position: relative; overflow: hidden;
-  padding: calc(var(--nav-h) + clamp(16px, 3.5vh, 34px)) 0 clamp(40px, 5vw, 64px);
+  padding: var(--section-pad) 0 clamp(40px, 5vw, 64px);
 }
 .deck-head { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .deck-head h1 {
@@ -252,11 +252,10 @@ main { position: relative; z-index: 1; }
 
 /* ══════════════ DISCORD ══════════════ */
 #cx-discord {
-  position: relative; padding: var(--section-pad) 0; overflow: hidden;
+  position: relative; padding: calc(var(--nav-h) + clamp(28px, 5vh, 56px)) 0 var(--section-pad); overflow: hidden;
   background:
     linear-gradient(180deg, transparent, rgba(88,101,242,.055) 45%, transparent),
     #0a0708;
-  border-top: 1px solid rgba(255,255,255,.06);
   border-bottom: 1px solid rgba(255,255,255,.06);
 }
 #cx-discord::before {

@@ -22,23 +22,28 @@
 <style>
 html{scroll-behavior:auto} /* the smooth wheel driver owns scrolling here */
 body{background:#0b0506}
-#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
-/* dark scrims behind the intro text so it always reads */
-.scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(6,2,2,.9),rgba(6,2,2,.62) 52%,rgba(6,2,2,.12) 88%)}
-.scrim.c{background:radial-gradient(ellipse at 38% 50%,rgba(6,2,2,.88),rgba(6,2,2,.5) 65%,transparent 100%)}
-#story{position:relative;z-index:1;height:760vh}
-.stage{position:sticky;top:0;height:100vh;overflow:hidden;pointer-events:none}
-.stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 38%,rgba(8,3,3,.72) 100%)}
-.sc{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav-h) + 20px) clamp(20px,5vw,64px) 28px;visibility:hidden;text-shadow:0 0 14px rgba(0,0,0,.95),0 2px 28px rgba(0,0,0,.85)}
-.sc a{pointer-events:auto}
-.px{opacity:0;will-change:transform,opacity}
-.big{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,min(11vw,17vh),190px);line-height:.9;letter-spacing:.005em}
+/* landing: hero with the building logo on the right, then normal sections */
+#hero{position:relative;overflow:hidden;min-height:100svh;padding-top:0;display:flex;flex-direction:column;background:#0b0506}
+#hero::after{content:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+.hero-in{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1440px;margin:0 auto;padding:calc(var(--nav-h) + 32px) clamp(20px,5vw,64px) 96px;pointer-events:none}
+.hero-in::before{content:"";position:absolute;left:0;top:0;bottom:0;width:64%;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(11,5,6,.95),rgba(11,5,6,.78) 55%,transparent)}
+.hero-in a,.hero-in button{pointer-events:auto}
+.hero-copy{max-width:min(58%,760px)}
+.big{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,min(9vw,15vh),160px);line-height:.9;letter-spacing:.005em}
 .sub{max-width:44ch;font-size:clamp(16px,min(1.7vw,2.7vh),21px);font-weight:400;line-height:1.6;color:#fff;margin:20px 0 24px}
 .acts{display:flex;gap:16px;flex-wrap:wrap}
-#a{align-items:center;text-align:center;justify-content:flex-end;padding-bottom:9vh}
-#a p{font-family:var(--font-cond);font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#e2d9d3}
+#a{position:absolute;left:0;right:0;bottom:max(8vh,64px);z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;visibility:hidden;opacity:0}
+#a p{font-family:var(--font-cond);font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#e2d9d3;text-shadow:0 0 12px rgba(0,0,0,.95)}
 .bar{width:120px;height:2px;background:rgba(255,255,255,.18);margin:14px auto 0;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
+@media(max-width:820px){
+  .hero-in{justify-content:flex-start;padding-bottom:46vh}
+  .hero-in::before{width:100%;height:64%;bottom:auto;background:linear-gradient(180deg,rgba(11,5,6,.95),rgba(11,5,6,.8) 70%,transparent)}
+  .hero-copy{max-width:100%}
+}
+/* the rest of the page: plain full-height sections, no scroll effects */
+.panel{position:relative;isolation:isolate;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav-h) + 32px) clamp(20px,5vw,64px) 48px;overflow:hidden;background:#0b0506;border-top:1px solid rgba(255,255,255,.07)}
 .nums{display:flex;gap:clamp(24px,7vw,120px);flex-wrap:wrap}
 .nums b{display:block;font-family:var(--font-display);font-weight:400;font-size:clamp(72px,min(15vw,26vh),240px);line-height:.85}
 .nums span{font-size:clamp(17px,1.7vw,22px);font-weight:500;color:#fff;letter-spacing:.04em}
@@ -88,7 +93,6 @@ body{background:#0b0506}
 <body>
 <script>document.documentElement.classList.add('js')</script>
 
-<canvas id="gl" aria-hidden="true"></canvas>
 
 <nav id="nav">
   <div class="nav-inner">
@@ -116,70 +120,72 @@ body{background:#0b0506}
 </nav>
 
 <main>
-<section id="story">
- <div class="stage">
+<section id="hero">
+  <canvas id="gl" aria-hidden="true"></canvas>
 
-  <div class="sc" id="a">
-    <p class="px" id="hud">Assembling</p>
-    <div class="bar px"><i id="hudbar"></i></div>
-  </div>
-
-  <div class="sc" id="b">
-    <div class="px scrim"></div>
-    <h1 class="big" aria-label="Engineer the future.">
-      <span class="px" style="display:block">ENGINEER</span>
-      <span class="px" style="display:block">THE FUTURE.</span>
-    </h1>
-    <p class="sub px">The Mechatronics Course Union at TMU. Study halls and mock exams for the hard courses, hands-on workshops, and a Discord where upper years actually answer.</p>
-    <div class="acts px"><a href="events.html" class="btn-primary"><span>Explore events</span></a><a href="team.html" class="btn-ghost"><span>Meet the team</span></a></div>
-  </div>
-
-  <div class="sc" id="c">
-    <div class="px scrim c"></div>
-    <div class="nums">
-      <div class="px"><b>300+</b><span>active members</span></div>
-      <div class="px"><b>20+</b><span>events a year</span></div>
-      <div class="px"><b>2025</b><span>the year we started</span></div>
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1 class="big" aria-label="Engineer the future.">
+        <span style="display:block">ENGINEER</span>
+        <span style="display:block">THE FUTURE.</span>
+      </h1>
+      <p class="sub">The Mechatronics Course Union at TMU. Study halls and mock exams for the hard courses, hands-on workshops, and a Discord where upper years actually answer.</p>
+      <div class="acts"><a href="events.html" class="btn-primary"><span>Explore events</span></a><a href="team.html" class="btn-ghost"><span>Meet the team</span></a></div>
     </div>
   </div>
 
-  <div class="sc" id="d">
-    <div class="px"><span class="tag">// SYSTEMS ONLINE: 06</span><h2 class="h2">What we run</h2></div>
+  <div id="a">
+    <p id="hud">Assembling</p>
+    <div class="bar"><i id="hudbar"></i></div>
+  </div>
+</section>
+
+<section class="panel" id="stats">
+
+    <div class="px scrim c"></div>
+    <div class="nums">
+      <div ><b>300+</b><span>active members</span></div>
+      <div ><b>20+</b><span>events a year</span></div>
+      <div ><b>2025</b><span>the year we started</span></div>
+    </div>
+  </section>
+
+<section class="panel" id="run">
+
+    <div><span class="tag">// SYSTEMS ONLINE: 06</span><h2 class="h2">What we run</h2></div>
     <div class="mods">
-      <a class="mod px" href="academics.html">
+      <a class="mod" href="academics.html">
         <svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>
         <h3>Academic support</h3><p>Study halls and mock exams before midterms, plus course guides written by students who just took the course.</p><span class="st"><i></i>ONLINE</span></a>
-      <a class="mod px" href="events.html">
+      <a class="mod" href="events.html">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
         <h3>Workshops</h3><p>PCB soldering, SolidWorks, ROS2 and Raspberry Pi. Short hands-on sessions run by students and other TMU clubs.</p><span class="st"><i></i>ONLINE</span></a>
-      <a class="mod px" href="academics.html">
+      <a class="mod" href="academics.html">
         <svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg>
         <h3>Course resources</h3><p>Past exams, lecture slides and mock finals in one shared drive, organized by course.</p><span class="st"><i></i>ONLINE</span></a>
-      <a class="mod px" href="events.html">
+      <a class="mod" href="events.html">
         <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 15c3 0 6 2 6 5"/></svg>
         <h3>Social events</h3><p>Movie nights, and a mechanical bull night that raised money for CAMH.</p><span class="st"><i></i>ONLINE</span></a>
-      <a class="mod px" href="events.html">
+      <a class="mod" href="events.html">
         <svg viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 014 4v2a3 3 0 01-5 2l-1-2H8l-1 2a3 3 0 01-5-2v-2a4 4 0 014-4z"/><path d="M8 11v3M6.5 12.5h3M16 12h.01M18 13h.01"/></svg>
         <h3>Game nights</h3><p>Marvel Rivals tournaments and more. Mechatronics students are competitive about everything.</p><span class="st"><i></i>ONLINE</span></a>
-      <a class="mod px" href="contact.html">
+      <a class="mod" href="contact.html">
         <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
         <h3>Community</h3><p>Our Discord is where announcements, study groups and event sign-ups happen.</p><span class="st"><i></i>ONLINE</span></a>
     </div>
-  </div>
+  </section>
 
-  <div class="sc" id="e">
-    <div class="px glow"></div>
-    <h2 class="mega px" aria-label="Join the union."><span>JOIN</span><span>THE</span><span>UNION.</span></h2>
-    <div class="ways px">
+<section class="panel" id="join">
+
+    <div class="glow"></div>
+    <h2 class="mega" aria-label="Join the union."><span>JOIN</span><span>THE</span><span>UNION.</span></h2>
+    <div class="ways">
       <a class="mod" href="https://discord.gg/zHs7e9KayC" target="_blank" rel="noopener noreferrer"><h3>Join the Discord</h3><p>The quickest way in. Announcements, study groups and event sign-ups.</p><span class="st"><i></i>OPEN TO ALL</span></a>
       <a class="mod" href="events.html"><h3>Come to an event</h3><p>Workshops, game nights and study halls open to every Mechatronics student.</p><span class="st"><i></i>OPEN TO ALL</span></a>
       <a class="mod" href="team.html"><h3>Help run it</h3><p>Meet the team and see which roles are open this year.</p><span class="st"><i></i>OPEN TO ALL</span></a>
     </div>
-    <div class="acts px"><a href="contact.html" class="btn-primary"><span>Get involved</span></a><a href="team.html" class="btn-ghost"><span>Meet the team</span></a></div>
-  </div>
-
- </div>
-</section>
+    <div class="acts"><a href="contact.html" class="btn-primary"><span>Get involved</span></a><a href="team.html" class="btn-ghost"><span>Meet the team</span></a></div>
+  </section>
 
 <div class="after">
   <!-- EVENTS: the original layout and colors from the old site -->
@@ -284,70 +290,39 @@ body{background:#0b0506}
 
 <script src="js/main.js"></script>
 
-<!-- Scroll scenes: plain script, keeps working even if WebGL or the CDN fails -->
+<!-- Smooth wheel scroll and the build readout. Plain script, keeps working even if WebGL or the CDN fails -->
 <script>
 (function(){
   var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
   var ss=function(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-  var story=document.getElementById('story');
-  var S=[['b',.10,.33,.07],['c',.36,.50,.1],['d',.53,.82,.085],['e',.84,1,.07,1]].map(function(s){
-    var el=document.getElementById(s[0]);return{el:el,a:s[1],b:s[2],step:s[3],keep:s[4],k:[].slice.call(el.querySelectorAll('.px'))}});
-  var A=document.getElementById('a'), hud=document.getElementById('hud'), bar=document.getElementById('hudbar'), aK=[].slice.call(A.querySelectorAll('.px'));
+  var A=document.getElementById('a'), hud=document.getElementById('hud'), bar=document.getElementById('hudbar');
   var t0=performance.now();
-  window.__scene={p:0,t:0,placed:0,total:1};
+  window.__scene={t:0,placed:0,total:1};
 
-  /* smooth wheel, started here so it never waits on the 3D. Slower per turn
-     and eased the same in both directions. */
+  /* smooth wheel, started here so it never waits on the 3D */
   var lenis=null;
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     import('https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs').then(function(m){
-      lenis=new m.default({smoothWheel:true,wheelMultiplier:.42,lerp:.09});
+      lenis=new m.default({smoothWheel:true,wheelMultiplier:.9,lerp:.1});
     }).catch(function(){});
   }
 
-  /* heights are measured on resize only, never inside a frame */
-  var storyH=0, span=1;
-  function measure(){storyH=story.offsetHeight;span=Math.max(1,storyH-innerHeight);window.__scene.storyH=storyH}
-  measure();
-  addEventListener('resize',measure,{passive:true});
-  addEventListener('load',measure);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
-
-  /* a style is written only when its value really changes, so a still frame
-     touches nothing and costs no layout or paint */
-  function put(e,v,up){
-    if(e._o===v&&e._u===up)return;
-    e._o=v; e._u=up;
-    e.style.opacity=v;
-    e.style.transform='translate3d(0,'+up+'px,0) scale('+(.94+.06*v)+')';
-  }
-  function vis(el,on){
-    if(el._v===on)return;
-    el._v=on; el.style.visibility=on?'visible':'hidden';
-  }
   var lastHud='', lastBar=-1;
   function tick(now){
     requestAnimationFrame(tick);
     if(lenis)lenis.raf(now);
     if(document.hidden)return;
-    var p=clamp(scrollY/span,0,1), W=window.__scene; W.p=p;
-    /* the cue runs on its own clock, so it shows even if the 3D never loads */
-    var elapsed=(now-t0)/1000;
+    var W=window.__scene, elapsed=(now-t0)/1000;
+    /* the readout runs on its own clock, so it shows even if the 3D never loads */
     var done=W.total>1?W.placed>=W.total:elapsed>2.4, t=Math.max(W.t,elapsed);
-    var av=clamp(ss(.2,.6,t)*(1-ss(.025,.09,p)),0,1);
-    vis(A,av>.01);
-    for(var i=0;i<aK.length;i++)put(aK[i],av,(1-av)*20);
+    var av=clamp(ss(.2,.6,t)*(1-ss(9.6,10.6,t)),0,1), show=av>.01;
+    if(A._v!==show){A._v=show; A.style.visibility=show?'visible':'hidden'}
+    if(A._o!==av){A._o=av; A.style.opacity=av.toFixed(3); A.style.transform='translate3d(0,'+((1-av)*16).toFixed(1)+'px,0)'}
+    if(!show)return;
     var txt=done?'MCU online. Scroll to enter':'Assembling '+W.placed+' / '+W.total;
     if(txt!==lastHud){hud.textContent=txt; lastHud=txt}
     var sc=done?1:clamp(W.placed/W.total,0,1);
-    if(sc!==lastBar){lastBar=sc; bar.style.transform='scaleX('+sc+')'}
-    for(var j=0;j<S.length;j++){
-      var s=S[j], q=(p-s.a)/(s.b-s.a), on=q>-.02&&q<1.04;
-      vis(s.el,on);
-      if(!on)continue;
-      var out=s.keep?0:ss(.84,.99,q);
-      for(var k=0;k<s.k.length;k++){var e=s.k[k],d=k*s.step,inn=ss(d,d+.16,q),v=inn*(1-out);put(e,v,(1-inn)*56-out*44)}
-    }
+    if(Math.abs(sc-lastBar)>.001){lastBar=sc; bar.style.transform='scaleX('+sc.toFixed(3)+')'}
   }
   requestAnimationFrame(tick);
 })();
@@ -361,6 +336,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const W=window.__scene;
+const hero=document.getElementById('hero');
 const lite=!!(window.MCU&&window.MCU.lite), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rnd=Math.random;
 
@@ -479,10 +455,17 @@ function ik(A,T){
   A.fa.position.x=-A.open; A.fb.position.x=A.open;
 }
 function layout(){
-  const aspect=innerWidth/innerHeight;
-  W.z0=Math.max(11,(LW*1.3)/(2*.414*Math.min(aspect,1.6)));
-  const half=W.z0*.414*aspect, bx=Math.min(6.5,Math.max(3.4,half*.9));
+  const w=Math.max(1,hero.clientWidth), h=Math.max(1,hero.clientHeight), aspect=w/h;
+  W.z0=11;
+  const hw=W.z0*.414*aspect, hh=W.z0*.414, tall=aspect<1.05;
+  /* fit the whole rig (logo plus arms, about 13 by 8 units) into the space it gets */
+  const s=tall?Math.min(.58,hw*1.62/13):Math.min(.58,hw*1.04/13);
+  rig.scale.setScalar(s);
+  W.offX=tall?0:(.5-.72)*2*hw;
+  W.offY=tall?(.68-.5)*2*hh:0;
+  const bx=Math.min(6.5,Math.max(3.4,hw*.9));
   arms.forEach(A=>{A.base.set(A.sx*bx,A.dy>0?-3.4:3.9,-.4);A.b.position.copy(A.base);A.rest.set(A.sx*1.8,A.dy>0?-2.4:2.9,1.6);A.tg.copy(A.rest);A.open=.3;ik(A,A.rest)});
+  cam.position.set(W.offX,W.offY+.3,W.z0); cam.lookAt(W.offX,W.offY+.2,W.z0-10);
 }
 const start=(A,p,v)=>v.set(A.base.x-A.sx*1.2+p.o.x*1.4,A.base.y+A.dy*(1+p.o.y),A.base.z+1+p.o.z);
 
@@ -492,21 +475,21 @@ const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.Buffer
 const sparks=new THREE.Points(sg,new THREE.PointsMaterial({size:.07,color:0xff8a50,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false})); sparks.frustumCulled=false; rig.add(sparks);
 function spawn(x,y,z,n){for(let k=0;k<n;k++){const i=(si++)%SN;sp.set([x,y,z],i*3);sv.set([(rnd()-.5)*3,rnd()*2.5,(rnd()-.2)*3],i*3);sl[i]=.4+rnd()*.5}}
 
-function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();composer&&composer.setSize(innerWidth,innerHeight);layout()}
+function resize(){const w=Math.max(1,hero.clientWidth),h=Math.max(1,hero.clientHeight);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();composer&&composer.setSize(w,h);layout()}
 addEventListener('resize',resize); resize();
 let mx=0,my=0; addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 
 /* ---------- loop ---------- */
-let last=performance.now(), time=0, t0=null, pc=0, started=false, built=false;
+let last=performance.now(), time=0, t0=null, started=false, built=false, onScreen=true;
+if('IntersectionObserver' in window) new IntersectionObserver(function(es){onScreen=es[0].isIntersecting},{threshold:0}).observe(hero);
 function frame(now){
   requestAnimationFrame(frame);
+  if(!onScreen||document.hidden) return;     // hero off screen: draw nothing
   const dt=Math.min(.05,(now-last)/1000); last=now; time+=dt;
-  if(started&&scrollY>W.storyH+50) return;   // story off screen: draw nothing
   if(!started){started=true;t0=now}
   const t=reduce?99:(now-t0)/1000-.7; W.t=Math.max(t,0);
-  pc+=(W.p-pc)*.08;
-  gu.uT.value=time; gu.uA.value=clamp(t/2.2,0,1); gu.uExp.value=1+pc;
-  const spin=.1*(1+pc*2.6)*dt; galaxy.rotation.y+=spin; galaxy.rotation.x+=spin*.35;
+  gu.uT.value=time; gu.uA.value=clamp(t/2.2,0,1); gu.uExp.value=1;
+  const spin=.04*dt; galaxy.rotation.y+=spin; galaxy.rotation.x+=spin*.35;
   /* pieces fly from the arms' bins into the logo */
   if(!built){
     let placed=0;
@@ -536,10 +519,10 @@ function frame(now){
   for(let i=0;i<SN;i++){if(sl[i]<=0){sp[i*3+1]=-999;continue}sl[i]-=dt;sv[i*3+1]-=5*dt;sp[i*3]+=sv[i*3]*dt;sp[i*3+1]+=sv[i*3+1]*dt;sp[i*3+2]+=sv[i*3+2]*dt}
   sg.attributes.position.needsUpdate=true;
   glow.intensity=45+12*Math.sin(time*2)*(built?1:.3);
-  rig.rotation.y=lerp(rig.rotation.y,mx*.18+Math.sin(time*.4)*.05,.05); rig.rotation.x=lerp(rig.rotation.x,my*.08,.05);
-  const e=pc*pc*(3-2*pc)*.65+pc*.35, z=lerp(W.z0,-7,e);
-  cam.position.set(lerp(cam.position.x,mx*.6,.05),.3+Math.sin(pc*3.1)*.7-my*.2,z);
-  cam.lookAt(mx*1.2+Math.sin(pc*4)*1.2,.2,z-10); cam.rotation.z+=Math.sin(pc*5)*.05;
+  rig.rotation.y=lerp(rig.rotation.y,mx*.14+Math.sin(time*.4)*.04,.05); rig.rotation.x=lerp(rig.rotation.x,my*.06,.05);
+  const ox=W.offX, oy=W.offY, z=W.z0;
+  cam.position.set(lerp(cam.position.x,ox+mx*.35,.05), lerp(cam.position.y,oy+.3+Math.sin(time*.3)*.15-my*.12,.05), z);
+  cam.lookAt(ox+mx*.7, oy+.2, z-10);
   composer?composer.render():R.render(scene,cam);
 }
 requestAnimationFrame(frame);
