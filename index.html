@@ -21,7 +21,7 @@
 </script>
 <style>
 html{scroll-behavior:auto} /* the smooth wheel driver owns scrolling here */
-body{background:#0b0506}
+body{background:#0b0506;--home-pad:clamp(84px,11vh,132px)}
 /* landing: hero with the building logo on the right, then normal sections */
 #hero{position:relative;overflow:hidden;min-height:100svh;padding-top:0;display:flex;flex-direction:column;background:#0b0506}
 #hero::after{content:none}
@@ -42,10 +42,11 @@ body{background:#0b0506}
   .hero-in::before{width:100%;height:64%;bottom:auto;background:linear-gradient(180deg,rgba(11,5,6,.95),rgba(11,5,6,.8) 70%,transparent)}
   .hero-copy{max-width:100%}
 }
-/* the rest of the page: plain full-height sections, no scroll effects */
-.panel{position:relative;isolation:isolate;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav-h) + 32px) clamp(20px,5vw,64px) 48px;overflow:hidden;background:#0b0506;border-top:1px solid rgba(255,255,255,.07)}
+/* the rest of the page: plain sections, one shared vertical rhythm, no scroll effects */
+.panel{position:relative;isolation:isolate;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:var(--home-pad) clamp(20px,5vw,64px);overflow:hidden;background:#0b0506;border-top:1px solid rgba(255,255,255,.07)}
+#events-preview{padding:var(--home-pad) 0}
 /* stats band: three columns, number on top, label under, count up on view */
-#stats{padding:clamp(52px,8vh,92px) clamp(20px,5vw,64px);background:#0b0506;border-top:1px solid rgba(255,255,255,.07)}
+#stats{padding:var(--home-pad) clamp(20px,5vw,64px);background:#0b0506;border-top:1px solid rgba(255,255,255,.07)}
 #stats::after{content:none}
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);max-width:1320px;margin:0 auto;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08)}
 .stat-col{position:relative;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,12px);padding:clamp(20px,3.4vw,42px) clamp(16px,3vw,40px);min-width:0}
@@ -59,7 +60,6 @@ body{background:#0b0506}
 .stat-num i{font-style:normal;color:var(--red);font-size:.58em;line-height:1}
 .stat-lab{font-family:var(--font-cond);font-weight:600;font-size:clamp(12px,1.25vw,16px);letter-spacing:.16em;text-transform:uppercase;color:#b9aea8;line-height:1.3}
 @media(max-width:560px){
-  #stats{padding:40px 16px}
   .stat-col{padding:20px 12px;gap:8px}
   .stat-col::before{left:12px;width:22px}
   .stat-num{font-size:40px;gap:1px}
@@ -69,12 +69,20 @@ body{background:#0b0506}
   .js .stat-col{opacity:1;transform:none;transition:none}
   .stat-col::before{transform:scaleX(1);transition:none}
 }
-/* scroll reveal for the home sections after the stats band: short fade + small rise, once per element */
-.rv{opacity:0;transform:translateY(14px)}
-.rv.in{animation:rvIn .46s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--rvd,0ms)}
-@keyframes rvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* scroll reveal for the home sections after the stats band: calm fade + 28px rise, once per element */
+.rv{opacity:0;transform:translateY(28px)}
+.rv.in{animation:rvIn .9s cubic-bezier(.2,.65,.3,1) both;animation-delay:var(--rvd,0ms)}
+@keyframes rvIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+/* JOIN THE UNION: the three words dash in from the left, one after another, and settle in place */
+#join .mega span.dm{opacity:0;transform:translate3d(-80vw,0,0) skewX(-9deg)}
+#join .mega.cin span.dm{animation:megaIn .85s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--md,0ms)}
+@keyframes megaIn{
+  0%{opacity:0;transform:translate3d(-80vw,0,0) skewX(-9deg)}
+  50%{opacity:1}
+  100%{opacity:1;transform:none}
+}
 @media(prefers-reduced-motion:reduce){
-  .rv,.rv.in{opacity:1;transform:none;animation:none}
+  .rv,.rv.in,#join .mega span.dm,#join .mega.cin span.dm{opacity:1;transform:none;animation:none}
 }
 .tag{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;color:var(--red);display:block;margin-bottom:6px}
 .h2{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,min(6vw,9vh),88px);line-height:.95;margin-bottom:clamp(10px,2vh,22px)}
@@ -179,9 +187,9 @@ body{background:#0b0506}
       <span class="stat-num" aria-hidden="true"><b data-count="20">20</b><i>+</i></span>
       <span class="stat-lab" aria-hidden="true">events a year</span>
     </div>
-    <div class="stat-col" role="group" aria-label="2025, the year we started">
+    <div class="stat-col" role="group" aria-label="2025, founded">
       <span class="stat-num" aria-hidden="true"><b data-count="2025">2025</b></span>
-      <span class="stat-lab" aria-hidden="true">the year we started</span>
+      <span class="stat-lab" aria-hidden="true">founded</span>
     </div>
   </div>
 </section>
@@ -339,7 +347,7 @@ body{background:#0b0506}
   var lenis=null;
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     import('https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs').then(function(m){
-      lenis=new m.default({smoothWheel:true,wheelMultiplier:.9,lerp:.1});
+      lenis=new m.default({smoothWheel:true,wheelMultiplier:.85,lerp:.08});
     }).catch(function(){});
   }
 
@@ -378,13 +386,13 @@ body{background:#0b0506}
   function run(){
     if(ran)return; ran=true;
     cols.forEach(function(c,i){
-      c.style.transitionDelay=(i*120)+'ms';
+      c.style.transitionDelay=(i*140)+'ms';
       c.classList.add('in');
       var b=c.querySelector('[data-count]'); if(!b)return;
-      var target=+b.getAttribute('data-count'), dur=1100+i*120, t0=null;
+      var target=+b.getAttribute('data-count'), dur=1300+i*140, t0=null;
       b.textContent='0';
       function step(now){
-        if(t0===null)t0=now+i*120;
+        if(t0===null)t0=now+i*140;
         var k=Math.max(0,Math.min(1,(now-t0)/dur)), e=1-Math.pow(1-k,3);
         b.textContent=Math.round(target*e);
         if(k<1)requestAnimationFrame(step); else b.textContent=target;
@@ -411,11 +419,10 @@ body{background:#0b0506}
   /* groups in page order: [elements, gap between items in ms] */
   var groups=[
     [list('#run > div:first-child'),0],
-    [list('#run .mods .mod'),70],
+    [list('#run .mods .mod'),120],
     [list('#events-preview .section-header'),0],
-    [list('#events-preview .events-grid .event-card'),80],
+    [list('#events-preview .events-grid .event-card'),120],
     [list('#events-preview .events-more'),0],
-    [list('#join .mega'),0],
     [list('#join .ways'),0],
     [list('#join .acts'),0]
   ];
@@ -427,15 +434,23 @@ body{background:#0b0506}
       targets.push(el);
     });
   });
-  if(!targets.length)return;
+  var mega=document.querySelector('#join .mega');
+  if(mega){ [].slice.call(mega.querySelectorAll('span')).forEach(function(s,i){ s.classList.add('dm'); s.style.setProperty('--md',(i*110)+'ms'); }); }
+  if(!targets.length&&!mega)return;
   /* safety net: if the observer never fires, show everything after a few seconds */
-  setTimeout(function(){targets.forEach(function(el){el.classList.add('in');el.style.setProperty('--rvd','0ms')})},6000);
+  setTimeout(function(){
+    targets.forEach(function(el){el.classList.add('in');el.style.setProperty('--rvd','0ms')});
+    if(mega)mega.classList.add('cin');
+  },6000);
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){
-      if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
+      if(!e.isIntersecting)return;
+      if(e.target===mega){mega.classList.add('cin')}else{e.target.classList.add('in')}
+      io.unobserve(e.target);
     });
-  },{threshold:.08,rootMargin:'0px 0px -48px 0px'});
+  },{threshold:0,rootMargin:'0px 0px -18% 0px'});   /* starts when the element is about 18% up the viewport */
   targets.forEach(function(el){io.observe(el)});
+  if(mega)io.observe(mega);
 })();
 </script>
 
