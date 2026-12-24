@@ -519,6 +519,140 @@
     html.lite .ac-hero-scan { animation: none; opacity: 0; }
   </style>
   <link rel="stylesheet" href="css/bookshelf.css" />
+  <style id="ac-refresh">
+    /* ══════════════════════════════════════════════════
+       ACADEMICS REFRESH — reviews lead-in and toolbar,
+       tidy office hours, schematic course roadmap
+       ══════════════════════════════════════════════════ */
+
+    /* ── inline links and emphasis inside review text ── */
+    .course-overview a:not(.course-link-btn),
+    .review-text a:not(.course-link-btn),
+    .week-topic a:not(.course-link-btn) {
+      color: #ff7e82 !important;
+      text-decoration: underline !important;
+      text-decoration-thickness: 1px;
+      text-decoration-color: rgba(255, 126, 130, 0.55);
+      text-underline-offset: 3px;
+      font-weight: 500;
+      padding: 0 0.16em;
+      margin: 0 0.06em;
+      border-radius: 2px;
+      overflow-wrap: break-word;
+      word-break: normal;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease, background-color 0.15s ease;
+    }
+    .course-overview a:not(.course-link-btn):hover,
+    .review-text a:not(.course-link-btn):hover,
+    .week-topic a:not(.course-link-btn):hover,
+    .course-overview a:not(.course-link-btn):focus-visible,
+    .review-text a:not(.course-link-btn):focus-visible,
+    .week-topic a:not(.course-link-btn):focus-visible {
+      color: #ffb5b8 !important;
+      text-decoration-color: #ffb5b8;
+      background-color: rgba(227, 27, 35, 0.14);
+    }
+    .course-overview em,
+    .review-text em,
+    .week-topic em {
+      color: #ff7e82;
+      font-style: italic;
+      font-weight: 500;
+      padding: 0 0.16em;
+      margin: 0 0.04em;
+    }
+    .course-overview strong, .review-text strong, .week-topic strong { font-weight: 500; }
+
+    /* ── reviews lead-in ── */
+    #course-reviews { background: #141213; padding: clamp(52px, 6.4vw, 92px) 0 clamp(18px, 2.2vw, 28px); position: relative; }
+    #course-reviews .ac-head { margin-bottom: 18px; }
+    #course-reviews .ac-likes-note { margin: 0; padding: 12px 0 0; border-top: 1px solid rgba(255,255,255,0.07); }
+
+    /* ── quick jump strip, same chip language as the rack ── */
+    #ac-quicklinks { background: #121011; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.07); padding: 14px 0; }
+    .ql-inner { gap: 8px; }
+    .ql-btn { border-radius: 3px; border: 1px solid rgba(255,255,255,0.11); background: rgba(255,255,255,0.03); padding: 8px 13px; font-size: 11.5px; letter-spacing: 0.07em; gap: 7px; }
+    .ql-btn:hover { border-color: rgba(227,27,35,0.55); background: rgba(227,27,35,0.1); }
+    .ql-btn.on { border-color: var(--red); background: rgba(227,27,35,0.14); }
+    .ql-btn:focus-visible, .yr-tab:focus-visible, .roadmap-chip:focus-visible { outline: 2px solid rgba(227,27,35,0.75); outline-offset: 2px; }
+
+    /* ── office hours: even spacing, same hairline cards ── */
+    #office-hours { background: linear-gradient(180deg, #191718 0%, #151314 100%); border-top: 1px solid rgba(255,255,255,0.07); border-bottom: 1px solid rgba(255,255,255,0.07); padding: clamp(64px, 8vw, 112px) 0; }
+    #office-hours .ac-head { margin-bottom: 22px; }
+    .oh-tip { border-radius: 4px; border: 1px solid rgba(227,27,35,0.24); border-left: 2px solid var(--red); background: rgba(227,27,35,0.07); padding: 12px 16px; margin-bottom: 22px; }
+    .oh-controls { gap: 10px; margin-bottom: 18px; }
+    .oh-select-wrap { min-width: 210px; }
+    .oh-search-wrap { max-width: 400px; }
+    #oh-prof-select, #oh-search-input { border-radius: 3px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.12); padding: 11px 14px 11px 40px; font-size: 13px; }
+    .oh-select-wrap svg, .oh-search-wrap svg { left: 13px; }
+    .oh-day-col { border-radius: 3px; background: rgba(255,255,255,0.022); border: 1px solid rgba(255,255,255,0.08); }
+    .oh-day-head { background: rgba(227,27,35,0.1); border-bottom: 1px solid rgba(227,27,35,0.22); }
+    .oh-slot { border-radius: 3px; }
+    .oh-btn-secondary { border-radius: 3px; }
+
+    /* ── reviews toolbar: one clean row of year chips + search ── */
+    .ac-toolbar { position: sticky; top: var(--nav-h); z-index: 60; background: rgba(18, 16, 17, 0.94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid rgba(255,255,255,0.07); border-bottom: 1px solid rgba(255,255,255,0.09); box-shadow: 0 12px 24px -20px rgba(0,0,0,0.9); transition: visibility 0.2s; }
+    .ac-toolbar.is-hidden { visibility: hidden; }
+    .ac-toolbar-row { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; padding: 10px 0; }
+    .ac-yearchips { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .ac-yearchips::-webkit-scrollbar { display: none; }
+    .ac-tool-label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--steel); margin-right: 2px; white-space: nowrap; }
+    .yr-tab { font-family: var(--font-cond); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--steel-light); background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.11); border-radius: 3px; padding: 8px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 0; white-space: nowrap; transition: color 0.18s, border-color 0.18s, background-color 0.18s; flex-shrink: 0; }
+    .yr-tab:hover { color: #fff; border-color: rgba(227,27,35,0.55); }
+    .yr-tab.active { color: #fff; background: rgba(227,27,35,0.18); border-color: var(--red); }
+    .yr-tab .yr-count { margin-left: 6px; padding: 1px 5px; font-family: var(--font-mono); font-size: 9px; color: var(--steel); background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 3px; vertical-align: 0; }
+    .yr-tab.active .yr-count { color: #fff; background: rgba(227,27,35,0.3); border-color: rgba(227,27,35,0.55); }
+    .ac-toolbar .rd-tools { margin-left: auto; flex: 1 1 300px; justify-content: flex-end; gap: 10px 14px; margin-top: 0; }
+    .ac-toolbar .rd-search { max-width: 340px; min-width: 200px; }
+    #course-search { border-radius: 3px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.12); padding: 10px 14px 10px 38px; font-size: 13px; height: 36px; }
+    .ac-toolbar .rd-search svg { left: 12px; }
+    .ac-toolbar .rd-note { font-size: 9.5px; letter-spacing: 0.12em; white-space: nowrap; }
+    @media (max-width: 760px) {
+      .ac-toolbar-row { padding: 9px 0; gap: 8px; }
+      .ac-toolbar .rd-tools { flex: 1 1 100%; justify-content: flex-start; }
+      .ac-toolbar .rd-search { max-width: none; flex: 1 1 auto; min-width: 0; }
+    }
+    @media (max-width: 480px) {
+      .ac-tool-label { display: none; }
+      .ac-yearchips { gap: 5px; }
+      .yr-tab { font-size: 11px; padding: 7px 8px; letter-spacing: 0.06em; }
+      .yr-tab .yr-count { margin-left: 4px; padding: 1px 4px; font-size: 8.5px; }
+    }
+
+    /* ── course roadmap: a clean schematic with a year rail ── */
+    #course-roadmap { background: #17161a; padding: clamp(64px, 8vw, 112px) 0; position: relative; overflow: hidden; }
+    #course-roadmap::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(130,160,190,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(130,160,190,0.05) 1px, transparent 1px); background-size: 30px 30px; -webkit-mask-image: radial-gradient(ellipse 78% 86% at 26% 34%, #000 8%, transparent 78%); mask-image: radial-gradient(ellipse 78% 86% at 26% 34%, #000 8%, transparent 78%); }
+    #course-roadmap .container { position: relative; z-index: 1; }
+    .roadmap-track { position: relative; display: flex; flex-direction: column; gap: 0; margin-top: 30px; padding: 26px 26px 10px; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; background: linear-gradient(180deg, rgba(255,255,255,0.024) 0%, rgba(0,0,0,0.22) 100%); box-shadow: 0 24px 48px -34px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.05); }
+    .roadmap-track::before { content: ''; position: absolute; left: -1px; top: -1px; width: 96px; height: 2px; background: linear-gradient(90deg, var(--red), rgba(227,27,35,0)); }
+    .roadmap-year-row { position: relative; display: flex; align-items: flex-start; gap: 18px; padding: 0 0 26px 32px; }
+    .roadmap-year-row:last-child { padding-bottom: 10px; }
+    .roadmap-year-row::before { content: ''; position: absolute; left: 8px; top: 16px; bottom: -8px; width: 1px; background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.07)); }
+    .roadmap-year-row:last-child::before { display: none; }
+    .roadmap-year-row::after { content: ''; position: absolute; left: 3px; top: 4px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--red); background: #17161a; box-shadow: 0 0 0 4px rgba(227,27,35,0.12); }
+    .roadmap-year-tag { flex-shrink: 0; width: 88px; padding-top: 2px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.16em; color: #fff; text-transform: uppercase; }
+    .roadmap-sems { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .roadmap-sem { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .roadmap-sem-label { display: inline-flex; align-items: center; gap: 7px; width: 70px; flex-shrink: 0; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--steel); text-transform: uppercase; }
+    .roadmap-sem-label::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.14); }
+    .roadmap-chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; color: var(--steel-light); background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.12); border-radius: 3px; padding: 5px 9px 5px 8px; text-decoration: none; line-height: 1.2; transition: border-color 0.18s, color 0.18s, background-color 0.18s; }
+    .roadmap-chip::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px rgba(227,27,35,0.14); flex-shrink: 0; }
+    .roadmap-chip:hover { border-color: var(--red); color: #fff; background: rgba(227,27,35,0.12); }
+    .roadmap-chip.rc-pending { color: var(--steel); border-style: dashed; font-family: var(--font-body); font-size: 11.5px; font-style: normal; padding: 4px 9px 4px 8px; background: transparent; }
+    .roadmap-chip.rc-pending::before { background: transparent; box-shadow: none; border: 1px solid var(--steel); }
+    .roadmap-note { margin-top: 18px; padding: 12px 16px; border-left: 2px solid rgba(227,27,35,0.55); background: rgba(255,255,255,0.025); border-radius: 0 3px 3px 0; }
+    @media (max-width: 700px) {
+      .roadmap-track { padding: 18px 14px 6px 12px; }
+      .roadmap-year-row { flex-direction: column; gap: 8px; padding: 0 0 22px 26px; }
+      .roadmap-year-row::before { left: 6px; top: 14px; }
+      .roadmap-year-row::after { left: 1px; top: 2px; }
+      .roadmap-year-tag { width: auto; padding-top: 0; }
+      .roadmap-sem { align-items: flex-start; }
+      .roadmap-sem-label { width: 100%; }
+    }
+  </style>
 </head>
 <body>
 
@@ -575,7 +709,7 @@
             Past exams, lecture slides and mock finals, organized by course in one shared drive.
           </p>
           <div class="reveal-up delay-3" style="margin-top: 32px;display:flex;gap: 12px;flex-wrap:wrap;">
-            <a href="#year-1" class="oh-link-btn" style="padding: 16px 24px;font-size:13px;">
+            <a href="#course-reviews" class="oh-link-btn" style="padding: 16px 24px;font-size:13px;">
               Course Reviews
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
             </a>
@@ -609,7 +743,7 @@
         <span class="ql-label">On this page</span>
         <a href="#office-hours" class="ql-btn"><i>01</i>Office hours</a>
         <a href="#course-roadmap" class="ql-btn"><i>02</i>Course map</a>
-        <a href="#year-1" class="ql-btn"><i>03</i>Reviews</a>
+        <a href="#course-reviews" class="ql-btn"><i>03</i>Reviews</a>
         <a href="#ac-contribute" class="ql-btn"><i>04</i>Contribute</a>
         <a href="#ac-tutoring" class="ql-btn"><i>05</i>Tutoring</a>
       </div>
@@ -842,13 +976,6 @@
         <h2>COURSE ROADMAP</h2>
         <p>Every core course, semester by semester. Click a code to open its review, or search by code or name.</p>
       </div>
-      <div class="rd-tools reveal-up">
-        <div class="rd-search">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="course-search" placeholder="Search a course code or name…" autocomplete="off" aria-label="Search courses">
-        </div>
-        <span class="rd-note" id="course-search-note" role="status" aria-live="polite"></span>
-      </div>
       <div class="roadmap-track">
         <div class="roadmap-year-row reveal-up">
           <div class="roadmap-year-tag">Year 1</div>
@@ -899,21 +1026,40 @@
     </div>
   </section>
 
-  <!-- LIKES HINT -->
-  <div class="container">
-    <div class="ac-likes-note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h6.29a2 2 0 0 1 1.94 2.5l-2.31 9A2 2 0 0 1 18 23H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>
-      <span>Like the reviews you find most helpful: <strong>most-liked rises to the top</strong> of each course, marked <strong>★ Student Favorite</strong>.</span>
+  <!-- ═══════ COURSE REVIEWS ═══════ -->
+  <section id="course-reviews">
+    <div class="container">
+      <div class="ac-head">
+        <span class="ac-kicker">Student Reviews</span>
+        <h2>COURSE REVIEWS</h2>
+        <p>Every core course, by year, on one shelf. Pick a spine to open the book.</p>
+      </div>
+      <div class="ac-likes-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h6.29a2 2 0 0 1 1.94 2.5l-2.31 9A2 2 0 0 1 18 23H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+        <span>Like the reviews you find most helpful: <strong>most-liked rises to the top</strong> of each course, marked <strong>★ Student Favorite</strong>.</span>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- YEAR TAB BAR -->
-  <div class="year-tab-bar" id="year-tab-bar">
-    <div class="year-tab-bar-inner">
-      <button class="yr-tab" data-year="1" onclick="scrollToYear(1)">Year 1</button>
-      <button class="yr-tab" data-year="2" onclick="scrollToYear(2)">Year 2</button>
-      <button class="yr-tab" data-year="3" onclick="scrollToYear(3)">Year 3</button>
-      <button class="yr-tab" data-year="4" onclick="scrollToYear(4)">Year 4</button>
+  <!-- ═══════ REVIEWS TOOLBAR ═══════ -->
+  <div class="ac-toolbar" id="year-tab-bar">
+    <div class="container">
+      <div class="ac-toolbar-row">
+        <div class="ac-yearchips" role="group" aria-label="Year">
+          <span class="ac-tool-label">Year</span>
+          <button class="yr-tab" data-year="1" onclick="scrollToYear(1)">Year 1</button>
+          <button class="yr-tab" data-year="2" onclick="scrollToYear(2)">Year 2</button>
+          <button class="yr-tab" data-year="3" onclick="scrollToYear(3)">Year 3</button>
+          <button class="yr-tab" data-year="4" onclick="scrollToYear(4)">Year 4</button>
+        </div>
+        <div class="rd-tools">
+          <div class="rd-search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="course-search" placeholder="Search a course code or name…" autocomplete="off" aria-label="Search courses">
+          </div>
+          <span class="rd-note" id="course-search-note" role="status" aria-live="polite"></span>
+        </div>
+      </div>
     </div>
   </div>
   <!-- YEAR 1 -->
@@ -1689,8 +1835,13 @@
     window.openCourseCard = openCourseCard;
 
     /* Height of everything that sticks to the top (nav + year tab bar) */
+    function lastVisibleYear() {
+      const all = Array.from(document.querySelectorAll('.year-section'));
+      for (let i = all.length - 1; i >= 0; i--) { if (all[i].offsetParent !== null) return all[i]; }
+      return null;
+    }
     function pastYears(el) {
-      const last = document.querySelector('.year-section:last-of-type') || document.getElementById('year-4');
+      const last = lastVisibleYear();
       return !!last && (el.getBoundingClientRect().top + window.scrollY) >= (last.getBoundingClientRect().bottom + window.scrollY - 1);
     }
     function stickyOffset(forEl) {
@@ -1705,6 +1856,7 @@
       window.scrollTo({ top, behavior: prefersReduced ? 'auto' : 'smooth' });
     }
     function scrollToYear(year) {
+      if (window.mcuRack && window.mcuRack.goYear(year)) return;
       const section = document.getElementById('year-' + year);
       if (section) scrollToEl(section, 0);
     }
@@ -1744,6 +1896,7 @@
     let tabTicking = false;
     function updateActiveTab() {
       tabTicking = false;
+      if (window.mcuRack && window.mcuRack.isOn()) { window.mcuRack.sync(); return; }
       const line = stickyOffset() + 20;
       const lastSec = yearSections[yearSections.length - 1];
       if (tabBar && lastSec) tabBar.classList.toggle('is-hidden', lastSec.getBoundingClientRect().bottom < stickyOffset() - 8);
@@ -2082,9 +2235,10 @@
           item.el.hidden = !hit;
           if (hit) shown++;
         });
+        var shelfOn = document.body.classList.contains('shelf-on');
         sections.forEach(function (sec) {
           var any = Array.prototype.some.call(sec.querySelectorAll('.course-card'), function (c) { return !c.hidden; });
-          sec.hidden = !!q && !any;
+          sec.hidden = !shelfOn && !!q && !any;
           Array.prototype.forEach.call(sec.querySelectorAll('.courses-grid'), function (grid) {
             var has = Array.prototype.some.call(grid.querySelectorAll('.course-card'), function (c) { return !c.hidden; });
             grid.hidden = !!q && !has;
