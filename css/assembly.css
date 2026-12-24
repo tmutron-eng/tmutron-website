@@ -1,0 +1,84 @@
+/* THE PAGE IS THE ASSEMBLY LINE — home page only.
+   Thin rail, titles built from blueprint to solid, three small arms, short cables.
+   Decoration only: every element this layer adds is aria-hidden. */
+
+main{position:relative}
+
+/* very faint blueprint grid under the home sections (background only, no layout change) */
+#stats,#run,#join,#events-preview{
+  background-image:
+    linear-gradient(rgba(160,175,195,.038) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(160,175,195,.038) 1px,transparent 1px);
+  background-size:64px 64px;
+}
+
+/* the SVG layer */
+#aline{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
+#aline svg{position:absolute;left:0;top:0;display:block;max-width:100vw;overflow:hidden}
+
+/* rail: dotted blueprint grey ahead, solid steel fading to red behind, one small red pulse at the reader line */
+#aline .rail-base{fill:none;stroke:#8b929b;stroke-opacity:.34;stroke-width:1;stroke-dasharray:1.5 5}
+#aline .rail-done{fill:none;stroke:url(#alGrad);stroke-width:1.35}
+#aline #alPulse{opacity:0}
+#aline #alPulse .glow{fill:url(#alPG)}
+#aline #alPulse .core{stroke:#ff6a6a;stroke-width:1.5;stroke-linecap:round}
+#aline .rail-end rect{fill:#140b0c;stroke:#9aa1a9;stroke-width:1}
+#aline .rail-end circle{fill:#e31b23}
+#aline .rail-node polygon{fill:#0d0808;stroke:#8b929b;stroke-opacity:.55;stroke-width:1;transition:fill .35s,stroke .35s,stroke-opacity .35s}
+#aline .rail-node circle{fill:#5f656d;transition:fill .35s}
+#aline .rail-node.on polygon{fill:#1c0b0c;stroke:#d0d5db;stroke-opacity:.95}
+#aline .rail-node.on circle{fill:#e31b23}
+
+/* cables: line draws in, pad stays, connector dot and its small halo light on arrival */
+#aline .cable .line{fill:none;stroke:#a7aeb6;stroke-opacity:.85;stroke-width:1.1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--td,.5s) cubic-bezier(.3,.6,.3,1)}
+#aline .cable.on .line{stroke-dashoffset:0}
+#aline .cable .pad{fill:#0d0808;stroke:#8b929b;stroke-width:1}
+#aline .cable .cdot{fill:#ff3333;opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scale(.3);transition:opacity .22s ease var(--d,.42s),transform .34s cubic-bezier(.2,1.5,.4,1) var(--d,.42s)}
+#aline .cable .halo{fill:#e31b23;opacity:0;transition:opacity .5s ease var(--d,.42s)}
+#aline .cable.on .cdot{opacity:1;transform:scale(1)}
+#aline .cable.on .halo{opacity:.15}
+
+/* three small arms: one 0.7s reach on entry, then hold the plate */
+#aline .arm{--a1:var(--r1,-102deg);--a2:var(--r2,132deg)}
+#aline .arm.s{--a1:var(--t1);--a2:var(--t2)}
+#aline .arm .arm-a1,#aline .arm .arm-a2{transform-origin:0 0;transition:transform .7s cubic-bezier(.22,.8,.28,1)}
+#aline .arm .arm-a2{transition-delay:.06s}
+#aline .arm .arm-a1{transform:rotate(var(--a1))}
+#aline .arm .arm-a2{transform:rotate(var(--a2))}
+#aline .arm line{stroke:#b9bec6;stroke-width:1.6;stroke-linecap:round}
+#aline .arm .joint{fill:#0d0808;stroke:#c6cbd2;stroke-width:1.3}
+#aline .arm .pin{fill:#e31b23}
+#aline .arm .bp{fill:#140b0c;stroke:#8b929b;stroke-width:1.1}
+#aline .arm .bolt{fill:#8b929b}
+#aline .arm .jaw{fill:none;stroke:#b9bec6;stroke-width:1.1;stroke-linecap:round}
+#aline .arm .plate{fill:#170b0c;stroke:#c6cbd2;stroke-width:1.1}
+#aline .arm .lit{fill:#5a2022;transition:fill .25s ease}
+#aline .arm.s .lit{fill:#ff3333;transition-delay:.62s}
+
+/* titles: solid white copy wiped left to right over a thin blueprint outline; a hairline plotter head rides the edge */
+.tb{position:relative}
+.tb .tb-solid{display:block;position:relative;z-index:1;clip-path:inset(-.2em calc(100% - var(--tbw,0px) * var(--p,0)) -.2em -.02em)}
+.tb .tb-wire{position:absolute;left:0;top:0;z-index:0;display:block;white-space:nowrap;pointer-events:none;-webkit-user-select:none;user-select:none;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(170,182,197,.55)}
+.tb .tb-wire em{color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(170,182,197,.55)}
+.tb .tb-head{position:absolute;left:0;top:2%;height:96%;width:1px;z-index:2;display:block;background:#ff4a4a;box-shadow:0 0 8px rgba(227,27,35,.9);transform:translate3d(calc(var(--tbw,0px) * var(--p,0)),0,0);opacity:calc(.95 - .95 * var(--p,0) * var(--p,0) * var(--p,0));pointer-events:none}
+
+/* reduced motion: everything complete and still */
+@media(prefers-reduced-motion:reduce){
+  #aline #alPulse{display:none}
+  #aline .cable .line{transition:none;stroke-dashoffset:0}
+  #aline .cable .cdot{transition:none;opacity:1;transform:none}
+  #aline .cable .halo{transition:none;opacity:.15}
+  #aline .arm .arm-a1,#aline .arm .arm-a2{transition:none}
+  #aline .arm .lit{transition:none;fill:#ff3333}
+  #aline .rail-node polygon,#aline .rail-node circle{transition:none}
+  .tb .tb-solid{clip-path:none}
+  .tb .tb-head{display:none}
+}
+/* narrow screens: rail and cables stay, arms go */
+@media(max-width:1200px){
+  #aline .arm{display:none}
+}
+/* desktop: tiny vertical cuts so the outline reads as a dashed plotter stroke */
+@media(min-width:1201px){
+  .tb .tb-wire{-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 8.8px,transparent 8.8px 10px);mask-image:repeating-linear-gradient(90deg,#000 0 8.8px,transparent 8.8px 10px)}
+}
