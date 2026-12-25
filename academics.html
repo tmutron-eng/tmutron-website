@@ -653,6 +653,284 @@
       .roadmap-sem-label { width: 100%; }
     }
   </style>
+  <style id="ac-pass2">
+    /* ══════════════════════════════════════════════════
+       ACADEMICS PASS 2 — shared warm surface, term cards
+       for office hours, cooler roadmap, small fixes
+       ══════════════════════════════════════════════════ */
+
+    /* ── one warm background behind the whole page (same family as home) ── */
+    html, body { background: var(--bg); }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(56vw 58vh at 78% 16%, rgba(227,27,35,.20), rgba(227,27,35,.06) 42%, transparent 70%),
+        radial-gradient(50vw 46vh at 8% 62%, rgba(227,27,35,.10), transparent 70%),
+        radial-gradient(46vw 40vh at 92% 90%, rgba(255,142,88,.08), transparent 72%),
+        radial-gradient(42vw 42vh at 20% 6%, rgba(255,226,208,.06), transparent 72%),
+        linear-gradient(rgba(255,236,222,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,236,222,.035) 1px, transparent 1px);
+      background-size: auto, auto, auto, auto, 64px 64px, 64px 64px;
+    }
+    #bg-canvas { opacity: .32; }
+
+    /* every section sits on that shared surface */
+    #academics-hero { background: transparent !important; border-bottom: 1px solid var(--line) !important; }
+    #office-hours, #course-roadmap, #course-reviews, #ac-contribute, #ac-tutoring,
+    .year-section, .year-section.rack-host {
+      background: transparent !important;
+      border-top-color: transparent !important;
+      border-bottom-color: transparent !important;
+    }
+    #course-roadmap::before { display: none; }
+    #course-roadmap .ac-head { margin-bottom: 22px; }
+    #course-reviews { padding: clamp(48px, 6vw, 86px) 0 clamp(16px, 2vw, 24px); }
+    #course-reviews .ac-likes-note { border-top-color: var(--line); color: var(--steel); }
+    #office-hours { padding: clamp(44px, 6vw, 86px) 0; }
+    #ac-quicklinks { background: rgba(23,19,18,.88) !important; border-top-color: var(--line) !important; border-bottom-color: var(--line) !important; }
+    .ac-toolbar { background: rgba(23,19,18,.93) !important; border-top-color: var(--line) !important; border-bottom-color: var(--line) !important; }
+    #ac-contribute { padding: clamp(48px, 6vw, 86px) 0; }
+    #ac-tutoring { padding: clamp(48px, 6vw, 86px) 0; }
+    .contribute-strip, .cb-main p, .course-card { color: var(--steel-light); }
+
+    /* ── office hours: thin schematic header, term cards, tidy slots ── */
+    .oh-schem {
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 0 14px; font-family: var(--font-mono); font-size: 9.5px;
+      letter-spacing: .2em; text-transform: uppercase; color: var(--steel);
+    }
+    .oh-schem-label { white-space: nowrap; }
+    .oh-schem-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,236,222,.26), rgba(255,236,222,.04)); }
+    .oh-schem-bus {
+      position: relative; width: 88px; height: 10px; flex-shrink: 0;
+      background: linear-gradient(90deg, rgba(255,236,222,.24) 0 32%, transparent 32% 39%, rgba(255,236,222,.24) 39% 72%, transparent 72% 79%, rgba(255,236,222,.24) 79% 100%) center / 100% 1px no-repeat;
+    }
+    .oh-schem-bus::before, .oh-schem-bus::after {
+      content: ''; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px;
+      border: 1px solid rgba(255,236,222,.42); border-radius: 50%;
+    }
+    .oh-schem-bus::before { left: 29%; }
+    .oh-schem-bus::after { left: 69%; }
+    .oh-schem-node { width: 8px; height: 8px; flex-shrink: 0; border: 1px solid rgba(255,236,222,.3); border-radius: 2px; transform: rotate(45deg); }
+    .oh-schem-led { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85); animation: ohLed 2.6s ease-in-out infinite; }
+    @keyframes ohLed { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+    .oh-termbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; max-width: 760px; }
+    .oh-term {
+      position: relative; display: flex; align-items: center; gap: 12px; text-align: left;
+      padding: 14px 16px; border-radius: 4px; cursor: pointer; color: var(--steel-light);
+      background: linear-gradient(165deg, rgba(255,236,222,.045), rgba(255,236,222,.015));
+      border: 1px solid rgba(255,236,222,.11);
+      transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+      -webkit-appearance: none; appearance: none;
+    }
+    .oh-term:hover { border-color: rgba(227,27,35,.5); }
+    .oh-term.is-active {
+      border-color: var(--red);
+      background: linear-gradient(165deg, rgba(227,27,35,.16), rgba(227,27,35,.04));
+      box-shadow: 0 0 0 1px rgba(227,27,35,.22), 0 16px 28px -20px rgba(227,27,35,.7);
+    }
+    .oh-term:focus-visible { outline: 2px solid rgba(227,27,35,.85); outline-offset: 2px; }
+    .oh-term-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,236,222,.38); background: transparent; }
+    .oh-term.is-active .oh-term-dot { background: var(--red); border-color: var(--red); box-shadow: 0 0 9px rgba(227,27,35,.85); }
+    .oh-term.is-current .oh-term-dot { border-color: rgba(255,236,222,.24); background: rgba(255,236,222,.1); }
+    .oh-term.is-current.is-active .oh-term-dot { background: var(--red); border-color: var(--red); }
+    .oh-term-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .oh-term-name { font-family: var(--font-cond); font-weight: 700; font-size: 15px; letter-spacing: .07em; text-transform: uppercase; color: var(--warm); line-height: 1.1; }
+    .oh-term-sub { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--steel); }
+    .oh-term-pill {
+      margin-left: auto; flex-shrink: 0; font-family: var(--font-mono); font-size: 8.5px;
+      letter-spacing: .12em; text-transform: uppercase; color: #ffd4cd;
+      background: rgba(227,27,35,.16); border: 1px solid rgba(227,27,35,.5);
+      padding: 4px 7px; border-radius: 2px; white-space: nowrap;
+    }
+    .oh-panel[hidden] { display: none !important; }
+    .oh-tip { border-color: rgba(227,27,35,.24) !important; color: var(--steel-light); }
+    .oh-tip strong { color: #fff; }
+    .oh-controls { margin-bottom: 16px !important; }
+    .oh-bio-card.active { margin-bottom: 16px; }
+
+    #office-hours .oh-cal-grid { gap: 10px; margin-bottom: 14px; }
+    #office-hours .oh-day-col { border-radius: 4px; background: rgba(255,236,222,.024) !important; border: 1px solid rgba(255,236,222,.09) !important; }
+    .oh-day-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; color: var(--warm); letter-spacing: .09em;
+      background: rgba(227,27,35,.12) !important; border-bottom: 1px solid rgba(227,27,35,.24) !important;
+    }
+    .oh-day-count {
+      font-family: var(--font-mono); font-size: 9px; letter-spacing: .04em; color: #ffb0aa;
+      background: rgba(0,0,0,.28); border: 1px solid rgba(227,27,35,.35); border-radius: 2px; padding: 1px 5px;
+    }
+    .oh-day-body { padding: 9px !important; gap: 8px !important; }
+    .oh-day-off { padding: 6px 4px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: rgba(183,170,162,.55); }
+    .oh-slot {
+      padding: 9px 10px !important; border-radius: 3px !important; cursor: default;
+      border: 1px solid rgba(255,236,222,.07) !important; border-left: 2px solid var(--red) !important;
+      background: rgba(255,236,222,.035) !important;
+    }
+    .oh-slot:hover { background: rgba(227,27,35,.1) !important; }
+    .oh-slot-time { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10.5px !important; color: #ff9c94 !important; letter-spacing: .03em; margin-bottom: 5px; }
+    .oh-slot-dot { width: 4px; height: 4px; border-radius: 50%; background: #ff5a55; flex-shrink: 0; box-shadow: 0 0 6px rgba(255,90,85,.8); }
+    .oh-slot-prof { font-family: var(--font-body); font-size: 13px !important; font-weight: 500; color: var(--warm) !important; line-height: 1.35; }
+    .oh-slot-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .oh-slot-course {
+      font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .05em; color: var(--warm);
+      background: rgba(227,27,35,.18); border: 1px solid rgba(227,27,35,.42); border-radius: 2px; padding: 2px 6px;
+    }
+    .oh-slot-room {
+      font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .04em; color: var(--steel-light);
+      background: rgba(255,236,222,.05); border: 1px solid rgba(255,236,222,.12); border-radius: 2px; padding: 2px 6px;
+    }
+
+    .oh-flex-list {
+      display: grid !important; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+      gap: 10px !important; margin-bottom: 16px; flex-direction: initial !important;
+    }
+    .oh-flex-title { grid-column: 1 / -1; margin-bottom: 0; color: var(--steel); }
+    .oh-flex-item {
+      border-radius: 4px; background: rgba(255,236,222,.03); border: 1px solid rgba(255,236,222,.08);
+      border-left: 2px solid rgba(255,236,222,.2); padding: 11px 13px; font-size: 12.5px; line-height: 1.55;
+      color: var(--steel-light);
+    }
+    .oh-flex-item strong { color: var(--warm); font-weight: 600; }
+    .oh-flex-item .oh-flex-course {
+      font-family: var(--font-mono); font-size: 10px; color: #ff9c94; margin-left: 5px;
+      background: rgba(227,27,35,.16); border: 1px solid rgba(227,27,35,.4); border-radius: 2px; padding: 1px 5px;
+    }
+
+    .oh-empty-term {
+      display: flex; align-items: flex-start; gap: 16px; max-width: 760px;
+      padding: 26px 24px; border: 1px solid rgba(255,236,222,.1); border-left: 2px solid var(--red);
+      border-radius: 4px; background: linear-gradient(165deg, rgba(255,236,222,.04), rgba(255,236,222,.015));
+    }
+    .oh-empty-led {
+      width: 9px; height: 9px; margin-top: 6px; flex-shrink: 0; border-radius: 50%;
+      background: rgba(255,236,222,.16); border: 1px solid rgba(255,236,222,.3);
+      box-shadow: 0 0 0 4px rgba(255,236,222,.04);
+    }
+    .oh-empty-text h3 { font-family: var(--font-cond); font-weight: 600; font-size: 19px; letter-spacing: .03em; color: var(--warm); margin: 0 0 8px; line-height: 1.2; }
+    .oh-empty-text p { font-family: var(--font-body); font-size: 13.5px; line-height: 1.6; font-weight: 300; color: var(--steel-light); margin: 0 0 14px; max-width: 56ch; }
+    .oh-empty-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .oh-empty-acts .oh-btn-secondary { border-radius: 3px; border-color: rgba(255,236,222,.16); background: rgba(255,236,222,.04); color: var(--steel-light); }
+    .oh-empty-acts .oh-btn-secondary:hover { border-color: var(--red); color: #fff; background: rgba(227,27,35,.12); }
+    .oh-cal-footer { margin-top: 4px !important; border-top-color: rgba(255,236,222,.08) !important; }
+    .oh-cal-footer p { color: var(--steel) !important; }
+    .oh-btn-secondary { border-color: rgba(255,236,222,.16) !important; background: rgba(255,236,222,.04) !important; }
+    .oh-btn-secondary:hover { border-color: var(--red) !important; }
+    @media (max-width: 560px) {
+      .oh-termbar { grid-template-columns: 1fr; }
+      .oh-term { padding: 12px 13px; }
+      .oh-schem-bus { width: 54px; }
+      .oh-empty-term { padding: 20px 16px; gap: 12px; }
+    }
+
+    /* ── course roadmap: year bands on one rail, one red signal, name tooltip ── */
+    #course-roadmap { padding: clamp(44px, 6vw, 86px) 0; }
+    .roadmap-track {
+      position: relative; display: flex; flex-direction: column; gap: 12px;
+      margin-top: 24px; padding: 26px 24px 24px 52px;
+      border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,236,222,.035), rgba(10,8,7,.28));
+      box-shadow: 0 26px 50px -36px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,242,232,.05);
+    }
+    .roadmap-track::before { width: 110px; }
+    .roadmap-track::after {
+      content: ''; position: absolute; left: 24px; top: 32px; bottom: 32px; width: 1px; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,236,222,.05), rgba(255,236,222,.26) 10%, rgba(255,236,222,.26) 90%, rgba(255,236,222,.05));
+    }
+    .roadmap-year-row {
+      position: relative; display: flex; flex-direction: row; align-items: flex-start; gap: 20px;
+      padding: 15px 18px 16px; margin: 0; border-radius: 5px;
+      border: 1px solid rgba(255,236,222,.09);
+      background: linear-gradient(160deg, rgba(255,236,222,.042), rgba(255,236,222,.012));
+    }
+    .roadmap-year-row::before, .roadmap-year-row::after { display: none !important; }
+    .roadmap-year-tag {
+      flex-shrink: 0; width: 96px; padding-top: 3px; white-space: nowrap;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; color: var(--warm); text-transform: uppercase;
+    }
+    .roadmap-year-tag::before {
+      content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; vertical-align: 1px;
+      border-radius: 50%; background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85);
+    }
+    .roadmap-sems { gap: 11px; }
+    .roadmap-sem { align-items: center; gap: 7px; }
+    .roadmap-sem-label {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: auto; min-width: 64px; flex-shrink: 0; padding: 4px 8px;
+      font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--steel-light); background: rgba(255,236,222,.045);
+      border: 1px solid rgba(255,236,222,.13); border-radius: 3px;
+    }
+    .roadmap-sem-label::after { content: none !important; }
+    .roadmap-chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px;
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .03em; line-height: 1.2;
+      color: var(--steel-light); background: rgba(255,236,222,.035);
+      border: 1px solid rgba(255,236,222,.14); border-radius: 3px; text-decoration: none;
+      transition: border-color .18s ease, color .18s ease, background-color .18s ease, transform .18s ease;
+    }
+    .roadmap-chip:hover, .roadmap-chip:focus-visible {
+      border-color: var(--red); color: #fff; background: rgba(227,27,35,.14); transform: translateY(-1px);
+    }
+    .roadmap-chip.rc-pending {
+      gap: 6px; padding: 5px 10px; font-family: var(--font-body); font-size: 12px; font-style: italic;
+      color: var(--steel); border-style: dashed; border-color: rgba(255,236,222,.2); background: transparent;
+    }
+    .roadmap-chip.rc-pending:hover { transform: none; border-color: rgba(255,236,222,.34); color: var(--steel-light); background: rgba(255,236,222,.03); }
+    .roadmap-note { border: 1px solid rgba(255,236,222,.09); border-left: 2px solid rgba(227,27,35,.6); border-radius: 0 3px 3px 0; background: rgba(255,236,222,.025); color: var(--steel); }
+
+    /* one red signal running down the rail when the diagram appears */
+    .roadmap-signal {
+      position: absolute; left: 24px; top: 32px; z-index: 2; width: 2px; height: 0; margin-left: -.5px;
+      opacity: 0; pointer-events: none; border-radius: 2px;
+      background: linear-gradient(180deg, rgba(227,27,35,0), #ff4d4d 68%, #fff);
+      box-shadow: 0 0 10px rgba(255,77,77,.55);
+    }
+    .roadmap-signal::after {
+      content: ''; position: absolute; left: 50%; bottom: -3px; width: 7px; height: 7px; margin-left: -3.5px;
+      border-radius: 50%; background: #ff5a55;
+      box-shadow: 0 0 0 3px rgba(227,27,35,.22), 0 0 12px rgba(255,77,77,.85);
+    }
+    .roadmap-track.rm-run .roadmap-signal { animation: rmRun 2.2s cubic-bezier(.3,.6,.3,1) .2s both; }
+    @keyframes rmRun {
+      0%   { height: 0; opacity: 0; }
+      8%   { opacity: 1; }
+      86%  { opacity: 1; }
+      100% { height: var(--rm-dist, 72%); opacity: 0; }
+    }
+
+    /* chip hover tooltip: course code + course name */
+    .chip-tip {
+      position: fixed; z-index: 220; left: 0; top: 0; pointer-events: none;
+      transform: translate(-50%, -100%); padding: 6px 10px; max-width: 82vw;
+      font-family: var(--font-body); font-size: 12px; line-height: 1.35; color: var(--steel-light);
+      background: #1c1514; border: 1px solid rgba(255,236,222,.16); border-left: 2px solid var(--red);
+      border-radius: 3px; box-shadow: 0 10px 24px rgba(0,0,0,.65);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      opacity: 0; transition: opacity .14s ease;
+    }
+    .chip-tip.is-on { opacity: 1; }
+    .chip-tip.is-below { transform: translate(-50%, 0); }
+    .chip-tip[hidden] { display: none !important; }
+    .chip-tip b { font-family: var(--font-mono); font-weight: 400; font-size: 11px; letter-spacing: .04em; color: #ff9c94; margin-right: 8px; }
+
+    @media (max-width: 700px) {
+      .roadmap-track { padding: 18px 13px 14px 36px; gap: 10px; }
+      .roadmap-track::after { left: 16px; top: 26px; bottom: 26px; }
+      .roadmap-signal { left: 16px; top: 26px; }
+      .roadmap-year-row { flex-direction: column; gap: 8px; padding: 13px 12px; }
+      .roadmap-year-tag { width: auto; padding-top: 0; }
+      .roadmap-sem { align-items: flex-start; }
+      .roadmap-sem-label { width: 100%; justify-content: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .oh-schem-led { animation: none; }
+      .roadmap-signal { display: none !important; }
+      .roadmap-chip, .oh-term { transition: none !important; }
+    }
+
+  </style>
 </head>
 <body>
 
@@ -750,6 +1028,27 @@
         <p>Who's available, when and where this term. The Winter 2027 outlines are not out yet, so these are the latest hours, from the Fall 2026 outlines. They can shift week to week, so <strong>confirm with the official schedule</strong> below before you go.</p>
       </div>
 
+      <div class="oh-schem" aria-hidden="true">
+        <span class="oh-schem-label">MIME · Instructor schedule</span>
+        <span class="oh-schem-line"></span>
+        <span class="oh-schem-bus"></span>
+        <span class="oh-schem-node"></span>
+        <span class="oh-schem-led"></span>
+      </div>
+
+      <div class="oh-termbar" role="tablist" aria-label="Term">
+        <button type="button" class="oh-term is-active" id="oh-tab-fall" role="tab" aria-selected="true" aria-controls="oh-panel-fall" data-term="fall" tabindex="0">
+          <span class="oh-term-dot" aria-hidden="true"></span>
+          <span class="oh-term-text"><span class="oh-term-name">Fall 2026</span><span class="oh-term-sub">Latest posted hours</span></span>
+        </button>
+        <button type="button" class="oh-term is-current" id="oh-tab-winter" role="tab" aria-selected="false" aria-controls="oh-panel-winter" data-term="winter" tabindex="-1">
+          <span class="oh-term-dot" aria-hidden="true"></span>
+          <span class="oh-term-text"><span class="oh-term-name">Winter 2027</span><span class="oh-term-sub">Outlines not out yet</span></span>
+          <span class="oh-term-pill">Current term</span>
+        </button>
+      </div>
+
+      <div class="oh-panel" id="oh-panel-fall" role="tabpanel" aria-labelledby="oh-tab-fall">
       <div class="oh-tip">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
         <p><strong>Tip:</strong> Email your prof first. Most won't see you if you show up unannounced.</p>
@@ -766,9 +1065,9 @@
         </div>
       </div>
 
-      <div id="oh-bio-card" class="oh-bio-card"></div>
-      <div class="oh-cal-grid" id="oh-cal-grid"></div>
-      <div class="oh-flex-list" id="oh-flex-list"></div>
+        <div id="oh-bio-card" class="oh-bio-card"></div>
+        <div class="oh-cal-grid" id="oh-cal-grid"></div>
+        <div class="oh-flex-list" id="oh-flex-list"></div>
 
       <div class="oh-cal-footer">
         <p>Official schedules change mid-term. If something here looks off, check the source below.</p>
@@ -781,6 +1080,24 @@
             Official Instructor Schedules (TMU MIME)
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           </a>
+        </div>
+      </div>
+      </div>
+
+      <div class="oh-panel" id="oh-panel-winter" role="tabpanel" aria-labelledby="oh-tab-winter" hidden>
+        <div class="oh-empty-term">
+          <span class="oh-empty-led" aria-hidden="true"></span>
+          <div class="oh-empty-text">
+            <h3>Winter 2027 office hours are not posted yet</h3>
+            <p>Switch to Fall 2026 for the latest posted hours. They can shift week to week, so confirm with the official schedule before you go.</p>
+            <div class="oh-empty-acts">
+              <button type="button" class="oh-btn-secondary" id="oh-show-fall">Show Fall 2026 hours</button>
+              <a href="https://sites.google.com/torontomu.ca/mime/student-handbook/instructor-schedules?authuser=0" target="_blank" rel="noopener" class="oh-btn-secondary">
+                Official Instructor Schedules (TMU MIME)
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -828,6 +1145,31 @@
       const bioCard = document.getElementById('oh-bio-card');
       const exportBtn = document.getElementById('oh-export-btn');
       if (!select || !input || !grid) return;
+
+      // Term tabs: Fall 2026 (latest posted hours) and Winter 2027 (current term, not posted yet)
+      const tabs = Array.from(document.querySelectorAll('.oh-term'));
+      const panels = { fall: document.getElementById('oh-panel-fall'), winter: document.getElementById('oh-panel-winter') };
+      function selectTerm(term, focusTab) {
+        tabs.forEach(t => {
+          const on = t.dataset.term === term;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+          if (on && focusTab) t.focus({ preventScroll: true });
+        });
+        Object.keys(panels).forEach(k => { if (panels[k]) panels[k].hidden = k !== term; });
+      }
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => selectTerm(t.dataset.term));
+        t.addEventListener('keydown', e => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          selectTerm(next.dataset.term, true);
+        });
+      });
+      const showFall = document.getElementById('oh-show-fall');
+      if (showFall) showFall.addEventListener('click', () => selectTerm('fall', true));
 
       // Populate dropdown from data
       officeHoursData.forEach((p, i) => {
@@ -908,12 +1250,12 @@
           const body = daySlots.length
             ? daySlots.map(s => `
                 <div class="oh-slot">
-                  <div class="oh-slot-time">${s.time}</div>
+                  <div class="oh-slot-time"><span class="oh-slot-dot" aria-hidden="true"></span>${s.time}</div>
                   <div class="oh-slot-prof">${s.name}</div>
-                  <div class="oh-slot-meta">${[s.course, s.room].filter(Boolean).join(' · ')}</div>
+                  <div class="oh-slot-tags"><span class="oh-slot-course">${s.course}</span>${s.room ? `<span class="oh-slot-room">${s.room}</span>` : ''}</div>
                 </div>`).join('')
-            : '';
-          return `<div class="oh-day-col"><div class="oh-day-head">${day}</div><div class="oh-day-body">${body}</div></div>`;
+            : '<div class="oh-day-off">No hours</div>';
+          return `<div class="oh-day-col"><div class="oh-day-head"><span>${day}</span>${daySlots.length ? `<span class="oh-day-count">${daySlots.length}</span>` : ''}</div><div class="oh-day-body">${body}</div></div>`;
         }).join('');
       }
 
@@ -1863,6 +2205,11 @@
       if (!target) return;
       e.preventDefault();
       e.stopPropagation();
+      if (window.mcuRack && window.mcuRack.isOn() && target.classList.contains('course-card') && window.mcuRack.openCourseById(id)) {
+        try { history.replaceState(null, '', '#' + id); } catch (err) {}
+        return;
+      }
+      if (window.mcuRack && window.mcuRack.isOn() && target.classList.contains('year-section') && window.mcuRack.goYear(target.dataset.year)) return;
       if (target.classList.contains('course-card')) openCourseCard(target);
       scrollToEl(target, target.classList.contains('year-section') || target.tagName === 'SECTION' ? 0 : 12);
       try { history.replaceState(null, '', '#' + id); } catch (err) {}
@@ -1873,6 +2220,8 @@
       if (!id) return;
       const target = document.getElementById(id);
       if (!target) return;
+      if (window.mcuRack && window.mcuRack.isOn() && target.classList.contains('course-card') && window.mcuRack.openCourseById(id)) return;
+      if (window.mcuRack && window.mcuRack.isOn() && target.classList.contains('year-section') && window.mcuRack.goYear(target.dataset.year)) return;
       if (target.classList.contains('course-card')) openCourseCard(target);
       setTimeout(() => scrollToEl(target, 12), 150);
     }
@@ -2296,6 +2645,94 @@
     }
   })();
   </script>
+  <script>
+  /* roadmap: course-name tooltip on chip hover or focus, one red signal down the rail */
+  (function () {
+    var track = document.querySelector('.roadmap-track');
+    if (!track) return;
+
+    var names = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.course-card'), function (card) {
+      var key = card.id.replace('course-', '');
+      var codeEl = card.querySelector('.course-code');
+      var nameEl = card.querySelector('.course-name');
+      var name = nameEl ? nameEl.textContent.trim() : '';
+      if (!name) return;
+      names[key] = name;
+      if (codeEl) names[codeEl.textContent.trim()] = name;
+    });
+
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.roadmap-chip[href^="#course-"]'));
+    var tip = document.createElement('div');
+    tip.className = 'chip-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    document.body.appendChild(tip);
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+    }
+    function nameFor(a) {
+      var key = (a.getAttribute('href') || '').replace('#course-', '');
+      return names[key] || '';
+    }
+    function show(a) {
+      var name = nameFor(a);
+      var code = a.textContent.trim();
+      tip.innerHTML = '<b>' + esc(code) + '</b>' + esc(name || 'Open review');
+      tip.hidden = false;
+      tip.classList.add('is-on');
+      var r = a.getBoundingClientRect();
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      var half = tw / 2;
+      var left = Math.min(window.innerWidth - half - 8, Math.max(half + 8, r.left + r.width / 2));
+      var top = r.top - th - 9;
+      tip.classList.toggle('is-below', top < 8);
+      if (top < 8) top = r.bottom + 9;
+      tip.style.left = Math.round(left) + 'px';
+      tip.style.top = Math.round(top) + 'px';
+      a.setAttribute('aria-describedby', 'chip-tip-live');
+      tip.id = 'chip-tip-live';
+    }
+    function hide() { tip.classList.remove('is-on'); tip.hidden = true; }
+
+    chips.forEach(function (a) {
+      var name = nameFor(a);
+      if (name) a.setAttribute('title', a.textContent.trim() + ' · ' + name);
+      a.addEventListener('mouseenter', function () { show(a); });
+      a.addEventListener('mouseleave', hide);
+      a.addEventListener('focus', function () { show(a); });
+      a.addEventListener('blur', hide);
+      a.addEventListener('click', hide);
+    });
+    window.addEventListener('scroll', hide, { passive: true });
+
+    /* one red signal runs the rail the first time the diagram is on screen */
+    var sig = document.createElement('span');
+    sig.className = 'roadmap-signal';
+    sig.setAttribute('aria-hidden', 'true');
+    track.appendChild(sig);
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function run() {
+      if (rm.matches) return;
+      var h = track.clientHeight;
+      if (!h) return;
+      track.style.setProperty('--rm-dist', Math.max(80, h - 96) + 'px');
+      track.classList.add('rm-run');
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { run(); io.disconnect(); }
+        });
+      }, { threshold: 0.25 });
+      io.observe(track);
+    } else {
+      run();
+    }
+  })();
+  </script>
+
   <script src="js/bookshelf.js"></script>
 </body>
 </html>

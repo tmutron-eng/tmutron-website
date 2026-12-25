@@ -1,542 +1,626 @@
 /* ══════════════════════════════════════════════════
-   ACADEMICS — COURSE REVIEWS RACK
-   Puts every year on one robot-lab rack as a bay.
-   A book pulls out and opens into a two page spread.
-   Review text is cloned from the existing cards as is.
-   If this script fails, the plain course cards stay visible.
+   ACADEMICS — COURSE REVIEW BOOKCASE
+   One bookcase, four stacked shelves (Year 1 to 4).
+   A shelf that holds more books than fit scrolls on
+   its own: mouse wheel, drag, chevrons, scroll rail,
+   keyboard arrows, and native touch swipe.
+   Each book opens as a big two page spread.
+   Without this script the plain year cards stay.
    ══════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  var docEl = document.documentElement;
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 760px)') : { matches: false };
-  var sections = [].slice.call(document.querySelectorAll('.year-section'));
-  if (!sections.length) return;
-  var host = document.getElementById('year-1') || sections[0];
+  var doc = document;
+  var host = doc.getElementById('year-1');
+  if (!host) return;
+  var container = host.querySelector('.container') || host;
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  var books = [];          // { btn, card, code, name, meta, full, year, text }
-  var byId = {};           // card id -> index in books
-  var bays = [];           // one per year
-  var bayByYear = {};      // year -> bay element
-  var rack, baysEl, readoutYear, readoutCount, foot;
-  var yearTabs = [].slice.call(document.querySelectorAll('.yr-tab'));
-  var chipRow = document.querySelector('.ac-yearchips');
-  var modal, backdrop, tome, pagesEl, leftEl, rightEl, coverCode, coverName, prevBtn, nextBtn, closeBtn, liveEl;
-  var current = -1, openTimer = null, closing = false;
-  var activeYear = null, lockUntil = 0, tickQueued = false;
+  var TITLES = { 1: 'First Year', 2: 'Second Year', 3: 'Third Year', 4: 'Fourth Year' };
+  var shelves = [];
+  var books = [];
+  var current = null;
+  var modal = null;
+  var lastFocus = null;
+  var token = 0;
+  var openTimer = 0, closeTimerA = 0, closeTimerB = 0, stepTimer = 0;
+  var isRM = false;
 
-  function txt(el, sel) { var n = el.querySelector(sel); return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }
-
-  /* ─── 1. build the rack: one bay per year, all on one shelf ─── */
-  function buildRack() {
-    var built = [];
-
-    sections.forEach(function (sec) {
-      var cards = [].slice.call(sec.querySelectorAll('.course-card'));
-      if (!cards.length) return;
-      var year = sec.getAttribute('data-year') || '';
-      var header = sec.querySelector('.year-section-header');
-      var yearTitle = header ? txt(header, 'h2') : '';
-      var yearDesc = header ? txt(header, 'p') : '';
-      var reviewed = 0;
-
-      var bay = document.createElement('div');
-      bay.className = 'bay';
-      bay.setAttribute('data-year', year);
-      bay.setAttribute('role', 'group');
-      bay.setAttribute('aria-label', 'Year ' + year + ' course books');
-
-      var head = document.createElement('div');
-      head.className = 'bay-head';
-      var row = document.createElement('div');
-      row.className = 'bay-row';
-      var led = document.createElement('span'); led.className = 'bay-led'; led.setAttribute('aria-hidden', 'true');
-      var id = document.createElement('span'); id.className = 'bay-id'; id.textContent = 'Year ' + year;
-      var bar = document.createElement('span'); bar.className = 'bay-bar'; bar.setAttribute('aria-hidden', 'true');
-      var cnt = document.createElement('span'); cnt.className = 'bay-count';
-      row.appendChild(led); row.appendChild(id); row.appendChild(bar); row.appendChild(cnt);
-      head.appendChild(row);
-      if (yearTitle) {
-        var h3 = document.createElement('h3'); h3.className = 'bay-title'; h3.textContent = yearTitle;
-        head.appendChild(h3);
-      }
-      if (yearDesc) {
-        var desc = document.createElement('p'); desc.className = 'bay-desc'; desc.textContent = yearDesc;
-        head.appendChild(desc);
-      }
-
-      var rowBooks = document.createElement('div');
-      rowBooks.className = 'bay-books';
-
-      cards.forEach(function (card, i) {
-        var code = txt(card, '.course-code');
-        var name = txt(card, '.course-name');
-        var metaText = txt(card, '.course-meta');
-        var full = !card.querySelector('.coming-soon-card');
-        if (full) reviewed++;
-
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'bs-book' + (full ? '' : ' is-soon');
-        b.setAttribute('aria-label', 'Open ' + code + ', ' + name + (full ? ' review' : ' review, coming soon'));
-        b.setAttribute('aria-haspopup', 'dialog');
-        b.title = code + ' — ' + name;
-        if (code.length > 7) b.classList.add('code-long');
-        if (name.length > 30) b.classList.add('name-xl');
-        else if (name.length > 20) b.classList.add('name-lg');
-
-        var ch = document.createElement('span'); ch.className = 'bs-chapter';
-        ch.textContent = (i < 9 ? '0' : '') + (i + 1);
-        var band = document.createElement('span'); band.className = 'bs-band'; band.textContent = code;
-        var nm = document.createElement('span'); nm.className = 'bs-name'; nm.textContent = name;
-        b.appendChild(ch); b.appendChild(band); b.appendChild(nm);
-        if (!full) {
-          var tag = document.createElement('span'); tag.className = 'bs-soontag'; tag.textContent = 'Coming soon';
-          b.appendChild(tag);
-        }
-
-        var entry = { btn: b, card: card, code: code, name: name, meta: metaText, full: full, year: year, text: (code + ' ' + name).toLowerCase() };
-        var idx = books.length;
-        books.push(entry);
-        if (card.id) byId[card.id] = idx;
-        b.addEventListener('click', function () { openBook(idx); });
-        rowBooks.appendChild(b);
-      });
-
-      cnt.textContent = reviewed + ' of ' + cards.length + ' reviewed';
-
-      var plank = document.createElement('div');
-      plank.className = 'bay-plank';
-      plank.setAttribute('aria-hidden', 'true');
-
-      bay.appendChild(head);
-      bay.appendChild(rowBooks);
-      bay.appendChild(plank);
-      bay._year = year;
-      bay._reviewed = reviewed;
-      bay._total = cards.length;
-      bays.push(bay);
-      bayByYear[year] = bay;
-      built.push(bay);
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  function hasClass(el, name) { return !!(el && el.classList && el.classList.contains(name)); }
 
-    if (!built.length) return false;
+  var ICON_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+  var ICON_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+  var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
 
-    rack = document.createElement('div');
-    rack.className = 'rack';
-    rack.innerHTML =
-      '<span class="rack-bolt b-tl" aria-hidden="true"></span>' +
-      '<span class="rack-bolt b-tr" aria-hidden="true"></span>' +
-      '<span class="rack-bolt b-bl" aria-hidden="true"></span>' +
-      '<span class="rack-bolt b-br" aria-hidden="true"></span>' +
-      '<div class="rack-view">' +
-        '<div class="rack-bays" role="region" aria-label="Course review shelf, all years" tabindex="0"></div>' +
+  /* ══════════ BUILD THE BOOKCASE ══════════ */
+  var rack = doc.createElement('div');
+  rack.className = 'rack';
+  rack.setAttribute('role', 'region');
+  rack.setAttribute('aria-label', 'Course review bookcase, one shelf per year');
+
+  [1, 2, 3, 4].forEach(function (year) {
+    var sec = doc.getElementById('year-' + year);
+    if (!sec) return;
+    var cards = Array.prototype.slice.call(sec.querySelectorAll('.course-card'));
+    if (!cards.length) return;
+
+    var h2 = sec.querySelector('.year-title-block h2');
+    var p = sec.querySelector('.year-title-block p');
+    var title = h2 ? h2.textContent.trim().toLowerCase().replace(/\b\w/g, function (m) { return m.toUpperCase(); }) : TITLES[year];
+    if (!h2) title = TITLES[year];
+
+    var shelf = doc.createElement('div');
+    shelf.className = 'shelf';
+    shelf.dataset.year = String(year);
+    shelf.innerHTML =
+      '<div class="shelf-side">' +
+        '<div class="shelf-row"><span class="shelf-led" aria-hidden="true"></span><span class="shelf-year">Year ' + year + '</span><span class="shelf-rule" aria-hidden="true"></span></div>' +
+        '<h2 class="shelf-title">' + esc(title) + '</h2>' +
+        (p ? '<p class="shelf-desc">' + esc(p.textContent) + '</p>' : '') +
+        '<span class="shelf-count"></span>' +
+        '<span class="shelf-more" hidden>Scrolls sideways</span>' +
       '</div>' +
-      '<div class="rack-readout" aria-hidden="true">' +
-        '<span class="rd-led"></span>' +
-        '<span class="rd-year"></span>' +
-        '<span class="rd-rule"></span>' +
-        '<span class="rd-count"></span>' +
+      '<div class="shelf-main">' +
+        '<div class="shelf-view">' +
+          '<div class="shelf-books" tabindex="0" role="group" aria-label="Year ' + year + ' books. This shelf scrolls sideways."></div>' +
+          '<button type="button" class="shelf-nav prev" aria-label="Scroll Year ' + year + ' shelf left">' + ICON_PREV + '</button>' +
+          '<button type="button" class="shelf-nav next" aria-label="Scroll Year ' + year + ' shelf right">' + ICON_NEXT + '</button>' +
+          '<span class="shelf-hint" aria-hidden="true">Wheel or drag sideways ↔</span>' +
+        '</div>' +
+        '<div class="shelf-plank" aria-hidden="true"></div>' +
+        '<div class="shelf-rail" aria-hidden="true"><span class="shelf-thumb"></span></div>' +
       '</div>';
-    baysEl = rack.querySelector('.rack-bays');
-    readoutYear = rack.querySelector('.rd-year');
-    readoutCount = rack.querySelector('.rd-count');
-    built.forEach(function (bay) { baysEl.appendChild(bay); });
 
-    /* the contribute strips move out of the old year blocks into a tidy foot */
-    foot = document.createElement('div');
-    foot.className = 'rack-foot';
-    sections.forEach(function (sec) {
-      var strip = sec.querySelector('.contribute-strip');
-      if (strip) foot.appendChild(strip);
+    var booksEl = shelf.querySelector('.shelf-books');
+    shelf._books = [];
+    var reviewed = 0;
+
+    cards.forEach(function (card, i) {
+      var codeEl = card.querySelector('.course-code');
+      var nameEl = card.querySelector('.course-name');
+      var metaEl = card.querySelector('.course-meta');
+      var code = codeEl ? codeEl.textContent.trim() : '';
+      var name = nameEl ? nameEl.textContent.trim() : '';
+      var meta = metaEl ? metaEl.textContent.trim() : '';
+      var soon = !card.querySelector('.review-block');
+      if (!soon) reviewed++;
+
+      var b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'bs-book' + (soon ? ' is-soon' : '');
+      if (code.length > 6) b.classList.add('code-long');
+      if (name.length > 30) b.classList.add('name-xl');
+      else if (name.length > 20) b.classList.add('name-lg');
+      b.dataset.course = card.id.replace('course-', '');
+      b.setAttribute('aria-label', code + ' ' + name + (soon ? '. Review coming soon.' : '. Open the book.'));
+      b.title = code + ' · ' + name;
+      b.innerHTML =
+        '<span class="bs-chapter" aria-hidden="true">CH ' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+        '<span class="bs-band">' + esc(code) + '</span>' +
+        '<span class="bs-name">' + esc(name) + '</span>' +
+        (soon ? '<span class="bs-soontag" aria-hidden="true">Soon</span>' : '');
+
+      var rec = { el: b, card: card, code: code, name: name, meta: meta, year: year, soon: soon, num: i + 1, view: booksEl, shelfEl: shelf };
+      b._rec = rec;
+      books.push(rec);
+      shelf._books.push(rec);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openBook(rec); });
+      booksEl.appendChild(b);
     });
 
-    var container = host.querySelector('.container') || host;
-    var header = host.querySelector('.year-section-header');
-    container.insertBefore(rack, header || container.firstChild);
-    if (foot.children.length) container.insertBefore(foot, rack.nextSibling);
-    host.classList.add('rack-host');
-    return true;
-  }
+    var countEl = shelf.querySelector('.shelf-count');
+    if (countEl) countEl.textContent = cards.length + ' courses · ' + reviewed + ' with reviews';
 
-  /* ─── 2. readout, year chips and the toolbar hide ─── */
-  function activeBay() {
-    if (!baysEl) return null;
-    var left = baysEl.getBoundingClientRect().left;
-    var right = left + baysEl.clientWidth;
-    var probe = left + Math.min(90, baysEl.clientWidth * 0.3);
-    var first = null;
-    for (var i = 0; i < bays.length; i++) {
-      var bay = bays[i];
-      if (bay.hidden) continue;
-      var r = bay.getBoundingClientRect();
-      if (!first && r.right > left + 2 && r.left < right) first = bay;
-      if (r.left <= probe && r.right > probe) return bay;
+    rack.appendChild(shelf);
+    wireShelf(shelf);
+  });
+
+  if (!shelves.length) return;
+
+  /* bolts + readout bar at the foot of the bookcase */
+  ['b-tl', 'b-tr', 'b-bl', 'b-br'].forEach(function (c) {
+    var bolt = doc.createElement('span');
+    bolt.className = 'rack-bolt ' + c;
+    bolt.setAttribute('aria-hidden', 'true');
+    rack.appendChild(bolt);
+  });
+  var readout = doc.createElement('div');
+  readout.className = 'rack-readout';
+  readout.innerHTML =
+    '<span class="rd-led" aria-hidden="true"></span>' +
+    '<span class="rd-year" id="rd-year">Year 1</span>' +
+    '<span class="rd-sep" aria-hidden="true">/</span>' +
+    '<span class="rd-count" id="rd-count"></span>' +
+    '<span class="rd-rule" aria-hidden="true"></span>' +
+    '<span class="rd-hint">Wheel or drag a shelf to pan it</span>';
+  rack.appendChild(readout);
+  var rdYear = readout.querySelector('#rd-year');
+  var rdCount = readout.querySelector('#rd-count');
+
+  /* the contribute strips from each year move under the bookcase */
+  var foot = doc.createElement('div');
+  foot.className = 'rack-foot';
+  Array.prototype.forEach.call(doc.querySelectorAll('.year-section .contribute-strip'), function (s) { foot.appendChild(s); });
+
+  container.insertBefore(rack, container.firstChild);
+  container.insertBefore(foot, rack.nextSibling);
+  host.classList.add('rack-host');
+  doc.body.classList.add('shelf-on');
+
+  /* ══════════ SHELF INTERACTION ══════════ */
+  function wireShelf(shelf) {
+    var view = shelf.querySelector('.shelf-books');
+    var prev = shelf.querySelector('.shelf-nav.prev');
+    var next = shelf.querySelector('.shelf-nav.next');
+    var rail = shelf.querySelector('.shelf-rail');
+    var thumb = shelf.querySelector('.shelf-thumb');
+    var more = shelf.querySelector('.shelf-more');
+
+    var state = { shelf: shelf, view: view, year: +shelf.dataset.year, raf: 0 };
+    shelves.push(state);
+
+    function update() {
+      var max = view.scrollWidth - view.clientWidth;
+      var scrollable = max > 4;
+      var x = view.scrollLeft;
+      if (x > max) x = max;
+      shelf.classList.toggle('is-scroll', scrollable);
+      shelf.classList.toggle('at-start', x <= 2);
+      shelf.classList.toggle('at-end', x >= max - 2);
+      shelf.classList.toggle('has-prev', scrollable && x > 2);
+      shelf.classList.toggle('has-next', scrollable && x < max - 2);
+      if (more) more.hidden = !scrollable;
+      var track = rail.clientWidth;
+      var tw = scrollable ? Math.max(26, Math.round(track * view.clientWidth / view.scrollWidth)) : track;
+      thumb.style.width = tw + 'px';
+      thumb.style.transform = 'translateX(' + (scrollable && max > 0 ? Math.round((track - tw) * (x / max)) : 0) + 'px)';
+      view.setAttribute('aria-label', 'Year ' + state.year + ' books' + (scrollable ? '. This shelf scrolls sideways. Use the arrow keys.' : '.'));
     }
-    return first;
-  }
+    state.update = update;
 
-  function updateReadout(bay) {
-    if (!readoutYear) return;
-    if (!bay) { readoutYear.textContent = 'Shelf'; readoutCount.textContent = 'No courses match'; return; }
-    readoutYear.textContent = 'Year ' + bay._year;
-    var search = document.getElementById('course-search');
-    var q = search ? search.value.trim() : '';
-    if (q) {
-      var vis = [].slice.call(bay.querySelectorAll('.bs-book')).filter(function (b) { return !b.hidden; }).length;
-      readoutCount.textContent = vis + ' shown';
-    } else {
-      readoutCount.textContent = bay._reviewed + ' of ' + bay._total + ' reviewed';
+    view.addEventListener('scroll', function () {
+      if (state.raf) return;
+      state.raf = requestAnimationFrame(function () { state.raf = 0; update(); });
+    }, { passive: true });
+
+    function scrollBy(dx, smooth) {
+      var max = view.scrollWidth - view.clientWidth;
+      var target = Math.max(0, Math.min(max, view.scrollLeft + dx));
+      view.scrollTo({ left: target, behavior: smooth && !RM.matches ? 'smooth' : 'auto' });
     }
-  }
 
-  function setActiveYear(year) {
-    if (year === activeYear) return;
-    activeYear = year;
-    var activeTab = null;
-    yearTabs.forEach(function (tab) {
-      var on = tab.dataset.year === String(year);
-      tab.classList.toggle('active', on);
-      if (on) { tab.setAttribute('aria-current', 'true'); activeTab = tab; }
-      else tab.removeAttribute('aria-current');
+    /* mouse wheel over this shelf moves it sideways; at either end (or when it fits)
+       the event is left alone so the page scrolls on */
+    shelf.addEventListener('wheel', function (e) {
+      if (!shelf.classList.contains('is-scroll')) return;
+      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (e.deltaMode === 1) d *= 18;
+      else if (e.deltaMode === 2) d *= view.clientWidth;
+      if (!d) return;
+      var max = view.scrollWidth - view.clientWidth;
+      var x = view.scrollLeft;
+      if ((d > 0 && x >= max - 1) || (d < 0 && x <= 1)) return;
+      e.preventDefault();
+      view.scrollLeft = Math.max(0, Math.min(max, x + d));
+    }, { passive: false });
+
+    /* mouse drag (touch uses the browser's own horizontal swipe) */
+    var drag = null, justDragged = 0;
+    view.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      if (!shelf.classList.contains('is-scroll')) return;
+      drag = { id: e.pointerId, x: e.clientX, left: view.scrollLeft, moved: false };
     });
-    if (activeTab && chipRow && chipRow.scrollWidth > chipRow.clientWidth) {
-      var tr = activeTab.getBoundingClientRect(), cr = chipRow.getBoundingClientRect();
-      if (tr.left < cr.left + 6) chipRow.scrollLeft += tr.left - cr.left - 6;
-      else if (tr.right > cr.right - 6) chipRow.scrollLeft += tr.right - cr.right + 6;
+    view.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 5) {
+        drag.moved = true;
+        view.classList.add('is-drag');
+        try { view.setPointerCapture(drag.id); } catch (err) {}
+      }
+      if (drag.moved) {
+        e.preventDefault();
+        view.scrollLeft = drag.left - dx;
+      }
+    });
+    function endDrag(e) {
+      if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+      if (drag.moved) justDragged = Date.now();
+      view.classList.remove('is-drag');
+      try { view.releasePointerCapture(drag.id); } catch (err) {}
+      drag = null;
     }
+    view.addEventListener('pointerup', endDrag);
+    view.addEventListener('pointercancel', endDrag);
+    view.addEventListener('click', function (e) {
+      if (justDragged && Date.now() - justDragged < 400) {
+        e.preventDefault(); e.stopPropagation(); justDragged = 0;
+      }
+    }, true);
+
+    /* chevrons */
+    prev.addEventListener('click', function () { scrollBy(-Math.max(200, view.clientWidth * 0.72), true); });
+    next.addEventListener('click', function () { scrollBy(Math.max(200, view.clientWidth * 0.72), true); });
+
+    /* scroll rail: click or drag the thumb area to pan */
+    function railSeek(clientX, smooth) {
+      var r = rail.getBoundingClientRect();
+      var max = view.scrollWidth - view.clientWidth;
+      if (max <= 0 || !r.width) return;
+      var frac = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      view.scrollTo({ left: frac * max, behavior: smooth && !RM.matches ? 'smooth' : 'auto' });
+    }
+    rail.addEventListener('pointerdown', function (e) {
+      if (!shelf.classList.contains('is-scroll')) return;
+      e.preventDefault();
+      var id = e.pointerId;
+      try { rail.setPointerCapture(id); } catch (err) {}
+      railSeek(e.clientX, true);
+      function mv(ev) { if (ev.pointerId === id) railSeek(ev.clientX, false); }
+      function up(ev) {
+        if (ev.pointerId !== id) return;
+        rail.removeEventListener('pointermove', mv);
+        rail.removeEventListener('pointerup', up);
+        rail.removeEventListener('pointercancel', up);
+        try { rail.releasePointerCapture(id); } catch (err) {}
+      }
+      rail.addEventListener('pointermove', mv);
+      rail.addEventListener('pointerup', up);
+      rail.addEventListener('pointercancel', up);
+    });
+
+    /* keyboard when the shelf or a book has focus */
+    view.addEventListener('keydown', function (e) {
+      if (!shelf.classList.contains('is-scroll')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); scrollBy(102, false); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); scrollBy(-102, false); }
+      else if (e.key === 'Home') { e.preventDefault(); view.scrollLeft = 0; }
+      else if (e.key === 'End') { e.preventDefault(); view.scrollLeft = view.scrollWidth; }
+    });
+
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(function () { update(); }).observe(view); } catch (err) {}
+    }
+    update();
   }
 
-  function updateBar() {
-    var bar = document.getElementById('year-tab-bar');
-    if (!bar || !host) return;
-    var nav = document.getElementById('nav');
-    var navH = nav ? nav.offsetHeight : 0;
-    var barH = bar.offsetHeight || 0;
-    bar.classList.toggle('is-hidden', host.getBoundingClientRect().bottom < navH + barH - 8);
-  }
-
+  /* ══════════ YEAR READOUT, TABS, JUMP ══════════ */
   function sync() {
-    if (!rack) return;
-    var bay = activeBay();
-    if (Date.now() > lockUntil) {
-      if (bay) setActiveYear(bay._year);
-      updateReadout(bay);
+    if (!shelves.length) return true;
+    var nav = doc.getElementById('nav');
+    var bar = doc.getElementById('year-tab-bar');
+    var navH = nav ? nav.offsetHeight : 0;
+    var barH = bar ? bar.offsetHeight : 0;
+    var off = navH + barH;
+    var shown = shelves.filter(function (s) { return !s.shelf.hidden; });
+    if (!shown.length) {
+      if (bar) bar.classList.add('is-hidden');
+      return true;
     }
-    updateBar();
-  }
+    var last = shown[shown.length - 1].shelf;
+    if (bar) bar.classList.toggle('is-hidden', last.getBoundingClientRect().bottom < off - 8);
 
-  function queueSync() {
-    if (tickQueued) return;
-    tickQueued = true;
-    requestAnimationFrame(function () { tickQueued = false; sync(); });
+    var line = off + 100;
+    var active = shown[0];
+    for (var i = 0; i < shown.length; i++) {
+      if (shown[i].shelf.getBoundingClientRect().top <= line) active = shown[i];
+    }
+    var y = String(active.year);
+    var countText = active.shelf.querySelector('.shelf-count');
+    if (rdYear.textContent !== 'Year ' + y) {
+      rdYear.textContent = 'Year ' + y;
+      rdCount.textContent = countText ? countText.textContent : '';
+    }
+    if (rdCount.textContent !== (countText ? countText.textContent : '')) {
+      rdCount.textContent = countText ? countText.textContent : '';
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('.yr-tab'), function (tab) {
+      var on = tab.dataset.year === y;
+      tab.classList.toggle('active', on);
+      if (on && bar && bar.scrollWidth > bar.clientWidth) {
+        try { bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: RM.matches ? 'auto' : 'smooth' }); } catch (err) {}
+      }
+    });
+    return true;
   }
 
   function goYear(year) {
-    if (!rack || !baysEl) return false;
-    var bay = bayByYear[String(year)];
-    if (!bay) return false;
-    if (bay.hidden) return true;
-    var nav = document.getElementById('nav');
-    var bar = document.getElementById('year-tab-bar');
-    var stickTop = (nav ? nav.offsetHeight : 0) + (bar ? bar.offsetHeight : 0);
-    var rr = rack.getBoundingClientRect();
-    if (rr.top < stickTop + 10 || rr.top > window.innerHeight - 120) {
-      var top = rr.top + window.scrollY - stickTop - 10;
-      window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
-    }
-    lockUntil = Date.now() + (reduce ? 0 : 520);
-    setActiveYear(String(year));
-    updateReadout(bay);
-    baysEl.scrollTo({ left: Math.max(0, bay.offsetLeft), behavior: reduce ? 'auto' : 'smooth' });
+    var n = +year;
+    var target = null;
+    for (var i = 0; i < shelves.length; i++) if (shelves[i].year === n) target = shelves[i];
+    if (!target) return false;
+    var nav = doc.getElementById('nav');
+    var bar = doc.getElementById('year-tab-bar');
+    var off = (nav ? nav.offsetHeight : 0) + (bar ? bar.offsetHeight : 0);
+    var top = target.shelf.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - off - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: RM.matches ? 'auto' : 'smooth' });
     return true;
   }
 
-  /* ─── 3. the open book (modal) ─── */
+  /* ══════════ OPEN BOOK ══════════ */
   function buildModal() {
-    modal = document.createElement('div');
+    modal = doc.createElement('div');
     modal.className = 'bs-modal';
     modal.id = 'bs-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'bs-title');
     modal.setAttribute('aria-hidden', 'true');
-    if (reduce) modal.classList.add('is-rm');
     modal.innerHTML =
-      '<div class="bs-backdrop" data-bs-close></div>' +
-      '<div class="bs-tome" role="dialog" aria-modal="true" aria-label="Course review" tabindex="-1">' +
-        '<div class="bs-pages">' +
-          '<div class="bs-page bs-left"></div>' +
+      '<div class="bs-backdrop" data-bs-close="1"></div>' +
+      '<div class="bs-tome" id="bs-tome" tabindex="-1">' +
+        '<div class="bs-pages" id="bs-pages">' +
+          '<div class="bs-page bs-left" id="bs-left"></div>' +
+          '<div class="bs-page bs-right" id="bs-right"></div>' +
           '<div class="bs-gutter" aria-hidden="true"></div>' +
-          '<div class="bs-page bs-right"></div>' +
         '</div>' +
+        '<div class="bs-curl" aria-hidden="true"></div>' +
         '<div class="bs-cover" aria-hidden="true">' +
-          '<span class="bs-cover-brand">MCU · Course Reviews</span>' +
-          '<span class="bs-cover-code"></span>' +
-          '<span class="bs-cover-name"></span>' +
+          '<div class="bs-cover-brand">TMU Mechatronics · Course Review</div>' +
+          '<div class="bs-cover-code" id="bs-cover-code"></div>' +
+          '<div class="bs-cover-name" id="bs-cover-name"></div>' +
         '</div>' +
-        '<div class="bs-tools">' +
-          '<button type="button" class="bs-close" aria-label="Close review">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>' +
-          '</button>' +
-        '</div>' +
+        '<div class="bs-tools"><button type="button" id="bs-close" aria-label="Close book">' + ICON_CLOSE + '</button></div>' +
         '<div class="bs-navs">' +
-          '<button type="button" class="bs-prev" aria-label="Previous course">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>' +
-          '</button>' +
-          '<button type="button" class="bs-next" aria-label="Next course">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>' +
-          '</button>' +
+          '<button type="button" id="bs-prev" aria-label="Previous course">' + ICON_PREV + '</button>' +
+          '<button type="button" id="bs-next" aria-label="Next course">' + ICON_NEXT + '</button>' +
         '</div>' +
-        '<span class="bs-sr" aria-live="polite"></span>' +
       '</div>';
-    document.body.appendChild(modal);
+    doc.body.appendChild(modal);
 
-    backdrop = modal.querySelector('.bs-backdrop');
-    tome = modal.querySelector('.bs-tome');
-    pagesEl = modal.querySelector('.bs-pages');
-    leftEl = modal.querySelector('.bs-left');
-    rightEl = modal.querySelector('.bs-right');
-    coverCode = modal.querySelector('.bs-cover-code');
-    coverName = modal.querySelector('.bs-cover-name');
-    prevBtn = modal.querySelector('.bs-prev');
-    nextBtn = modal.querySelector('.bs-next');
-    closeBtn = modal.querySelector('.bs-close');
-    liveEl = modal.querySelector('.bs-sr');
+    modal.querySelector('#bs-close').addEventListener('click', function () { closeBook(); });
+    modal.querySelector('.bs-backdrop').addEventListener('click', function () { closeBook(); });
+    modal.querySelector('#bs-prev').addEventListener('click', function () { step(-1); });
+    modal.querySelector('#bs-next').addEventListener('click', function () { step(1); });
 
-    backdrop.addEventListener('click', closeBook);
-    closeBtn.addEventListener('click', closeBook);
-    prevBtn.addEventListener('click', function () { stepBook(-1); });
-    nextBtn.addEventListener('click', function () { stepBook(1); });
-
-    document.addEventListener('keydown', function (e) {
-      if (!modal.classList.contains('is-on')) return;
+    doc.addEventListener('keydown', function (e) {
+      if (!modal || !modal.classList.contains('is-on')) return;
+      var t = e.target;
+      var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
       if (e.key === 'Escape') { e.preventDefault(); closeBook(); return; }
-      if (e.key === 'Tab') {
-        var f = [].slice.call(tome.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
-          return el.offsetParent !== null && !el.disabled;
-        });
-        if (!f.length) { e.preventDefault(); return; }
+      if (typing) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      else if (e.key === 'Tab') {
+        // keep focus inside the open book
+        var f = modal.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]');
+        if (!f.length) return;
         var first = f[0], last = f[f.length - 1];
-        if (e.shiftKey) {
-          if (document.activeElement === first || document.activeElement === tome) { e.preventDefault(); last.focus(); }
-        } else if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+        if (e.shiftKey && (t === first || !modal.contains(t))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && t === last) { e.preventDefault(); first.focus(); }
       }
     });
   }
 
-  function cleanClone(node) {
-    var c = node.cloneNode(true);
-    c.removeAttribute('id');
-    [].slice.call(c.querySelectorAll('[id]')).forEach(function (el) { el.removeAttribute('id'); });
-    return c;
+  function visibleBooks() {
+    return books.filter(function (b) { return !b.el.hidden && !b.card.hidden; });
   }
 
-  /* Move the existing card content in, word for word. Left: code, name, meta, prof, overview.
-     Right: everything else (review blocks, sections, tables), then the links, then any note
-     that sits beside them (e.g. "Also recommended"). */
-  function renderBook(e) {
-    var card = e.card;
-    leftEl.innerHTML = '';
-    rightEl.innerHTML = '';
-    leftEl.scrollTop = 0; rightEl.scrollTop = 0; pagesEl.scrollTop = 0;
+  function updateNavs() {
+    if (!modal || !current) return;
+    var vis = visibleBooks();
+    var idx = vis.indexOf(current);
+    var prev = modal.querySelector('#bs-prev'), next = modal.querySelector('#bs-next');
+    prev.disabled = idx <= 0;
+    next.disabled = idx < 0 || idx >= vis.length - 1;
+  }
 
-    var head = document.createElement('div');
+  function renderBook(rec) {
+    current = rec;
+    var left = modal.querySelector('#bs-left');
+    var right = modal.querySelector('#bs-right');
+    var pages = modal.querySelector('#bs-pages');
+    left.innerHTML = '';
+    right.innerHTML = '';
+    left.scrollTop = 0; right.scrollTop = 0; pages.scrollTop = 0;
+    pages.classList.remove('is-turn');
+
+    modal.querySelector('#bs-cover-code').textContent = rec.code;
+    modal.querySelector('#bs-cover-name').textContent = rec.name;
+
+    var head = doc.createElement('div');
     head.className = 'bs-head';
-    var eye = document.createElement('div'); eye.className = 'bs-eyebrow'; eye.textContent = e.code;
-    var h = document.createElement('h2'); h.className = 'bs-title'; h.textContent = e.name;
-    head.appendChild(eye); head.appendChild(h);
-    if (e.meta) { var mt = document.createElement('div'); mt.className = 'bs-meta'; mt.textContent = e.meta; head.appendChild(mt); }
-    leftEl.appendChild(head);
+    head.innerHTML =
+      '<div class="bs-eyebrow">' + esc(rec.meta || ('Year ' + rec.year)) + '</div>' +
+      '<h2 class="bs-title" id="bs-title">' + esc(rec.name) + '</h2>' +
+      '<div class="bs-meta">' + esc(rec.code) + ' · Year ' + rec.year + '</div>';
+    left.appendChild(head);
 
-    var inner = card.querySelector('.course-body-inner') || card.querySelector('.course-body') || card;
-    var links = null, notes = [];
-    [].slice.call(inner.children).forEach(function (child) {
-      var cl = child.classList;
-      if (cl.contains('prof-chip') || cl.contains('course-overview')) leftEl.appendChild(cleanClone(child));
-      else if (cl.contains('course-links')) links = cleanClone(child);
-      else if (cl.contains('review-text')) notes.push(cleanClone(child));
-      else rightEl.appendChild(cleanClone(child));
+    var body = rec.card.querySelector('.course-body-inner');
+    var nodes = body ? Array.prototype.slice.call(body.children) : [];
+    var seenReview = false;
+    nodes.forEach(function (node) {
+      var clone = node.cloneNode(true);
+      clone.hidden = false;
+      if (clone.classList) clone.classList.remove('open');
+      Array.prototype.forEach.call(clone.querySelectorAll ? clone.querySelectorAll('.open') : [], function (n) { n.classList.remove('open'); });
+      if (hasClass(node, 'prof-chip') || hasClass(node, 'course-overview') || hasClass(node, 'course-links')) {
+        left.appendChild(clone);
+        return;
+      }
+      if (hasClass(node, 'review-block')) {
+        seenReview = true;
+        right.appendChild(clone);
+        return;
+      }
+      if (!seenReview && hasClass(node, 'review-section')) {
+        left.appendChild(clone);
+        return;
+      }
+      right.appendChild(clone);
     });
-    if (links) rightEl.appendChild(links);
-    notes.forEach(function (n) { rightEl.appendChild(n); });
 
-    tome.setAttribute('aria-label', e.code + ' ' + e.name + ' review');
-    coverCode.textContent = e.code;
-    coverName.textContent = e.name;
-    prevBtn.disabled = current <= 0;
-    nextBtn.disabled = current >= books.length - 1;
-    liveEl.textContent = e.code + ' ' + e.name;
-  }
-
-  /* Start the closed book at the spine on the shelf, scaled to spine size */
-  function prepGeometry(btn) {
-    if (!btn) return;
-    var r = btn.getBoundingClientRect();
-    var bw = tome.offsetWidth, bh = tome.offsetHeight;
-    if (!bw || !bh) return;
-    var isMobile = mobileQuery.matches;
-    var frac = isMobile ? 1 : 0.5;                 // desktop cover sits on the right half
-    var sx = Math.max(0.05, Math.min(0.65, r.width / (bw * frac)));
-    var sy = Math.max(0.08, Math.min(0.85, r.height / bh));
-    var dx = (r.left + r.width / 2) - (window.innerWidth / 2) - (bw * frac / 2) * sx;
-    var dy = (r.top + r.height / 2) - (window.innerHeight / 2);
-    var maxX = window.innerWidth * 0.45, maxY = window.innerHeight * 0.45;
-    dx = Math.max(-maxX, Math.min(maxX, dx));
-    dy = Math.max(-maxY, Math.min(maxY, dy));
-    tome.style.setProperty('--dx', dx.toFixed(1) + 'px');
-    tome.style.setProperty('--dy', dy.toFixed(1) + 'px');
-    tome.style.setProperty('--sx', sx.toFixed(3));
-    tome.style.setProperty('--sy', sy.toFixed(3));
-  }
-
-  function openBook(i) {
-    if (i < 0 || i >= books.length) return;
-    if (closing) return;
-    current = i;
-    setActiveYear(books[i].year);
-    renderBook(books[i]);
-    modal.classList.remove('is-rise', 'is-open');
-    modal.classList.add('is-on');
-    modal.setAttribute('aria-hidden', 'false');
-    docEl.classList.add('bs-lock');
-    tome.focus({ preventScroll: true });
-    prepGeometry(books[i].btn);
-    void tome.offsetWidth;
-
-    if (reduce) {
-      modal.classList.add('is-rise', 'is-open');
-    } else {
-      requestAnimationFrame(function () {
-        if (current !== i) return;
-        modal.classList.add('is-rise');
-        openTimer = setTimeout(function () {
-          openTimer = null;
-          if (current === i && modal.classList.contains('is-on')) modal.classList.add('is-open');
-        }, 300);
-      });
+    var hasRight = right.children.length > 0;
+    if (!hasRight) {
+      var note = doc.createElement('div');
+      note.className = 'coming-soon-card';
+      note.innerHTML = '<p>No review yet. Taken this one?</p><a href="contact.html" class="course-link-btn">Add yours →</a>';
+      right.appendChild(note);
     }
+    updateNavs();
   }
 
-  /* if the open book came from another bay, bring that spine back into the rack view */
-  function revealInRack(btn) {
-    if (!btn || !baysEl || !rack || !rack.contains(btn)) return;
-    var b = btn.getBoundingClientRect(), r = baysEl.getBoundingClientRect();
-    if (b.left >= r.left + 20 && b.right <= r.right - 20) return;
-    var left = baysEl.scrollLeft + (b.left - r.left) - (r.width - b.width) / 2;
-    baysEl.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' });
+  /* start pose: the spine on the shelf, scaled to the book's real size */
+  function prepGeometry(rec) {
+    var tome = modal.querySelector('.bs-tome');
+    var r = rec.el.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var tw = Math.min(vw * 0.92, 1480);
+    var th = vh * 0.88;
+    var cx = vw / 2, cy = vh / 2;
+    var bx = r.left + r.width / 2, by = r.top + r.height / 2;
+    tome.style.setProperty('--dx', Math.round(bx - cx) + 'px');
+    tome.style.setProperty('--dy', Math.round(by - cy) + 'px');
+    tome.style.setProperty('--sx', Math.max(0.1, r.width / tw).toFixed(3));
+    tome.style.setProperty('--sy', Math.max(0.1, r.height / th).toFixed(3));
+    var ry = '0deg';
+    if (vw > 760) ry = (r.left < vw * 0.5 ? '-12deg' : '12deg');
+    tome.style.setProperty('--ry', ry);
   }
 
-  function finishClose(backBtn) {
+  function focusClose() {
+    if (!modal) return;
+    var c = modal.querySelector('#bs-close');
+    if (!c) return;
+    try { c.focus({ preventScroll: true }); } catch (err) { try { c.focus(); } catch (e2) {} }
+  }
+
+  function openBook(rec) {
+    if (!modal) buildModal();
+    lastFocus = doc.activeElement;
+    token++;
+    var my = token;
+    clearTimeout(openTimer); clearTimeout(closeTimerA); clearTimeout(closeTimerB); clearTimeout(stepTimer);
+    isRM = RM.matches;
+
+    var tome = modal.querySelector('.bs-tome');
+    modal.classList.remove('is-open', 'is-rise');
+    modal.classList.toggle('is-rm', isRM);
+    modal.setAttribute('aria-hidden', 'false');
+    doc.documentElement.classList.add('bs-lock');
+
+    renderBook(rec);
+    prepGeometry(rec);
+
+    modal.classList.add('is-on');
+    void tome.offsetWidth; /* commit the spine pose before the lift */
+
+    requestAnimationFrame(function () {
+      if (my !== token) return;
+      modal.classList.add('is-rise');
+      if (isRM) {
+        modal.classList.add('is-open');
+        focusClose();
+        return;
+      }
+      openTimer = setTimeout(function () {
+        if (my !== token) return;
+        modal.classList.add('is-open');
+        focusClose();
+      }, 170);
+    });
+  }
+
+  function finishClose() {
+    if (!modal) return;
     modal.classList.remove('is-on', 'is-rise', 'is-open');
     modal.setAttribute('aria-hidden', 'true');
-    docEl.classList.remove('bs-lock');
-    current = -1;
-    if (backBtn && typeof backBtn.focus === 'function') {
-      backBtn.focus({ preventScroll: true });
-      revealInRack(backBtn);
-    }
+    doc.documentElement.classList.remove('bs-lock');
+    current = null;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (err) {} }
   }
 
   function closeBook() {
-    if (current < 0 || closing) return;
-    var back = books[current].btn;
-    if (openTimer) { clearTimeout(openTimer); openTimer = null; }
-    if (reduce) { finishClose(back); return; }
-    closing = true;
-    prepGeometry(back);
+    if (!modal || !modal.classList.contains('is-on')) return;
+    token++;
+    var my = token;
+    clearTimeout(openTimer); clearTimeout(closeTimerA); clearTimeout(closeTimerB);
     modal.classList.remove('is-open');
-    setTimeout(function () { modal.classList.remove('is-rise'); }, 140);
-    setTimeout(function () { closing = false; finishClose(back); }, 500);
+    if (isRM) { finishClose(); return; }
+    closeTimerA = setTimeout(function () { if (my === token) modal.classList.remove('is-rise'); }, 190);
+    closeTimerB = setTimeout(function () { if (my === token) finishClose(); }, 870);
   }
 
-  function stepBook(delta) {
-    if (current < 0 || closing) return;
-    var ni = current + delta;
-    if (ni < 0 || ni >= books.length) return;
-    current = ni;
-    var e = books[ni];
-    var apply = function () {
-      setActiveYear(e.year);
-      renderBook(e);
-      prepGeometry(e.btn);
-    };
-    if (reduce) { apply(); return; }
-    pagesEl.classList.add('is-turn');
-    setTimeout(function () {
-      apply();
-      pagesEl.classList.remove('is-turn');
-    }, 170);
+  function step(dir) {
+    if (!current) return;
+    var vis = visibleBooks();
+    var idx = vis.indexOf(current);
+    if (idx < 0) return;
+    var next = vis[idx + dir];
+    if (!next && next !== vis[0]) return;
+    if (!next) return;
+    clearTimeout(stepTimer);
+    var pages = modal.querySelector('#bs-pages');
+    if (isRM) {
+      var left = modal.querySelector('#bs-left'), right = modal.querySelector('#bs-right');
+      renderBook(next); left.scrollTop = 0; right.scrollTop = 0;
+      return;
+    }
+    pages.classList.add('is-turn');
+    stepTimer = setTimeout(function () {
+      var l = modal.querySelector('#bs-left'), r = modal.querySelector('#bs-right');
+      renderBook(next);
+      l.scrollTop = 0; r.scrollTop = 0;
+    }, 140);
   }
 
-  /* ─── 4. search box keeps working with the rack ─── */
-  function filterBooks() {
-    var search = document.getElementById('course-search');
-    if (!search || !rack) return;
-    var q = search.value.trim().toLowerCase();
-    books.forEach(function (b) {
-      var hit = !q || b.text.indexOf(q) > -1;
-      b.btn.hidden = !hit;
+  function openCourseById(id) {
+    var key = String(id).replace(/^#/, '').replace(/^course-/, '');
+    var rec = null;
+    for (var i = 0; i < books.length; i++) {
+      if (books[i].el.dataset.course === key) { rec = books[i]; break; }
+    }
+    if (!rec) return false;
+    if (rec.card.hidden) { rec.card.hidden = false; rec.el.hidden = false; rec.shelfEl.hidden = false; }
+    /* bring the shelf to that book first, so the book lifts off from a visible spine */
+    var view = rec.view;
+    var br = rec.el.getBoundingClientRect();
+    var vr = view.getBoundingClientRect();
+    var delta = (br.left + br.width / 2) - (vr.left + vr.width / 2);
+    if (Math.abs(delta) > 8) {
+      var max = view.scrollWidth - view.clientWidth;
+      view.scrollLeft = Math.max(0, Math.min(max, view.scrollLeft + delta));
+    }
+    if (rec.shelfEl.hidden) rec.shelfEl.hidden = false;
+    openBook(rec);
+    return true;
+  }
+
+  /* ══════════ SEARCH SYNC ══════════ */
+  function syncFilter() {
+    shelves.forEach(function (s) {
+      var any = false;
+      s.shelf._books.forEach(function (b) {
+        var hidden = !!b.card.hidden;
+        b.el.hidden = hidden;
+        if (!hidden) any = true;
+      });
+      s.shelf.hidden = !any;
+      s.update();
     });
-    bays.forEach(function (bay) {
-      var any = [].slice.call(bay.querySelectorAll('.bs-book')).some(function (b) { return !b.hidden; });
-      bay.hidden = !!q && !any;
-    });
-    rack.classList.toggle('is-filtered', !!q);
-    lockUntil = 0;
+    if (current) updateNavs();
     sync();
   }
+  var search = doc.getElementById('course-search');
+  if (search) search.addEventListener('input', syncFilter);
+  syncFilter();
 
-  function findById(id) {
-    return Object.prototype.hasOwnProperty.call(byId, id) ? byId[id] : -1;
-  }
+  window.addEventListener('resize', function () {
+    shelves.forEach(function (s) { s.update(); });
+    sync();
+  });
 
-  function wireAnchors() {
-    window.addEventListener('click', function (e) {
-      var a = e.target && e.target.closest ? e.target.closest('a[href^="#course-"]') : null;
-      if (!a) return;
-      var id = (a.getAttribute('href') || '').slice(1);
-      var i = findById(id);
-      if (i < 0) return;
-      e.preventDefault();
-      e.stopPropagation();
-      openBook(i);
-    }, true);
-
-    function fromHash() {
-      var id = (location.hash || '').slice(1);
-      if (id.indexOf('course-') !== 0) return;
-      try { id = decodeURIComponent(id); } catch (err) {}
-      var i = findById(id);
-      if (i > -1) openBook(i);
-    }
-    window.addEventListener('hashchange', fromHash);
-    window.addEventListener('load', function () { setTimeout(fromHash, 220); });
-  }
-
-  /* ─── start ─── */
-  var ok = false;
-  try { ok = buildRack(); } catch (err) { ok = false; }
-  if (!ok) return;                       // plain cards stay visible
-
-  document.body.classList.add('shelf-on');
-  buildModal();
-  wireAnchors();
-
-  var search = document.getElementById('course-search');
-  if (search) {
-    search.addEventListener('input', filterBooks);
-    search.addEventListener('keydown', function (e) { if (e.key === 'Escape') setTimeout(filterBooks, 0); });
-  }
-
-  if (baysEl) baysEl.addEventListener('scroll', queueSync, { passive: true });
-  window.addEventListener('scroll', queueSync, { passive: true });
-  window.addEventListener('resize', queueSync);
-  window.addEventListener('load', queueSync);
-
-  /* the year chips and the page helpers hand over to the rack */
   window.mcuRack = {
     isOn: function () { return true; },
     goYear: goYear,
-    sync: sync
+    sync: sync,
+    openCourseById: openCourseById
   };
 
   sync();
