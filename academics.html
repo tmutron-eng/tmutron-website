@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Barlow+Condensed:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
   <style>
     #academics-hero {
       min-height: 60vh;
@@ -689,11 +690,41 @@
     #office-hours { padding: clamp(44px, 6vw, 86px) 0; }
     #ac-quicklinks { background: transparent !important; border-top-color: var(--line) !important; border-bottom-color: var(--line) !important; }
     #footer { background: transparent !important; border-top: 0 !important; }
-    /* ── resource drive hero: hairline robot cell beside the title, seated below it on small screens ── */
-    .rd-rig{position:absolute;z-index:1;right:clamp(6px,2vw,28px);top:50%;transform:translateY(-50%);width:min(26vw,380px);aspect-ratio:880/420;pointer-events:none;opacity:.94;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20%);mask-image:linear-gradient(90deg,transparent 0,#000 20%)}
+    /* ── resource drive hero: real 3D robot cell beside the title, its own stage below on small screens ── */
+    #academics-hero{display:block;min-height:0;padding:calc(var(--nav-h) + clamp(26px,4vw,52px)) 0 clamp(40px,5vw,72px)}
+    #academics-hero .container{width:100%;max-width:min(1280px,100%);margin:0 auto;padding:0 clamp(20px,5vw,60px);flex:none}
+    #academics-hero .ac-hero-inner{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(20px,3vw,44px);padding:0}
+    #academics-hero .ac-hero-left{flex:none;min-width:0}
+    #academics-hero .line-wrap{overflow:visible!important}
+    #academics-hero .hero-line{font-size:clamp(52px,7.2vw,100px)!important}
+    #academics-hero .hero-line.ac-metal{
+      transform:none;
+      background:linear-gradient(180deg,#fff 0%,#f7f0ea 40%,#cfc1b7 72%,#93837a 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;
+      filter:drop-shadow(0 10px 34px rgba(0,0,0,.5));
+      clip-path:inset(-.25em 100% -.35em -.05em);
+      animation:heroPrint 1s cubic-bezier(.16,1,.3,1) .12s both;
+    }
+    #academics-hero .hero-line.ac-hot{
+      transform:none;
+      background:linear-gradient(180deg,#ffd2ca 0%,#ff6b60 26%,#e31b23 60%,#8f0f14 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;
+      filter:drop-shadow(0 0 26px rgba(227,27,35,.5)) drop-shadow(0 0 8px rgba(255,120,100,.42));
+      clip-path:inset(-.25em 100% -.35em -.05em);
+      animation:heroPrint 1s cubic-bezier(.16,1,.3,1) .3s both;
+    }
+    #academics-hero .rd-stage{width:100%;height:clamp(340px,34vw,450px)}
+    #academics-hero .rd-stage .hero-cell-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
     @media (max-width:1240px){
-      #academics-hero{padding-bottom:clamp(140px,26vw,190px)}
-      .rd-rig{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;height:clamp(130px,24vw,176px);opacity:.78;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 34%);mask-image:linear-gradient(180deg,transparent 0,#000 34%)}
+      #academics-hero .ac-hero-inner{grid-template-columns:1fr;row-gap:18px}
+      #academics-hero .rd-stage{height:clamp(280px,56vw,400px)}
+    }
+    @media (max-width:640px){
+      #academics-hero .hero-line{font-size:clamp(44px,13vw,68px)!important}
+      #academics-hero .rd-stage{height:clamp(270px,80vw,350px)}
+    }
+    @media (prefers-reduced-motion:reduce){
+      #academics-hero .hero-line.ac-metal,#academics-hero .hero-line.ac-hot{animation:none;clip-path:none}
     }
     .ac-toolbar { background: rgba(23,19,18,.93) !important; border-top-color: var(--line) !important; border-bottom-color: var(--line) !important; }
     #ac-contribute { padding: clamp(48px, 6vw, 86px) 0; }
@@ -976,58 +1007,6 @@
 
   <!-- HERO -->
   <section id="academics-hero" data-reveal>
-    <div class="rd-rig" aria-hidden="true">
-      <svg class="rr-svg" viewBox="0 0 880 420" focusable="false" aria-hidden="true">
-        <path class="rr-ln" d="M14 40H866M14 54H866"/>
-        <path class="rr-soft" d="M14 40v14M38 40v14M62 40v14M86 40v14M110 40v14M134 40v14M158 40v14M182 40v14M206 40v14M230 40v14M254 40v14M278 40v14M302 40v14M326 40v14M350 40v14M374 40v14M398 40v14M422 40v14M446 40v14M470 40v14M494 40v14M518 40v14M542 40v14M566 40v14M590 40v14M614 40v14M638 40v14M662 40v14M686 40v14M710 40v14M734 40v14M758 40v14M782 40v14M806 40v14M830 40v14M854 40v14"/>
-        <path class="rr-ln" d="M26 54V386M854 54V386"/>
-        <path class="rr-soft" d="M8 386H872M8 386v8M58 386v8M108 386v8M158 386v8M208 386v8M258 386v8M308 386v8M358 386v8M408 386v8M458 386v8M508 386v8M558 386v8M608 386v8M658 386v8M708 386v8M758 386v8M808 386v8M858 386v8"/>
-        <path class="rr-rd" d="M26 62v18M854 62v18"/>
-        <g class="rr-bay">
-          <circle class="rr-ln" cx="236" cy="224" r="158" stroke-dasharray="2 9"/>
-          <circle class="rr-soft" cx="236" cy="224" r="132" stroke-dasharray="1 6"/>
-          <circle class="rr-ln" cx="236" cy="224" r="94"/>
-          <path class="rr-soft" d="M62 224H410M236 50V398"/>
-          <path class="rr-rd" d="M236 66v16M236 366v16M78 224h16M378 224h16"/>
-          <circle class="rr-node" cx="236" cy="224" r="22"/>
-          <circle class="rr-ledfill rr-led" cx="236" cy="224" r="5"/>
-          <g class="rr-spin"><circle class="rr-rd" cx="236" cy="224" r="146" stroke-dasharray="64 852"/></g>
-        </g>
-        <g class="rr-trolley">
-          <rect class="rr-fill" x="520" y="30" width="58" height="26" rx="2"/>
-          <circle class="rr-node" cx="534" cy="57" r="4"/><circle class="rr-node" cx="564" cy="57" r="4"/>
-          <circle class="rr-ledfill rr-led" cx="549" cy="39" r="3.2"/>
-          <path class="rr-rd" d="M549 57V142"/>
-          <circle class="rr-node" cx="549" cy="146" r="5"/>
-          <path class="rr-ln" d="M541 172l8-22M557 172l-8-22"/>
-          <path class="rr-soft" d="M530 172h38"/>
-        </g>
-        <g class="rr-arm">
-          <rect class="rr-fill" x="664" y="352" width="112" height="26" rx="2"/>
-          <circle class="rr-node" cx="678" cy="365" r="3"/><circle class="rr-node" cx="762" cy="365" r="3"/>
-          <path class="rr-ln" d="M720 300L620 190"/>
-          <path class="rr-soft" d="M710 300L610 190"/>
-          <circle class="rr-joint" cx="720" cy="300" r="18"/>
-          <circle class="rr-ledfill rr-led" cx="720" cy="300" r="3.4"/>
-          <g class="rr-fore">
-            <circle class="rr-joint" cx="620" cy="190" r="13"/>
-            <path class="rr-ln" d="M620 190L474 232"/>
-            <path class="rr-soft" d="M618 182L472 224"/>
-            <circle class="rr-node" cx="474" cy="232" r="10"/>
-            <circle class="rr-ledfill rr-led" cx="474" cy="232" r="2.8"/>
-            <path class="rr-ln" d="M466 236l-24-10M466 236l-24 10"/>
-            <circle class="rr-ledfill" cx="440" cy="226" r="2.4"/><circle class="rr-ledfill" cx="440" cy="246" r="2.4"/>
-          </g>
-          <path class="rr-rd" d="M720 318v18M702 318v18"/>
-        </g>
-        <path class="rr-soft" d="M446 356H660M446 348v16M660 348v16"/>
-        <text class="rr-txt" x="553" y="344" text-anchor="middle">REACH 480</text>
-        <text class="rr-txt" x="36" y="412">BAY 02 · DRIVE RACK</text>
-        <text class="rr-txt" x="844" y="412" text-anchor="end">SERVO 02 · 24 N·m</text>
-        <text class="rr-txt" x="844" y="28" text-anchor="end">X +548.00</text>
-        <text class="rr-txt" x="36" y="28">MCU // RESOURCE CELL</text>
-      </svg>
-    </div>
     <div class="ac-hero-grid" aria-hidden="true"></div>
     <div class="ac-hero-glow" aria-hidden="true"></div>
     <div class="ac-hero-scan" aria-hidden="true"></div>
@@ -1037,10 +1016,10 @@
       <div class="ac-hero-inner">
         <div class="ac-hero-left">
           <div class="line-wrap" style="overflow:hidden;margin-top: 24px;">
-            <h1 class="hero-line" style="font-family:var(--font-display);font-size:clamp(56px,9vw,110px);color:var(--white);line-height:0.95;margin: 0;">THE RESOURCE</h1>
+            <h1 class="hero-line ac-metal" style="font-family:var(--font-display);font-size:clamp(56px,9vw,110px);color:var(--white);line-height:0.95;margin: 0;">THE RESOURCE</h1>
           </div>
           <div class="line-wrap" style="overflow:hidden;">
-            <h1 class="hero-line" style="font-family:var(--font-display);font-size:clamp(56px,9vw,110px);color:var(--red);line-height:0.95;margin: 0;">DRIVE.</h1>
+            <h1 class="hero-line ac-hot" style="font-family:var(--font-display);font-size:clamp(56px,9vw,110px);color:var(--red);line-height:0.95;margin: 0;">DRIVE.</h1>
           </div>
           <p class="reveal-up delay-2" style="font-family:var(--font-body);font-size:clamp(15px,2vw,18px);color:var(--steel-light);font-weight:300;max-width:480px;line-height:1.6;margin-top: 24px;">
             Past exams, lecture slides and mock finals, organized by course in one shared drive.
@@ -1059,6 +1038,11 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </a>
           </div>
+        </div>
+        <div class="ac-hero-right rd-stage hero-stage" aria-hidden="true">
+          <canvas id="rd-cell" class="hero-cell-canvas"></canvas>
+          <div class="hero-hud"><i class="hero-hud-led"></i><span>BAY 02 · ARCHIVE DRIVE</span><b id="rd-hud-n">FILES 0 / 7</b></div>
+          <span class="hero-corner hc-tl"></span><span class="hero-corner hc-tr"></span><span class="hero-corner hc-bl"></span><span class="hero-corner hc-br"></span>
         </div>
       </div>
     </div>
@@ -2793,5 +2777,9 @@
   </script>
 
   <script src="js/bookshelf.js"></script>
+  <script type="module">
+    import {bootHeroCell} from './js/hero-cell.js';
+    bootHeroCell({canvas:document.getElementById('rd-cell'),stage:document.querySelector('.rd-stage'),hero:document.getElementById('academics-hero'),mode:'academics',hudEl:document.getElementById('rd-hud-n'),hudPrefix:'FILES '});
+  </script>
 </body>
 </html>

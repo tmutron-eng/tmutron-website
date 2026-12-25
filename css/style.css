@@ -1772,3 +1772,47 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
 @media (prefers-reduced-motion: reduce){
   .rr-spin,.rr-trolley,.rr-arm,.rr-fore,.rr-led{animation:none !important}
 }
+
+/* ══════════════════════════════════════════════════
+   SHARED HERO ROBOT CELL — stage, HUD, printed titles
+   (team and academics only; landing and seams untouched)
+   ══════════════════════════════════════════════════ */
+.hero-stage {
+  position: relative; z-index: 0; overflow: hidden; border-radius: 6px;
+  background:
+    radial-gradient(ellipse 64% 58% at 50% 60%, rgba(227,27,35,.17), transparent 72%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(255,142,88,.08), transparent 70%),
+    linear-gradient(180deg, rgba(255,236,222,.035), transparent 55%);
+  border: 1px solid rgba(255,236,222,.11);
+  box-shadow: inset 0 1px 0 rgba(255,242,232,.06);
+}
+.hero-cell-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
+.hero-hud {
+  position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 11px;
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--steel-light); pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.85);
+  white-space: nowrap; overflow: hidden;
+}
+.hero-hud span { overflow: hidden; text-overflow: ellipsis; }
+.hero-hud b { margin-left: auto; color: #fff; font-weight: 400; }
+.hero-hud-led {
+  width: 6px; height: 6px; border-radius: 50%; flex: none;
+  background: #ff443c; box-shadow: 0 0 8px #ff443c;
+  animation: heroLed 1.1s ease-in-out infinite;
+}
+@keyframes heroLed { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.hero-corner { position: absolute; z-index: 2; width: 12px; height: 12px; border: 1px solid rgba(255,236,222,.34); pointer-events: none; }
+.hc-tl { left: 8px; top: 8px; border-right: 0; border-bottom: 0; }
+.hc-tr { right: 8px; top: 8px; border-left: 0; border-bottom: 0; }
+.hc-bl { left: 8px; bottom: 8px; border-right: 0; border-top: 0; }
+.hc-br { right: 8px; bottom: 8px; border-left: 0; border-top: 0; }
+
+/* title printed in from the left, red-hot on the key word */
+@keyframes heroPrint {
+  from { clip-path: inset(-.25em 100% -.35em -.05em); }
+  to   { clip-path: inset(-.25em -.08em -.35em -.05em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-hud-led { animation: none; }
+}
