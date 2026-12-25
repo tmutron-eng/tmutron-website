@@ -1742,3 +1742,33 @@ html.lite .btn-primary::before, html.lite .nav-cta::before { display: none; }
 
 /* ─── Focus + contrast ─── */
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+
+/* ══════════════════════════════════════════════════
+   HAIRLINE ROBOT CELL — shared decorative robotics piece
+   for the team and academics heroes. Thin warm lines, red
+   LEDs, slow motion; static under reduced motion.
+   ══════════════════════════════════════════════════ */
+.rr-svg{display:block;width:100%;height:100%;overflow:visible}
+.rr-svg *{vector-effect:non-scaling-stroke}
+.rr-ln{fill:none;stroke:rgba(255,236,222,.34);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.rr-soft{fill:none;stroke:rgba(255,236,222,.15);stroke-width:1;stroke-linecap:round}
+.rr-rd{fill:none;stroke:rgba(227,27,35,.72);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.rr-fill{fill:#231c1b;stroke:rgba(255,236,222,.42);stroke-width:1.2}
+.rr-node{fill:#171211;stroke:rgba(255,236,222,.5);stroke-width:1.2}
+.rr-joint{fill:#1c1514;stroke:rgba(227,27,35,.85);stroke-width:1.8}
+.rr-txt{fill:rgba(255,236,222,.46);font-family:var(--font-mono);font-size:13px;letter-spacing:.18em}
+.rr-ledfill{fill:var(--red)}
+.rr-svg .rr-spin,.rr-svg .rr-arm,.rr-svg .rr-fore{transform-box:view-box}
+.rr-spin{transform-origin:236px 224px;animation:rrSpin 64s linear infinite}
+.rr-trolley{animation:rrTrolley 15s ease-in-out infinite alternate}
+.rr-arm{transform-origin:720px 300px;animation:rrArm 9s ease-in-out infinite alternate}
+.rr-fore{transform-origin:620px 190px;animation:rrFore 6.2s ease-in-out infinite alternate}
+.rr-led{animation:rrLed 2.6s ease-in-out infinite}
+@keyframes rrSpin{to{transform:rotate(360deg)}}
+@keyframes rrTrolley{from{transform:translateX(-86px)}to{transform:translateX(46px)}}
+@keyframes rrArm{from{transform:rotate(-2.4deg)}to{transform:rotate(1.6deg)}}
+@keyframes rrFore{from{transform:rotate(-4deg)}to{transform:rotate(3deg)}}
+@keyframes rrLed{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){
+  .rr-spin,.rr-trolley,.rr-arm,.rr-fore,.rr-led{animation:none !important}
+}

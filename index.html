@@ -110,9 +110,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media(max-width:900px){.mods{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.mod p{display:none}.mod{padding:12px}}
 @media(max-height:640px){.mod p{display:none}}
-/* join: closing moment (card and button layout lives in css/assembly.css) */
-.mega{font-family:var(--font-display);font-weight:400;font-size:clamp(60px,min(17vw,30vh),320px);line-height:.86;display:flex;justify-content:space-between;width:100%;color:var(--warm)}
-@media(max-width:700px){.mega{flex-direction:column;font-size:27vw}.mega span:nth-child(2){align-self:flex-end}}
+/* join: closing moment (card and button layout lives in css/assembly.css). One tight phrase, left aligned with the cards under it; a small hairline rail fills the rest of the row on wide screens */
+.mega{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,min(15.5vw,21vh),196px);line-height:.88;display:flex;align-items:baseline;gap:.16em;justify-content:flex-start;width:auto;color:var(--warm);letter-spacing:.005em}
+.mega span{display:inline-block}
+.mega::after{content:"";flex:1 1 auto;align-self:center;height:9px;min-width:28px;margin-left:.22em;opacity:.9;background:
+  radial-gradient(circle at 100% 50%, var(--red) 0 3px, transparent 3.6px) right center/12px 12px no-repeat,
+  linear-gradient(90deg, rgba(255,236,222,.3), rgba(255,236,222,.3)) left center/100% 1px no-repeat,
+  repeating-linear-gradient(90deg, rgba(255,236,222,.16) 0 1px, transparent 1px 16px) left center/100% 7px no-repeat}
+@media(max-width:700px){.mega{font-size:clamp(44px,19vw,134px);gap:.13em}.mega::after{display:none}}
 /* the rest of the page sits on the same surface: no panel colours, no divider lines */
 .after{position:relative;z-index:2;background:transparent}
 #events-preview.section-dark{background:transparent;padding:var(--home-pad) 0}
@@ -171,65 +176,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 <main>
 <section id="hero">
-  <div class="hero-schem" aria-hidden="true">
-    <svg class="hs-bay" viewBox="0 0 800 800" focusable="false" aria-hidden="true">
-      <circle class="s-l2" cx="400" cy="400" r="388"/>
-      <circle class="s-l" cx="400" cy="400" r="372" stroke-width="16" stroke-dasharray="1 27"/>
-      <circle class="s-l2" cx="400" cy="400" r="346" stroke-dasharray="3 9"/>
-      <circle class="s-l" cx="400" cy="400" r="302" stroke-width="10" stroke-dasharray="1 15"/>
-      <circle class="s-r" cx="400" cy="400" r="330" stroke-dasharray="54 2000" transform="rotate(-38 400 400)"/>
-      <path class="s-l" d="M400 12V86M400 714V788M12 400H86M714 400H788M125 125l38 38M637 637l38 38M675 125l-38 38M163 637l-38 38"/>
-      <circle class="s-l" cx="400" cy="96" r="5"/><circle class="s-l" cx="704" cy="400" r="5"/><circle class="s-l" cx="400" cy="704" r="5"/><circle class="s-l" cx="96" cy="400" r="5"/>
-      <path class="s-l2" d="M0 400H800M400 0V800"/>
-      <circle class="s-l" cx="400" cy="400" r="26"/><circle class="s-r" cx="400" cy="400" r="4"/>
-      <text class="s-t" x="400" y="88" text-anchor="middle">AXIS Y+</text>
-      <text class="s-t" x="712" y="392" text-anchor="end">AXIS X+</text>
-      <text class="s-t" x="400" y="726" text-anchor="middle">BAY 02</text>
-      <text class="s-t2" x="712" y="410" text-anchor="end">SERVO RING</text>
-      <path class="s-r" d="M716 400h12M84 400h-12M400 716v12M400 84v-12"/>
-    </svg>
-    <svg class="hs-edge" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
-      <path class="s-l2" d="M36 128h26M36 128v26M1404 128h-26M1404 128v26M36 862h26M36 862v-26M1404 862h-26M1404 862v-26"/>
-      <text class="s-t" x="74" y="140">MCU // MECHATRONICS COURSE UNION</text>
-      <text class="s-t2" x="74" y="160">43.6577° N · 79.3788° W · EPH 117</text>
-      <g transform="translate(108 236)">
-        <circle class="s-l" r="52" stroke-width="7" stroke-dasharray="5 6.2"/>
-        <circle class="s-l" r="43"/>
-        <circle class="s-l2" r="30" stroke-dasharray="2 5"/>
-        <circle class="s-l" r="12"/>
-        <path class="s-l" d="M-58 0h16M42 0h16M0-58v16M0 42v16"/>
-        <circle class="s-fr" r="2.4"/>
-        <text class="s-t2" x="66" y="4">CAM A</text>
-        <text class="s-t2" x="66" y="18">R 52.0</text>
-      </g>
-      <line class="s-l2" x1="26" y1="330" x2="26" y2="700" stroke-width="7" stroke-dasharray="1 17"/>
-      <g transform="translate(58 742)">
-        <rect class="s-l" x="-14" y="26" width="52" height="14"/>
-        <path class="s-l" d="M12 26 66-36 132-12"/>
-        <circle class="s-l" cx="12" cy="26" r="9"/><circle class="s-l" cx="66" cy="-36" r="7"/><circle class="s-l" cx="132" cy="-12" r="7"/>
-        <circle class="s-fr" cx="12" cy="26" r="2"/>
-        <path class="s-l" d="M132-12l20-8M132-12l18 10"/>
-        <path class="s-l2" d="M96 26h84M96 26v-5M180 26v-5"/>
-        <text class="s-t2" x="96" y="44">LINK A</text>
-        <text class="s-t2" x="150" y="-40">L 140</text>
-      </g>
-      <text class="s-t" x="1176" y="140" text-anchor="end">REV 2.6 · ASSEMBLY</text>
-      <text class="s-t2" x="1176" y="160" text-anchor="end">SERVO 04 · TORQUE 24 N·m</text>
-      <g transform="translate(1150 210)">
-        <path class="s-l" d="M0 0h42l18 18h52M42 0v-18M112 18h26M0 14h42l14 14h40"/>
-        <circle class="s-fr" cx="0" cy="0" r="2.4"/><circle class="s-fr" cx="0" cy="14" r="2.4"/>
-        <circle class="s-f" cx="42" cy="-18" r="2.2"/><circle class="s-f" cx="138" cy="18" r="2.2"/><circle class="s-f" cx="96" cy="28" r="2.2"/>
-        <text class="s-t2" x="0" y="42">BUS J2</text>
-      </g>
-      <g transform="translate(1010 760)">
-        <path class="s-l2" d="M0 0h210M0-6v12M210-6v12M0-14V-60M210-14V-60"/>
-        <path class="s-r" d="M0 0l7-4M0 0l7 4M210 0l-7-4M210 0l-7 4"/>
-        <text class="s-t2" x="105" y="18" text-anchor="middle">Ø 240.00</text>
-      </g>
-      <g transform="translate(640 150)"><circle class="s-l" r="7"/><path class="s-l" d="M-14 0h28M0-14v28"/></g>
-      <g transform="translate(1338 690)"><circle class="s-l" r="7"/><path class="s-l" d="M-14 0h28M0-14v28"/></g>
-    </svg>
-  </div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <div class="hero-in">
@@ -429,8 +375,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     if(document.hidden)return;
     var W=window.__scene, elapsed=(now-t0)/1000;
     /* the readout runs on its own clock, so it shows even if the 3D never loads */
-    var done=W.total>1?W.placed>=W.total:elapsed>1.9, t=Math.max(W.t,elapsed);
-    var av=clamp(ss(.15,.45,t)*(1-ss(5.2,6.2,t)),0,1), show=av>.01;
+    var done=W.total>1?W.placed>=W.total:elapsed>2.4, t=Math.max(W.t,elapsed);
+    var av=clamp(ss(.2,.6,t)*(1-ss(9.6,10.6,t)),0,1), show=av>.01;
     if(A._v!==show){A._v=show; A.style.visibility=show?'visible':'hidden'}
     if(A._o!==av){A._o=av; A.style.opacity=av.toFixed(3); A.style.transform='translate3d(0,'+((1-av)*16).toFixed(1)+'px,0)'}
     if(!show)return;
@@ -532,6 +478,8 @@ import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const W=window.__scene;
@@ -542,14 +490,32 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rnd=Mat
 /* ---------- renderer, camera, light ---------- */
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:!lite,alpha:true,powerPreference:'high-performance'});
 const dpr=Math.min(devicePixelRatio,lite?1:1.5); R.setPixelRatio(dpr);
-R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.14;
+R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
 const scene=new THREE.Scene(); scene.background=null;
 const cam=new THREE.PerspectiveCamera(45,1,.1,80);
 scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
-const sun=new THREE.DirectionalLight(0xfff3ea,1.35); sun.position.set(3,5,6); scene.add(sun);
-const glow=new THREE.PointLight(0xe31b23,32,16,2); glow.position.set(0,.4,-1.6); scene.add(glow);
+const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(3,5,6); scene.add(sun);
+const glow=new THREE.PointLight(0xe31b23,45,16,2); glow.position.set(0,.4,2.5); scene.add(glow);
 let composer=null;
-if(!lite){composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,cam));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.5,.55,.3))}
+if(!lite){
+  composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,cam));
+  const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.5,.55,.3);
+  /* bloom adds light only and must not paint over the scene alpha, so the hero sits on the warm page background with no dark rectangle */
+  bloom.blendMaterial.fragmentShader='uniform float opacity;uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 t=texture2D(tDiffuse,vUv);gl_FragColor=vec4(t.rgb*opacity,0.0);}';
+  bloom.blendMaterial.blending=THREE.CustomBlending;
+  bloom.blendMaterial.blendEquation=THREE.AddEquation;
+  bloom.blendMaterial.blendSrc=THREE.OneFactor; bloom.blendMaterial.blendDst=THREE.OneFactor;
+  bloom.blendMaterial.blendSrcAlpha=THREE.ZeroFactor; bloom.blendMaterial.blendDstAlpha=THREE.OneFactor;
+  bloom.blendMaterial.needsUpdate=true;
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  /* copy to the canvas with the scene alpha kept, plus a soft halo where only the bloom is lit */
+  composer.addPass(new ShaderPass({
+    uniforms:{tDiffuse:{value:null}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float a=clamp(max(c.a,max(c.r,max(c.g,c.b))),0.0,1.0);gl_FragColor=vec4(c.rgb*a,a);}'
+  }));
+}
 
 /* ---------- red elliptical galaxy ---------- */
 const COUNT=lite?18000:(innerWidth<700?30000:60000), K=70, SP=12;
@@ -607,9 +573,9 @@ let LW=7.4; if(LW*ROWS/COLS>5) LW=5*COLS/ROWS;
 const CW=LW/COLS, LH=CW*ROWS;
 const pcs=cells.map(([c,r])=>({tx:(c+.5-COLS/2)*CW,ty:(ROWS/2-r-.5)*CW+.25,tz:0,key:c+rnd()*9,o:new THREE.Vector3(rnd()-.5,rnd(),rnd()),cur:new THREE.Vector3(),done:0}));
 pcs.sort((a,b)=>a.key-b.key);
-const N=pcs.length, DUR=.55, BUILD=2.5, LEAD=.45; W.total=N;
-pcs.forEach((p,i)=>{p.t0=LEAD+i*(BUILD/N); p.arm=(p.tx>0?1:0)+(p.ty>.25?2:0)});
-const doneAt=pcs[N-1].t0+DUR+.35;
+const N=pcs.length, DUR=.85, BUILD=5.2; W.total=N;
+pcs.forEach((p,i)=>{p.t0=.9+i*(BUILD/N); p.arm=(p.tx>0?1:0)+(p.ty>.25?2:0)});
+const doneAt=pcs[N-1].t0+DUR+1;
 const cubes=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xffffff,metalness:.85,roughness:.3,envMapIntensity:.8}),N);
 cubes.frustumCulled=false; rig.add(cubes);
 const back=new THREE.Mesh(new THREE.PlaneGeometry(LW*1.03,LH*1.03),new THREE.MeshBasicMaterial({color:0xe31b23,transparent:true,opacity:0,depthWrite:false}));
@@ -641,6 +607,21 @@ const arms=[0,1,2,3].map(i=>{
   A.b=new THREE.Group(); A.b.add(mk(new THREE.BoxGeometry(1.1,.5,1.1),darkM,0,0,0),mk(new THREE.CylinderGeometry(.62,.7,.3,24),steelM,0,.3*A.dy,0),mk(new THREE.TorusGeometry(.66,.04,8,32).rotateX(Math.PI/2),redM,0,.46*A.dy,0));
   rig.add(A.u,A.f,A.sh,A.el,A.g,A.b); return A;
 });
+pcs.forEach(p=>arms[p.arm].q.push(p));
+/* the arms carry pieces toward the logo, but their grippers stop at the edge of a padded box around it; the piece flies the last stretch in on its own, so an arm never crosses, covers or clips the logo */
+const _safe=new THREE.Vector3(), _safe2=new THREE.Vector3(), _rt=new THREE.Vector3();
+const SAFE_X=LW/2+.85, SAFE_Y0=.25-LH/2-.85, SAFE_Y1=.25+LH/2+.85;
+function safeTarget(A,T,V){
+  const bx=A.base.x, by=A.base.y, dx=T.x-bx, dy=T.y-by;
+  let tn=-Infinity, tf=Infinity;
+  if(Math.abs(dx)>1e-6){const t1=(-SAFE_X-bx)/dx, t2=(SAFE_X-bx)/dx; tn=Math.max(tn,Math.min(t1,t2)); tf=Math.min(tf,Math.max(t1,t2));}
+  else if(bx<-SAFE_X||bx>SAFE_X) return V.copy(T);
+  if(Math.abs(dy)>1e-6){const t1=(SAFE_Y0-by)/dy, t2=(SAFE_Y1-by)/dy; tn=Math.max(tn,Math.min(t1,t2)); tf=Math.min(tf,Math.max(t1,t2));}
+  else if(by<SAFE_Y0||by>SAFE_Y1) return V.copy(T);
+  if(tn>tf||tn<=0||tn>=1) return V.copy(T);
+  const t=Math.max(tn-.02,0);
+  return V.set(bx+dx*t, by+dy*t, T.z);
+}
 function place(g,a,d){g.position.copy(a);g.quaternion.setFromUnitVectors(Y,d)}
 function ik(A,T){
   const B=A.base; _u.subVectors(T,B); const d=clamp(_u.length(),1,2*L-.05); _u.normalize();
@@ -656,22 +637,21 @@ function layout(){
   const w=Math.max(1,hero.clientWidth), h=Math.max(1,hero.clientHeight), aspect=w/h;
   W.z0=11;
   const hw=W.z0*.414*aspect, hh=W.z0*.414, tall=aspect<1.05;
-  /* fit the whole rig (logo plus its four framing arms, about 14.5 by 11 units) into the space it gets */
-  const s=tall?Math.min(.56,hw*1.8/14.5):Math.min(.56,hw*1.0/14.5);
+  /* fit the whole rig (logo plus arms, about 13 by 8 units) into the space it gets */
+  const s=tall?Math.min(.58,hw*1.62/13):Math.min(.58,hw*1.04/13);
   rig.scale.setScalar(s);
   W.offX=tall?0:(.5-.72)*2*hw;
-  W.offY=tall?(.68-.5)*2*hh:-.045*hh;
-  /* the four arms sit outside the logo corners and reach in only as far as its edge, so they frame it and never cross it */
-  const ex=LW/2, ey=LH/2+.25;
+  W.offY=tall?(.68-.5)*2*hh:0;
+  /* bases sit fully outside the padded logo box at every scale, so no part of an arm ever touches the logo */
+  const bx=Math.min(6.5,Math.max(5.0,hw*.9));
   arms.forEach(A=>{
-    A.base.set(A.sx*(ex+3.0), A.dy*(ey+2.4), -.3);
-    A.b.position.copy(A.base);
-    A.rest.set(A.sx*(ex+.9), A.dy*(ey+.7), .55);
-    A.tg.copy(A.rest); A.open=.3; ik(A,A.rest);
+    A.base.set(A.sx*bx,A.dy>0?-4.05:4.55,-.4);A.b.position.copy(A.base);
+    _rt.set(A.sx*1.8,A.dy>0?-2.4:2.9,1.6);
+    safeTarget(A,_rt,A.rest);A.tg.copy(A.rest);A.open=.3;ik(A,A.rest);
   });
   cam.position.set(W.offX,W.offY+.3,W.z0); cam.lookAt(W.offX,W.offY+.2,W.z0-10);
 }
-const start=(A,p,v)=>v.set(A.base.x-A.sx*.9+p.o.x*1.0,A.base.y+A.dy*(.5+p.o.y*.6),A.base.z+.7+p.o.z*.5);
+const start=(A,p,v)=>v.set(A.base.x-A.sx*1.2+p.o.x*1.4,A.base.y+A.dy*(1+p.o.y),A.base.z+1+p.o.z);
 
 /* sparks */
 const SN=400, sp=new Float32Array(SN*3).fill(-999), sv=new Float32Array(SN*3), sl=new Float32Array(SN); let si=0;
@@ -691,8 +671,8 @@ function frame(now){
   if(!onScreen||document.hidden) return;     // hero off screen: draw nothing
   const dt=Math.min(.05,(now-last)/1000); last=now; time+=dt;
   if(!started){started=true;t0=now}
-  const t=reduce?99:(now-t0)/1000-.45; W.t=Math.max(t,0);
-  gu.uT.value=time; gu.uA.value=clamp(t/1.4,0,1); gu.uExp.value=1;
+  const t=reduce?99:(now-t0)/1000-.7; W.t=Math.max(t,0);
+  gu.uT.value=time; gu.uA.value=clamp(t/2.2,0,1); gu.uExp.value=1;
   const spin=.04*dt; galaxy.rotation.y+=spin; galaxy.rotation.x+=spin*.35;
   /* pieces fly from the arms' bins into the logo */
   if(!built){
@@ -710,14 +690,23 @@ function frame(now){
       cubes.setMatrixAt(i,dummy.matrix); cubes.setColorAt(i,col.copy(steel).lerp(hot,flash));
     }
     cubes.instanceMatrix.needsUpdate=true; cubes.instanceColor.needsUpdate=true; W.placed=placed;
-    back.material.opacity=.14*placed/N;
-    if(t>=doneAt){built=true;W.placed=N;back.material.opacity=.14}
+    back.material.opacity=.38*placed/N;
+    if(t>=doneAt){built=true;W.placed=N;back.material.opacity=.38}
   }
-  /* arms hold their framing pose around the logo: they never reach across it */
-  arms.forEach(A=>{ A.open=lerp(A.open,.3,.1); ik(A,A.rest); });
+  /* arms track the piece they are carrying, but their target is clipped to the edge of the logo box so they never cross, cover or clip it */
+  arms.forEach(A=>{
+    while(A.ptr<A.q.length-1&&t>A.q[A.ptr].t0+DUR+.15)A.ptr++;
+    const p=A.q[A.ptr]; let tg=A.rest,w=.06,grip=.3;
+    if(p&&t>p.t0-.45&&t<p.t0+DUR+.2){
+      if(t<p.t0) start(A,p,_h); else _h.copy(p.cur);
+      safeTarget(A,_h,_safe); tg=_safe; w=.35; grip=t<p.t0?.3:.07;
+    }
+    A.open=lerp(A.open,grip,.25); A.tg.lerp(tg,w);
+    safeTarget(A,A.tg,_safe2); A.tg.copy(_safe2); ik(A,A.tg);
+  });
   for(let i=0;i<SN;i++){if(sl[i]<=0){sp[i*3+1]=-999;continue}sl[i]-=dt;sv[i*3+1]-=5*dt;sp[i*3]+=sv[i*3]*dt;sp[i*3+1]+=sv[i*3+1]*dt;sp[i*3+2]+=sv[i*3+2]*dt}
   sg.attributes.position.needsUpdate=true;
-  glow.intensity=32+10*Math.sin(time*2)*(built?1:.3);
+  glow.intensity=45+12*Math.sin(time*2)*(built?1:.3);
   rig.rotation.y=lerp(rig.rotation.y,mx*.14+Math.sin(time*.4)*.04,.05); rig.rotation.x=lerp(rig.rotation.x,my*.06,.05);
   const ox=W.offX, oy=W.offY, z=W.z0;
   cam.position.set(lerp(cam.position.x,ox+mx*.35,.05), lerp(cam.position.y,oy+.3+Math.sin(time*.3)*.15-my*.12,.05), z);
