@@ -79,6 +79,7 @@
   function faceHTML(c) {
     return '<span class="ac" style="--ac:' + c.accent + '">' +
       '<span class="ac-scan"></span>' +
+      '<span class="ac-socket" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' +
       '<span class="ac-top"><i></i>' + c.label + '</span>' +
       '<span class="ac-logo">' + ICONS[c.icon] + '</span>' +
       '<span class="ac-body">' +
@@ -104,9 +105,10 @@
 
   var cards = CHANNELS.map(function (c, i) {
     var wrap = document.createElement('div');
-    wrap.className = 'arr-card';
+    wrap.className = 'arr-card p3-rev';
     wrap.setAttribute('role', 'listitem');
     wrap.style.setProperty('--ac', c.accent);
+    wrap.style.setProperty('--p3i', String(i % 3));
     wrap.innerHTML =
       '<a class="ac-hit" href="' + c.url + '"' +
         (c.url.indexOf('mailto:') === 0 ? '' : ' target="_blank" rel="noopener noreferrer"') +

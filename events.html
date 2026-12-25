@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/style.css" />
 <link rel="stylesheet" href="css/events.css" />
+<link rel="stylesheet" href="css/pass3.css" />
 <script>document.documentElement.classList.add('js')</script>
 
 <!-- ═══════════════════════════════════════════════════════════
@@ -107,7 +108,7 @@ window.MCU_HIGHLIGHTS = [
 ];
 </script>
 </head>
-<body>
+<body class="page-events">
 
 <div class="ev-bg" aria-hidden="true"></div>
 
@@ -143,8 +144,10 @@ window.MCU_HIGHLIGHTS = [
     <div class="al-head">
       <h1 class="al-title" id="al-title">Event Archive</h1>
       <p class="al-sub">Every workshop, tournament and social MCU has run, filed by year. Open a folder to ride through it.</p>
+      <p class="p3-status ev-readout" aria-hidden="true"><i class="p3-led"></i>Parts rack · archive online</p>
     </div>
     <div class="al-stage">
+      <span class="ev-rail" aria-hidden="true"></span>
       <div class="al-col l" id="hl-left"></div>
       <div class="al-folders" id="folders"></div>
       <div class="al-col r" id="hl-right"></div>
@@ -203,5 +206,6 @@ window.MCU_HIGHLIGHTS = [
 
 <script src="js/main.js"></script>
 <script src="js/events.js"></script>
+<script src="js/pass3.js"></script>
 </body>
 </html>

@@ -1,0 +1,470 @@
+/* ══════════════════════════════════════════════════
+   PASS 3 — EVENTS, TEAM, CONTACT, CALENDAR
+   One warm shared background, one reveal rhythm, and one
+   robotics moment per page in the same language as home:
+   thin rail, schematic hairlines, small jointed arm,
+   status LEDs, blueprint detail.
+   Loads AFTER each page's own stylesheet.
+   ══════════════════════════════════════════════════ */
+
+:root { --p3-ease: cubic-bezier(.16, 1, .3, 1); }
+
+/* ── shared warm fixed background (same family as home + academics) ── */
+html, body { background: var(--bg); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(56vw 58vh at 78% 16%, rgba(227,27,35,.20), rgba(227,27,35,.06) 42%, transparent 70%),
+    radial-gradient(50vw 46vh at 8% 62%, rgba(227,27,35,.10), transparent 70%),
+    radial-gradient(46vw 40vh at 92% 90%, rgba(255,142,88,.08), transparent 72%),
+    radial-gradient(42vw 42vh at 20% 6%, rgba(255,226,208,.06), transparent 72%),
+    linear-gradient(rgba(255,236,222,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,236,222,.035) 1px, transparent 1px);
+  background-size: auto, auto, auto, auto, 64px 64px, 64px 64px;
+}
+#bg-canvas { opacity: .32; }
+
+/* ── one reveal rhythm: fade with a small rise, .9s, short stagger, once ── */
+html.js .p3-rev {
+  opacity: 0; transform: translateY(22px);
+  transition: opacity .85s var(--p3-ease), transform .9s var(--p3-ease);
+  transition-delay: calc(var(--p3i, 0) * 85ms);
+}
+html.js .p3-rev.p3-in { opacity: 1; transform: none; }
+html.js .reveal-up {
+  opacity: 0; transform: translateY(22px);
+  transition: opacity .85s var(--p3-ease), transform .9s var(--p3-ease);
+}
+html.js .reveal-up.visible { opacity: 1; transform: none; }
+html.js .reveal-up.delay-1 { transition-delay: .09s; }
+html.js .reveal-up.delay-2 { transition-delay: .18s; }
+html.js .reveal-up.delay-3 { transition-delay: .27s; }
+html.js .reveal-up.delay-4 { transition-delay: .36s; }
+@media (prefers-reduced-motion: reduce) {
+  html.js .p3-rev, html.js .reveal-up { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* ── shared small parts: status LED strip + jointed arm ── */
+.p3-status {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--steel);
+}
+.p3-status > i, .p3-led, .cxr-led {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85), 0 0 0 1px rgba(0,0,0,.35);
+}
+.p3-led, .cxr-led { animation: p3blink 2.6s ease-in-out infinite; }
+@keyframes p3blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.p3-arm { overflow: visible; pointer-events: none; display: block; }
+.p3-arm .a-base { fill: #241d1c; stroke: rgba(255,236,222,.38); stroke-width: 1.4; }
+.p3-arm .a-link { fill: none; stroke: rgba(255,236,222,.58); stroke-width: 2.4; stroke-linecap: round; }
+.p3-arm .a-thin { fill: none; stroke: rgba(255,236,222,.32); stroke-width: 1.2; stroke-linecap: round; }
+.p3-arm .a-joint { fill: #171211; stroke: var(--red); stroke-width: 2; }
+.p3-arm .a-led { fill: var(--red); }
+
+/* ══════════════════════════════════════════════════
+   EVENTS — parts rack + mechanical schedule
+   ══════════════════════════════════════════════════ */
+.page-events .ev-bg { display: none; }
+.page-events #landing {
+  min-height: 0;
+  padding: calc(var(--nav-h) + clamp(26px, 5vh, 54px)) 0 clamp(40px, 7vh, 78px);
+  gap: clamp(14px, 3vh, 26px);
+}
+.page-events .al-head::before { background: radial-gradient(ellipse at 50% 50%, rgba(23,19,18,.9), transparent 74%); }
+.page-events .al-title { color: var(--warm); text-shadow: 0 2px 26px rgba(0,0,0,.6); }
+.page-events .al-sub { color: var(--steel-light); text-shadow: none; }
+.page-events .al-head .p3-status { margin-top: 12px; }
+.page-events .al-stage { position: relative; }
+.page-events .al-folders { position: relative; z-index: 2; }
+
+/* thin rail with ticks across the rack, behind the folders */
+.page-events .ev-rail {
+  position: absolute; left: 2%; right: 2%; top: 62%; height: 26px; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, rgba(255,236,222,.34) 5%, rgba(255,236,222,.34) 95%, transparent) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255,236,222,.18) 0 1px, transparent 1px 28px) center / 100% 12px no-repeat;
+}
+.page-events .ev-rail::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%; background: var(--red);
+  box-shadow: 0 0 0 4px rgba(227,27,35,.16), 0 0 14px rgba(227,27,35,.8);
+}
+.page-events .ev-rail::after {
+  content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: 1px; transform: translateY(13px);
+  background: linear-gradient(90deg, transparent, rgba(255,236,222,.12), transparent);
+}
+
+/* the date plate on each folder: a metal tag that locks down as the folder lands */
+.page-events .folder { overflow: visible; }
+.page-events .fd-plate {
+  position: absolute; z-index: 8; left: -10px; bottom: -12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 9px 4px 7px;
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--steel-light); background: linear-gradient(180deg, #322a28, #1a1413);
+  border: 1px solid rgba(255,236,222,.24); border-radius: 3px;
+  box-shadow: 0 8px 18px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,242,232,.16);
+  transform-origin: 50% 0;
+}
+.page-events .fd-plate i { width: 5px; height: 5px; border-radius: 50%; background: var(--red); box-shadow: 0 0 7px rgba(227,27,35,.85); }
+.page-events .fd-plate b { font-weight: 400; color: var(--warm); }
+.page-events .fd-plate::after {
+  content: ""; position: absolute; right: 4px; top: 50%; width: 4px; height: 4px; margin-top: -2px;
+  border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: inset 0 1px 0 rgba(255,242,232,.28);
+}
+.page-events .landing.enter .fd-plate { animation: p3plate .62s var(--p3-ease) both; animation-delay: calc(.34s + var(--n, 0) * .14s); }
+@keyframes p3plate {
+  0%   { opacity: 0; transform: translateY(-14px) rotateX(-72deg) scale(.9); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* the small jointed arm that clamps the newest folder */
+.page-events .ev-arm {
+  position: absolute; z-index: 4; right: -6px; top: -108px;
+  width: clamp(168px, 16vw, 232px); height: auto;
+  transform-origin: 86% 12%;
+  animation: p3armIn .9s var(--p3-ease) .22s both;
+}
+@keyframes p3armIn {
+  0%   { opacity: 0; transform: rotate(-14deg) translateY(-14px); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@media (max-width: 1180px) { .page-events .ev-arm { display: none; } }
+
+/* archive road: thin frame, rail into each card, date plates that lock in */
+.page-events #road-view { position: relative; overflow-x: clip; }
+.page-events .rv-head { padding-bottom: 30px; }
+.page-events .rv-head::after {
+  content: ""; display: block; width: 220px; height: 12px; margin: 20px auto 0;
+  background:
+    linear-gradient(90deg, transparent, rgba(255,236,222,.3) 18%, rgba(255,236,222,.3) 82%, transparent) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255,236,222,.16) 0 1px, transparent 1px 18px) center / 100% 10px no-repeat;
+}
+.page-events .rv-year { color: var(--warm); text-shadow: 0 2px 30px rgba(0,0,0,.6); }
+.page-events .rv-year:focus, .page-events .rv-year:focus-visible { outline: none; }
+.page-events .rv-sub { color: var(--steel-light); }
+.page-events .rv-hint { color: var(--steel); }
+.page-events .rvb-btn { border-color: rgba(255,236,222,.26); color: var(--steel-light); background: rgba(23,18,17,.7); }
+.page-events .rvb-btn:hover { background: var(--warm); color: #1a1413; border-color: var(--warm); }
+.page-events .rv-bar { background: rgba(23,18,17,.92); border-color: rgba(227,27,35,.45); }
+.page-events .r-ghost { stroke: rgba(255,236,222,.12); }
+.page-events .r-draw { stroke: var(--warm); }
+.page-events .r-dash { stroke: rgba(23,18,17,.62); }
+.page-events .tether {
+  height: 7px; top: calc(50% - 4px); border-top: 1px solid rgba(255,236,222,.34); border-bottom: 1px solid rgba(255,236,222,.34);
+  background: repeating-linear-gradient(90deg, rgba(255,236,222,.22) 0 1px, transparent 1px 14px);
+}
+.page-events .tether::after {
+  content: ""; position: absolute; top: -4px; width: 11px; height: 13px; border-radius: 2px;
+  background: #1a1413; border: 1px solid rgba(255,236,222,.5);
+}
+.page-events .stop.r .tether::after { right: -5px; }
+.page-events .stop.l .tether::after { left: -5px; }
+
+/* marker circle becomes a metal date plate that locks in when its card enters */
+.page-events .mk {
+  width: auto; height: auto; min-width: 78px; padding: 7px 11px 6px; border-radius: 3px;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: linear-gradient(180deg, #2e2624, #171211);
+  border: 1px solid rgba(255,236,222,.3); color: var(--warm);
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; line-height: 1;
+  box-shadow: 0 10px 22px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,242,232,.16);
+  transform-origin: 50% 50%;
+  opacity: 0; transform: translate(-50%, -50%) rotateX(-78deg) scale(.86);
+  transition: opacity .26s ease, transform .46s var(--p3-ease), background .25s, border-color .25s, color .25s;
+}
+.page-events .mk::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85);
+}
+.page-events .stop.in .mk { opacity: 1; transform: translate(-50%, -50%) rotateX(0deg) scale(1); transition-delay: .06s; }
+.page-events .stop.cur .mk { background: linear-gradient(180deg, #f0262f, #8f0f14); border-color: #ff6a64; color: #fff; }
+.page-events .stop.cur .mk::before { background: #fff; box-shadow: 0 0 8px #fff; }
+.page-events .card.file { background: linear-gradient(160deg, #2e2624, #1a1413); }
+.page-events .card.pol { background: #f4eee7; }
+.page-events .bb-in { background: rgba(23,18,17,.94); border-color: rgba(227,27,35,.55); }
+.page-events .rv-end-t { color: var(--steel-light); }
+.page-events .finish-label { color: var(--warm); }
+@media (max-width: 719px) {
+  .page-events .mk { min-width: 58px; padding: 5px 8px 4px; font-size: 9.5px; gap: 5px; }
+}
+
+/* ══════════════════════════════════════════════════
+   TEAM — robot bay behind the cards
+   (card look, rim, photos and modal stay untouched)
+   ══════════════════════════════════════════════════ */
+.page-team .tm-hero { background: transparent; border-bottom: 1px solid var(--line); }
+.page-team .tm-roster { background: transparent; padding-bottom: clamp(52px, 6vw, 88px); }
+.page-team .tm-block { margin-bottom: clamp(38px, 4.8vw, 68px); }
+.page-team .tm-block-head { border-bottom-color: var(--line); }
+.page-team .tm-block-head h2 { color: var(--warm); }
+.page-team .tm-block-head span { color: var(--steel); }
+.page-team .tm-open { background: transparent; border-top: 1px solid var(--line); padding: clamp(56px, 7vw, 100px) 0; }
+.page-team .tm-open-head h2 { color: var(--warm); }
+.page-team .tm-break::before, .page-team .tm-break::after { background: linear-gradient(90deg, transparent, rgba(255,236,222,.2), transparent); }
+
+/* the bay frame, connector ports and hover-lit wiring sit behind the cards */
+.page-team .tm-cards { padding: 14px 10px 46px; }
+.page-team .tm-card { z-index: 1; }
+.page-team .tm-bay {
+  position: absolute; inset: -14px -16px 0; z-index: 0; pointer-events: none;
+  border: 1px solid rgba(255,236,222,.13); border-radius: 6px;
+  background:
+    linear-gradient(180deg, rgba(255,236,222,.04), rgba(255,236,222,.008)),
+    linear-gradient(180deg, rgba(255,236,222,.04) 1px, transparent 1px) 0 0 / 100% 26px;
+  box-shadow: inset 0 1px 0 rgba(255,242,232,.06);
+}
+.page-team .tm-bay::before, .page-team .tm-bay::after {
+  content: ""; position: absolute; width: 13px; height: 13px; border: 1px solid rgba(255,236,222,.32);
+}
+.page-team .tm-bay::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 5px; }
+.page-team .tm-bay::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 5px; }
+.page-team .tm-bay-leds { position: absolute; left: 16px; top: 11px; display: flex; gap: 6px; }
+.page-team .tm-bay-leds i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85); }
+.page-team .tm-bay-leds i:nth-child(2), .page-team .tm-bay-leds i:nth-child(3) { background: rgba(255,236,222,.28); box-shadow: none; }
+.page-team .tm-bay-wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.page-team .tm-bay-wire path {
+  fill: none; stroke: rgba(255,236,222,.15); stroke-width: 1.2; vector-effect: non-scaling-stroke;
+  transition: stroke .35s ease, filter .35s ease;
+}
+.page-team .tm-bay-wire circle { fill: rgba(255,236,222,.35); transition: fill .35s ease; }
+.page-team .tm-cards:has(.tm-card:hover) .tm-bay-wire path,
+.page-team .tm-cards:has(.tm-card:focus-visible) .tm-bay-wire path,
+.page-team .tm-cards.bay-lit .tm-bay-wire path { stroke: rgba(255,96,90,.9); filter: drop-shadow(0 0 6px rgba(227,27,35,.55)); }
+.page-team .tm-cards:has(.tm-card:hover) .tm-bay-wire circle,
+.page-team .tm-cards:has(.tm-card:focus-visible) .tm-bay-wire circle,
+.page-team .tm-cards.bay-lit .tm-bay-wire circle { fill: var(--red); }
+.page-team .tm-cards:has(.tm-card:hover) .tm-bay-leds i,
+.page-team .tm-cards.bay-lit .tm-bay-leds i { background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85); }
+.page-team .tm-bay-ports {
+  position: absolute; left: 26px; right: 26px; bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.page-team .tm-bay-ports i {
+  width: 26px; height: 10px; border-radius: 2px; border: 1px solid rgba(255,236,222,.18);
+  background-color: #1b1514;
+  background-image: repeating-linear-gradient(90deg, rgba(255,236,222,.34) 0 3px, transparent 3px 7px);
+  background-repeat: no-repeat; background-position: center; background-size: 19px 3px;
+}
+.page-team .tm-crew { background: linear-gradient(180deg, rgba(255,238,226,.1), rgba(255,238,226,0) 14%), linear-gradient(158deg, #3a3230 0%, #241d1c 36%, #1b1514 70%, #120e0d 100%); }
+.page-team .tm-jump a { color: var(--steel-light); border-color: var(--line); }
+.page-team .tm-open-panel { background: linear-gradient(165deg, rgba(255,238,226,.055), rgba(255,238,226,.015)); border-color: var(--line); }
+.page-team .tm-open-copy p { color: var(--steel-light); }
+.page-team .tm-open-status-label, .page-team .tm-open-fact span, .page-team .tm-open-note { color: var(--steel); }
+.page-team .tm-open-fact { border-top-color: var(--line); }
+.page-team .tm-open-fact b { color: var(--warm); }
+.page-team .tm-open-now { border-color: var(--line); background: rgba(255,236,222,.04); color: var(--steel-light); }
+@media (max-width: 560px) {
+  .page-team .tm-cards { padding: 12px 6px 42px; }
+  .page-team .tm-bay { inset: -10px -8px 0; }
+  .page-team .tm-bay-ports { left: 16px; right: 16px; }
+  .page-team .tm-bay-ports i { width: 18px; }
+  .page-team .tm-bay-ports i:nth-child(n+6) { display: none; }
+}
+
+/* ══════════════════════════════════════════════════
+   CONTACT — docking station
+   ══════════════════════════════════════════════════ */
+.page-contact .cx-bg { display: none; }
+.page-contact #cx-discord { background: transparent; border-bottom: 1px solid var(--line); }
+.page-contact #cx-discord::before { opacity: .55; }
+.page-contact #cx-deck {
+  background: linear-gradient(180deg, rgba(255,236,222,.04), rgba(255,236,222,.012));
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.page-contact #cx-transmit { background: transparent; }
+.page-contact #cx-join { background: transparent; border-top: 1px solid var(--line); }
+.page-contact .cx-h2, .page-contact .deck-head h1 { color: var(--warm); }
+.page-contact .cx-lede, .page-contact .deck-sub { color: var(--steel-light); }
+.page-contact .cx-eyebrow { color: var(--steel-light); border-color: rgba(227,27,35,.42); background: rgba(227,27,35,.09); }
+.page-contact .cx-orb[data-glide="60"] { background: radial-gradient(circle, rgba(227,27,35,.15), transparent 68%) !important; }
+
+/* Discord first: red chrome, red rings, and a small arm feeding a thin trace into Discord */
+.page-contact .dc-copy .cx-h2 span { color: var(--red); }
+.page-contact .dc-glow { background: radial-gradient(circle, rgba(227,27,35,.26), rgba(227,27,35,.1) 45%, transparent 72%); }
+.page-contact .dc-ring { stroke: rgba(227,27,35,.42); }
+.page-contact .dc-ring-2 { stroke: rgba(227,27,35,.26); }
+.page-contact .dc-video { filter: drop-shadow(0 0 26px rgba(227,27,35,.3)) drop-shadow(0 0 54px rgba(227,27,35,.16)) drop-shadow(0 14px 30px rgba(0,0,0,.55)); }
+.page-contact .dc-channels li { background: rgba(255,236,222,.035); border-color: var(--line); color: var(--steel-light); }
+.page-contact .dc-channels li:hover { border-color: rgba(227,27,35,.55); background: rgba(227,27,35,.09); }
+.page-contact .dc-channels li b { color: var(--red); }
+.page-contact .dc-live { color: var(--steel); }
+.page-contact .dc-live i, .page-contact .dc-tag i { background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85); }
+.page-contact .dc-tag { background: rgba(23,18,17,.82); border-color: rgba(227,27,35,.38); color: var(--steel-light); }
+
+.page-contact .cx-dockline { display: flex; align-items: center; width: 100%; max-width: 480px; margin-top: 4px; }
+.page-contact .cx-arm { width: 108px; height: auto; flex: 0 0 auto; }
+.page-contact .cx-trace {
+  flex: 1 1 auto; height: 12px; margin-left: -6px; min-width: 24px;
+  background:
+    linear-gradient(180deg, rgba(255,236,222,.36) 0 1px, transparent 1px calc(100% - 1px), rgba(255,236,222,.36) calc(100% - 1px) 100%),
+    repeating-linear-gradient(90deg, rgba(255,236,222,.2) 0 1px, transparent 1px 12px);
+  background-repeat: no-repeat;
+}
+.page-contact .cx-plug {
+  display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--steel-light); padding: 7px 11px; border: 1px solid rgba(255,236,222,.2);
+  border-left: 2px solid var(--red); background: rgba(23,18,17,.86); border-radius: 2px;
+}
+.page-contact .cx-plug i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85); }
+.page-contact .cx-plug b { color: var(--warm); font-weight: 400; }
+
+/* quiet status readout under the deck heading */
+.page-contact .cx-readout {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap;
+  margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--steel);
+}
+.page-contact .cx-readout .cxr-sep { width: 1px; height: 11px; background: rgba(255,236,222,.18); }
+.page-contact .cxr-rule { flex: 1 1 60px; height: 1px; min-width: 20px; background: linear-gradient(90deg, rgba(255,236,222,.2), transparent); }
+.page-contact .cx-readout span:last-child { color: var(--steel-light); }
+
+/* connector socket notch on every card edge + wiring rail around the deck */
+.page-contact .ac-socket {
+  position: absolute; z-index: 3; left: 0; top: 50%; transform: translateY(-50%);
+  width: 8px; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: #1b1514; border: 1px solid rgba(255,236,222,.16); border-left: 0; border-radius: 0 3px 3px 0;
+  box-shadow: inset -1px 0 0 rgba(0,0,0,.55);
+}
+.page-contact .ac-socket i { width: 4px; height: 6px; border-radius: 1px; background: rgba(255,236,222,.32); transition: background .2s, box-shadow .2s; }
+.page-contact .arr-card:hover .ac-socket { border-color: rgba(227,27,35,.6); }
+.page-contact .arr-card:hover .ac-socket i, .page-contact .arr-card:focus-within .ac-socket i { background: #ff6a64; box-shadow: 0 0 6px rgba(227,27,35,.7); }
+.page-contact .arr-stage::before, .page-contact .arr-stage::after {
+  content: ""; position: absolute; left: 4%; right: 4%; height: 5px; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, rgba(255,236,222,.22) 8%, rgba(255,236,222,.22) 92%, transparent) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255,236,222,.16) 0 1px, transparent 1px 22px) center / 100% 5px no-repeat;
+}
+.page-contact .arr-stage::before { top: -7px; }
+.page-contact .arr-stage::after { bottom: -7px; }
+
+/* card chrome goes warm + red; the brand logo tile keeps its own colour */
+.page-contact .ac {
+  border-color: rgba(255,236,222,.15) !important;
+  background:
+    radial-gradient(120% 70% at 50% -8%, rgba(227,27,35,.18), transparent 62%),
+    linear-gradient(168deg, rgba(255,238,226,.075), rgba(255,238,226,.02) 36%, #271f1e 76%, #1c1615) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,242,232,.16),
+    inset 0 -40px 60px -40px rgba(0,0,0,.75),
+    0 34px 64px -30px rgba(0,0,0,.9),
+    0 0 46px -16px rgba(227,27,35,.28) !important;
+}
+.page-contact .ac::before { background: conic-gradient(from 205deg, transparent 0 38%, #ff5a55 54%, transparent 66% 100%) !important; }
+.page-contact .arr-card:hover .ac, .page-contact .arr-card:focus-within .ac {
+  border-color: rgba(227,27,35,.6) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,242,232,.2),
+    inset 0 -40px 60px -40px rgba(0,0,0,.75),
+    0 46px 78px -32px rgba(0,0,0,.92),
+    0 0 64px -12px rgba(227,27,35,.42) !important;
+}
+.page-contact .ac-top { color: var(--steel-light) !important; }
+.page-contact .ac-top i { background: var(--red) !important; box-shadow: 0 0 8px rgba(227,27,35,.85) !important; }
+.page-contact .ac-handle { color: #ff9c94 !important; }
+.page-contact .ac-note { color: rgba(255,244,238,.68) !important; }
+.page-contact .ac-cta { border-top-color: rgba(255,236,222,.1) !important; color: var(--warm) !important; }
+.page-contact .ac-cta svg { color: var(--red) !important; }
+.page-contact .ac-scan { background: linear-gradient(180deg, transparent, rgba(227,27,35,.16), transparent) !important; }
+.page-contact .ac-more { background: rgba(23,18,17,.6); border-color: rgba(255,236,222,.2); color: var(--steel-light); }
+.page-contact .ac-more:hover { background: rgba(227,27,35,.85) !important; color: #fff; }
+.page-contact .arr-btn { border-color: var(--line); background: rgba(255,236,222,.04); color: var(--warm); }
+
+/* form, info cards and FAQ on the warm surface */
+.page-contact .cxt-panel {
+  background: linear-gradient(165deg, rgba(255,238,226,.07), rgba(28,22,21,.94) 62%);
+  border-color: var(--line); box-shadow: 0 26px 60px -34px rgba(0,0,0,.9);
+}
+.page-contact .cxt-head h3, .page-contact .cxi-val, .page-contact .join-step-title, .page-contact .faq-q-text { color: var(--warm); }
+.page-contact .cx-label { color: var(--steel); }
+.page-contact .cx-field input, .page-contact .cx-field select, .page-contact .cx-field textarea {
+  background: rgba(255,236,222,.04); border-color: var(--line); color: var(--warm);
+}
+.page-contact .cx-field select option { background: #1f1918; color: var(--warm); }
+.page-contact .cxi-card { background: rgba(255,236,222,.04); border-color: var(--line); }
+.page-contact .cxi-card:hover { border-color: rgba(227,27,35,.45); background: rgba(227,27,35,.07); }
+.page-contact .cxi-sub, .page-contact .join-step-desc, .page-contact .faq-a-inner { color: var(--steel-light); }
+.page-contact .cxi-map {
+  background:
+    linear-gradient(rgba(255,236,222,.06) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, rgba(255,236,222,.06) 1px, transparent 1px) 0 0 / 26px 26px,
+    #1f1918;
+  border-color: var(--line);
+}
+.page-contact .join-step, .page-contact .join-step:first-child, .page-contact .faq-item, .page-contact .faq-item:first-child { border-color: var(--line); }
+.page-contact #cx-panel { --ac: #e31b23 !important; }
+.page-contact .cx-modal-bg { background: rgba(10,7,6,.84); }
+.page-contact .cx-modal-panel { background: #1f1918; border-color: var(--line); }
+.page-contact .marquee-strip { background: var(--red); }
+@media (max-width: 560px) {
+  .page-contact .cx-arm { width: 84px; }
+  .page-contact .cx-plug { padding: 6px 8px; font-size: 8.5px; }
+}
+
+/* ══════════════════════════════════════════════════
+   CALENDAR — thin frame + small mechatronics header rig
+   ══════════════════════════════════════════════════ */
+.page-calendar #cal-hero { background: transparent; }
+.page-calendar #cal-main { background: transparent; }
+.page-calendar .ch-vignette { opacity: .35; }
+.page-calendar .ch-kicker { color: var(--steel-light); }
+.page-calendar .cal-hero-title { color: var(--warm); text-shadow: 0 4px 30px rgba(0,0,0,.45); }
+.page-calendar .cal-hero-sub { color: var(--steel-light); }
+.page-calendar .cm-label { color: var(--steel); }
+.page-calendar .cm-meta { border-bottom-color: var(--line); }
+.page-calendar .legend-item { border-color: var(--line); background: rgba(255,236,222,.035); color: var(--steel-light); }
+.page-calendar .legend-item:hover { border-color: rgba(227,27,35,.5); color: var(--warm); background: rgba(227,27,35,.08); }
+/* one accent across the page: type dots go red, the labels still tell them apart */
+.page-calendar .legend-dot { background: var(--red) !important; box-shadow: 0 0 8px rgba(227,27,35,.65) !important; }
+.page-calendar .cal-console {
+  border-color: var(--line);
+  background: linear-gradient(180deg, rgba(255,238,226,.045), rgba(255,238,226,.012));
+}
+.page-calendar .cal-console::before {
+  content: ""; position: absolute; inset: -10px; z-index: 0; pointer-events: none;
+  border: 1px solid rgba(255,236,222,.14); border-radius: 5px;
+}
+.page-calendar .gcal-card { background: #1c1615; border-color: var(--line); }
+.page-calendar .gcal-iframe-wrap { background: #1c1615; }
+.page-calendar .gcal-card-header { background: linear-gradient(180deg, rgba(227,27,35,.1), rgba(227,27,35,.03)); border-bottom-color: var(--line); }
+.page-calendar .gcal-card-label { color: var(--steel-light); }
+.page-calendar .seg { border-color: var(--line); background: rgba(0,0,0,.35); }
+.page-calendar .gcal-actions { border-top-color: var(--line); background: rgba(255,236,222,.02); }
+.page-calendar .btn-ical { border-color: var(--line); color: var(--steel-light); }
+.page-calendar .btn-ical:hover { border-color: rgba(227,27,35,.55); color: var(--warm); background: rgba(227,27,35,.08); }
+.page-calendar .gca-note { color: var(--steel); }
+
+/* mechatronics rig in the header: small arm, thin rail, status LED */
+.page-calendar .cal-rig { display: flex; align-items: center; gap: 12px; margin-top: 22px; max-width: 440px; }
+.page-calendar .cal-arm { width: 104px; height: auto; flex: 0 0 auto; }
+.page-calendar .cal-rig-rail {
+  flex: 1 1 auto; height: 12px; min-width: 20px;
+  background:
+    linear-gradient(180deg, rgba(255,236,222,.34) 0 1px, transparent 1px calc(100% - 1px), rgba(255,236,222,.34) calc(100% - 1px) 100%),
+    repeating-linear-gradient(90deg, rgba(255,236,222,.2) 0 1px, transparent 1px 14px);
+  background-repeat: no-repeat;
+}
+.page-calendar .cal-rig-readout {
+  display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--steel-light); white-space: nowrap;
+}
+.page-calendar .cal-rig-readout i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px rgba(227,27,35,.85); animation: p3blink 2.6s ease-in-out infinite; }
+@media (max-width: 560px) {
+  .page-calendar .cal-rig { max-width: none; }
+  .page-calendar .cal-arm { width: 82px; }
+}
+
+/* ── motion safety ── */
+@media (prefers-reduced-motion: reduce) {
+  .p3-led, .cxr-led, .page-calendar .cal-rig-readout i { animation: none !important; }
+  .page-events .ev-arm, .page-events .landing.enter .fd-plate { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .page-events .mk, .page-team .tm-bay-wire path, .page-contact .ac-socket i { transition: none !important; }
+  .page-events .mk { opacity: 1 !important; transform: translate(-50%, -50%) !important; }
+}

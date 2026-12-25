@@ -21,6 +21,13 @@
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function pl(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 
+  /* Every event photo has a small webp thumbnail (folders) and a webp card
+     version (road) in assets/images/ev/, cut once from the phone originals.
+     The page never downloads a multi-MB photo to draw a folder or a card. */
+  function imgBase(p) { return String(p || '').replace(/^assets\/images\//, '').replace(/\.[^.]+$/, ''); }
+  function thumbSrc(p) { return 'assets/images/ev/' + imgBase(p) + '-thumb.webp'; }
+  function cardSrc(p) { return 'assets/images/ev/' + imgBase(p) + '-card.webp'; }
+
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var mqMobile = matchMedia('(max-width: 719px)');
   function lite() { return !!(window.MCU && window.MCU.lite); }
@@ -58,6 +65,20 @@
     return t.join(' \u00B7 ');
   }
 
+  /* small jointed arm that clamps the newest folder (decorative) */
+  var ARM = '<svg class="p3-arm ev-arm" viewBox="0 0 240 200" aria-hidden="true" focusable="false">' +
+    '<rect class="a-base" x="186" y="6" width="46" height="30" rx="5"/>' +
+    '<path class="a-thin" d="M198 12v18M220 12v18"/>' +
+    '<path class="a-link" d="M200 46 L152 84"/>' +
+    '<path class="a-link" d="M150 86 L112 130"/>' +
+    '<path class="a-link" d="M108 132 C96 142 90 152 88 164"/>' +
+    '<path class="a-link" d="M112 134 C102 146 100 158 104 170"/>' +
+    '<circle class="a-joint" cx="200" cy="46" r="11"/>' +
+    '<circle class="a-joint" cx="151" cy="85" r="9"/>' +
+    '<circle class="a-joint" cx="111" cy="131" r="7.5"/>' +
+    '<circle class="a-led" cx="200" cy="46" r="3"/>' +
+  '</svg>';
+
   var ICONS = {
     film: '<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M7 4l-3 5M13 4l-3 5M19 4l-3 5"/></svg>',
     wrench: '<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
@@ -81,10 +102,11 @@
 
   function folderHTML(y, n) {
     var list = by[y], photos = list.filter(function (e) { return e.img; }).slice(0, 3);
-    var k = photos.length;
+    var k = photos.length, newest = y === years[years.length - 1];
     var imgs = photos.map(function (e, i) {
-      return '<img class="fd-photo" style="--i:' + i + ';--px:' + PX[k][i] + '%;--r:' + PR[k][i] + 'deg" src="' + esc(e.img) +
-        '" alt="' + esc(e.title) + ' event photo" decoding="async" draggable="false">';
+      return '<img class="fd-photo" style="--i:' + i + ';--px:' + PX[k][i] + '%;--r:' + PR[k][i] + 'deg" src="' + esc(thumbSrc(e.img)) +
+        '" alt="' + esc(e.title) + ' event photo" decoding="async" draggable="false"' +
+        (newest ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
     }).join('');
     return '<div class="fd-wrap" style="--n:' + n + '"><div class="fd-float" style="--d:' + (-n * 2.4) + 's">' +
       '<button class="folder" type="button" data-year="' + y + '" aria-label="Open the ' + y + ' archive: ' + summary(list) + '">' +
@@ -93,7 +115,9 @@
         '<span class="fd-front"><span class="fd-year">' + y + '</span>' +
         '<span class="fd-meta mono">' + esc(summary(list)) + '</span>' +
         '<span class="fd-go mono">OPEN ARCHIVE \u2192</span></span>' +
-      '</span></button></div></div>';
+      '</span></button>' +
+      '<span class="fd-plate" aria-hidden="true"><i></i>YEAR <b>' + y + '</b></span>' +
+      '</div></div>';
   }
 
   function chipHTML(h, i) {
@@ -102,7 +126,7 @@
   }
 
   function buildLanding() {
-    foldersEl.innerHTML = years.map(function (y, i) { return folderHTML(y, i); }).join('');
+    foldersEl.innerHTML = years.map(function (y, i) { return folderHTML(y, i); }).join('') + ARM;
     $$('.folder', foldersEl).forEach(bindFolder);
 
     /* computed numbers come from the data array, curated ones from MCU_HIGHLIGHTS */
@@ -160,7 +184,9 @@
     $$('.fd-wrap', foldersEl).forEach(function (w) {
       if (!w.contains(btn)) w.classList.add('dim');
     });
-    setTimeout(function () { goYear(y); }, 720);
+    /* short open beat, then the road is built at once (text and frame show
+       without waiting on any image; card photos lazy-load after) */
+    setTimeout(function () { goYear(y); }, 260);
   }
 
   function goYear(y) {
@@ -194,7 +220,7 @@
       setTimeout(function () {
         if (t === token) doEnter(y);
         roadView.classList.remove('is-swap');
-      }, 220);
+      }, 170);
     } else {
       doEnter(y);
     }
@@ -269,7 +295,7 @@
     var mkText = month || ('N\u00BA' + pad(fileNo.get(e)));
     var chip = month ? '<b>' + month + '</b><i>' + e.year + '</i>' : '<b>' + e.year + '</b>';
     var media = hasImg
-      ? '<img src="' + esc(e.img) + '" alt="' + esc(e.title) + ' event photo" loading="lazy" decoding="async"' + (e.pos ? ' style="object-position:' + esc(e.pos) + '"' : '') + '>'
+      ? '<img src="' + esc(cardSrc(e.img)) + '" alt="' + esc(e.title) + ' event photo" loading="lazy" decoding="async" fetchpriority="low"' + (e.pos ? ' style="object-position:' + esc(e.pos) + '"' : '') + '>'
       : (ICONS[e.icon] || ICONS.chip);
     var tag = e.type === 'workshop' ? '<span class="tg w mono">Workshop</span>' : '<span class="tg s mono">Social</span>';
     var more = (e.desc || '').length > 120 ? '<button type="button" class="more" aria-expanded="false">Read more</button>' : '';
@@ -324,14 +350,26 @@
     road.style.height = H + 'px';
     road.innerHTML = html;
 
-    /* sample the path once (getPointAtLength) into lookup tables; per frame we only binary-search */
+    /* sample the path once into lookup tables; per frame we only binary-search.
+       The waypoints are our own cubic beziers, so x(t) and y(t) are plain math:
+       opening an archive no longer calls getPointAtLength thousands of times
+       (that single loop used to block the main thread for over a second). */
     var draw = $('.r-draw', road), edge = $('.r-edge', road);
-    var L = draw.getTotalLength(), step = 4, N = Math.ceil(L / step) + 1;
-    var sx = new Float32Array(N), sy = new Float32Array(N), sa = new Float32Array(N), i;
-    for (i = 0; i < N; i++) {
-      var pt = draw.getPointAtLength(Math.min(i * step, L));
-      sx[i] = pt.x; sy[i] = pt.y;
+    var L = draw.getTotalLength(), SEG = 48, i;
+    var N = (P.length - 1) * SEG + 1;
+    var sx = new Float32Array(N), sy = new Float32Array(N), sa = new Float32Array(N);
+    i = 0;
+    for (var s = 0; s < P.length - 1; s++) {
+      var p0 = P[s], p3 = P[s + 1], q = (p3.y - p0.y) * .55;
+      var xa = p0.x * W / 100, xb = p3.x * W / 100;
+      var ya = p0.y, c1y = p0.y + q, c2y = p3.y - q, yb = p3.y;
+      for (var j = 0; j < SEG; j++, i++) {
+        var t = j / SEG, u = 1 - t;
+        sx[i] = u * u * u * xa + 3 * u * u * t * xa + 3 * u * t * t * xb + t * t * t * xb;
+        sy[i] = u * u * u * ya + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * yb;
+      }
     }
+    sx[N - 1] = P[P.length - 1].x * W / 100; sy[N - 1] = P[P.length - 1].y;
     for (i = 0; i < N; i++) {
       var i0 = Math.max(0, i - 2), i1 = Math.min(N - 1, i + 2);
       sa[i] = Math.atan2(sy[i1] - sy[i0], sx[i1] - sx[i0]) * 180 / Math.PI;
@@ -340,7 +378,7 @@
     draw.style.strokeDashoffset = edge.style.strokeDashoffset = L + 'px';
 
     R = {
-      n: n, slot: slot, padT: padT, H: H, ye: ye, L: L, step: step, N: N, sx: sx, sy: sy, sa: sa,
+      n: n, slot: slot, padT: padT, H: H, ye: ye, L: L, step: 1, N: N, sx: sx, sy: sy, sa: sa,
       draw: draw, edge: edge, car: $('#car', road), stops: $$('.stop', road),
       lead: M ? 140 : 200, drawn: -99, cur: -1, carY: 0, top: 0, vh: window.innerHeight, raf: 0, io: null, W: window.innerWidth
     };
@@ -388,7 +426,7 @@
     R.car.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + a.toFixed(1) + 'deg)';
 
     /* the white road is drawn up to the car plus a short lead */
-    var drawn = clamp((lo + t) * R.step + R.lead, 0, R.L);
+    var drawn = clamp(((lo + t) / (R.N - 1)) * R.L + R.lead, 0, R.L);
     if (Math.abs(drawn - R.drawn) > .8) {
       R.drawn = drawn;
       var off = (R.L - drawn).toFixed(1) + 'px';

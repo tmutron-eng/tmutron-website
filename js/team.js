@@ -113,9 +113,9 @@
   var RUN_SECTION = runSVG(1200, 420, ['M0 66H320V108H640', 'M1200 362H940V310H720', 'M1200 92H920V148H700']);
   var RUN_MODAL = runSVG(1000, 600, ['M0 30H340V56H620', 'M1000 30H740V56H660']);
 
-  function cardHTML(e) {
+  function cardHTML(e, idx) {
     var p = e.p;
-    return '<button class="tm-card" type="button" data-i="' + e.i + '" aria-haspopup="dialog">' +
+    return '<button class="tm-card p3-rev" style="--p3i:' + ((idx || 0) % 4) + '" type="button" data-i="' + e.i + '" aria-haspopup="dialog">' +
       '<span class="tm-card-photo">' + ph(p) + matte(p) + pic(p, 'tm-card-img') + '</span>' +
       '<span class="tm-card-body">' +
         '<span class="tm-card-name">' + esc(p.n) + '</span>' +
@@ -126,9 +126,24 @@
     '</button>';
   }
 
+  /* robot bay behind the cards: thin frame, LED strip, connector ports and
+     wiring that lights while a card is hovered or focused */
+  var BAY = '<div class="tm-bay" aria-hidden="true">' +
+    '<span class="tm-bay-leds"><i></i><i></i><i></i></span>' +
+    '<svg class="tm-bay-wire" viewBox="0 0 1200 300" preserveAspectRatio="none">' +
+      '<path d="M10 34H190V92H330"/><path d="M1190 50H1010V18H860"/>' +
+      '<path d="M10 246H240V206H470"/><path d="M1190 232H950V262H740"/>' +
+      '<circle cx="190" cy="34" r="2.4"/><circle cx="330" cy="92" r="2.4"/>' +
+      '<circle cx="1010" cy="50" r="2.4"/><circle cx="860" cy="18" r="2.4"/>' +
+      '<circle cx="240" cy="246" r="2.4"/><circle cx="470" cy="206" r="2.4"/>' +
+      '<circle cx="950" cy="232" r="2.4"/><circle cx="740" cy="262" r="2.4"/>' +
+    '</svg>' +
+    '<span class="tm-bay-ports"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
+  '</div>';
+
   function sectionHTML(c) {
     var headId = 'tm-team-' + c.id + '-h';
-    return '<section class="tm-block" id="tm-team-' + esc(c.id) + '"' + palVars(c.pal) + ' aria-labelledby="' + headId + '">' +
+    return '<section class="tm-block p3-rev" id="tm-team-' + esc(c.id) + '"' + palVars(c.pal) + ' aria-labelledby="' + headId + '">' +
       '<div class="tm-block-head">' +
         '<h2 id="' + headId + '">' + esc(c.label) + '</h2>' +
         '<span class="mono">' +
@@ -136,7 +151,7 @@
           c.members.length + (c.members.length === 1 ? ' member' : ' members') +
         '</span>' +
       '</div>' +
-      '<div class="tm-cards"><i class="tm-fx" aria-hidden="true">' + RUN_SECTION + '</i>' + c.members.map(cardHTML).join('') + '</div>' +
+      '<div class="tm-cards"><i class="tm-fx" aria-hidden="true">' + RUN_SECTION + '</i>' + BAY + c.members.map(cardHTML).join('') + '</div>' +
     '</section>';
   }
 

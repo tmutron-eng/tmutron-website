@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/style.css" />
 <link rel="stylesheet" href="css/team.css" />
+<link rel="stylesheet" href="css/pass3.css" />
 
 <!-- ═══════════════════════════════════════════════════════════
      TEAM DATA — the only place you edit to add or change people.
@@ -118,8 +119,9 @@ window.MCU_SECTIONS = [
   { id: "webmaster",  label: "WEBMASTER",      sub: "The person who built this page", g: ["webmaster"], port: [] }
 ];
 </script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body class="page-team">
 
 <nav id="nav">
   <div class="nav-inner">
@@ -166,7 +168,7 @@ window.MCU_SECTIONS = [
 
       <div class="tm-break" aria-hidden="true"><span></span></div>
 
-      <figure class="tm-crew">
+      <figure class="tm-crew p3-rev">
         <a href="assets/images/team.mcu.jpg" target="_blank" rel="noopener noreferrer">
           <img src="assets/images/team.mcu.jpg" alt="The MCU 2026-27 team together" loading="lazy" decoding="async" />
         </a>
@@ -178,7 +180,7 @@ window.MCU_SECTIONS = [
   <!-- ═══════════════ APPLICATIONS ═══════════════ -->
   <section class="tm-open" id="open-roles" aria-labelledby="tm-open-title">
     <div class="container">
-      <div class="tm-open-head">
+      <div class="tm-open-head p3-rev">
         <div>
           <p class="tm-open-kicker mono">Recruitment · 2027–28</p>
           <h2 id="tm-open-title">Want in <em>next year?</em></h2>
@@ -186,7 +188,7 @@ window.MCU_SECTIONS = [
         <span class="tm-open-now mono"><i aria-hidden="true"></i>Applications closed</span>
       </div>
 
-      <div class="tm-open-panel">
+      <div class="tm-open-panel p3-rev">
         <div class="tm-open-copy">
           <p>Our <strong>2026–27</strong> team is full. Every seat was filled this term, so applications are closed for now.</p>
           <p>Roles open again next year. Follow along and you’ll hear about hiring, events and workshops before anyone else.</p>
@@ -252,5 +254,6 @@ window.MCU_SECTIONS = [
 <script src="js/main.js"></script>
 <script src="js/team.js"></script>
 <script src="js/animations.js"></script>
+<script src="js/pass3.js"></script>
 </body>
 </html>
