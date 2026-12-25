@@ -304,15 +304,16 @@ function run(opts){
   }
 
   /* ---------- layout / camera fit ---------- */
+  const verticalFit=opts.verticalFit||3.3, lookY=opts.lookY||2.5;
   let baseX=.9, baseY=7.4, camDist=17, mx=0, my=0, camX=baseX, camY=baseY;
   function fit(){
     const w=Math.max(1,stage.clientWidth), h=Math.max(1,stage.clientHeight);
     R.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
     composer&&composer.setSize(w,h);
     const vf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-    camDist=Math.max(7.05/(vf*camera.aspect), 3.3/vf)*1.02;
+    camDist=Math.max(7.05/(vf*camera.aspect), verticalFit/vf)*1.02;
     camera.position.set(camX,camY,camDist);
-    camera.lookAt(0,2.5,0);
+    camera.lookAt(0,lookY,0);
   }
   fit();
   if('ResizeObserver' in window) new ResizeObserver(()=>{ fit(); if(reduce) renderNow(); }).observe(stage);
@@ -437,7 +438,7 @@ function run(opts){
     const tx=baseX+mx*.9, ty=baseY-my*.35+Math.sin(t*.35)*.07;
     camX=lerp(camX,tx,still?1:.05); camY=lerp(camY,ty,still?1:.05);
     camera.position.set(camX,camY,camDist);
-    camera.lookAt(mx*.25,2.5,0);
+    camera.lookAt(mx*.25,lookY,0);
 
     /* readout */
     if(hudEl && placedNow!==lastHud){
