@@ -173,7 +173,7 @@
       return s;
     }
     arms+=armSvg('stats', st.y+56, 28, 22, Math.max(RX+24,row.x-6), row.y-2);
-    arms+=armSvg('join', jb.y+60, 26, 20, Math.max(RX+20,mega.x-8), mega.y+26);
+    arms+=armSvg('join', ways.y-6, 26, 20, Math.max(RX+26, ways.x+14), ways.y+16);
     var avail=tEv.x-RX-44;
     if(avail>=24 && tEv.x-RX>=86){
       var eL1=clamp(avail*.56,20,40), eL2=clamp(avail*.44,16,32), ety=tEv.y+tEv.h*.5;

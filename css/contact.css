@@ -4,7 +4,7 @@
    Cards are real links; the deck spins on desktop and stacks on phones.
    ══════════════════════════════════════════════════════════════ */
 
-body { background: #0b0506; }
+body { background: var(--bg); }
 main { position: relative; z-index: 1; }
 
 /* static backdrop: engineering grid + red bloom */

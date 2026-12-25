@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MCU | Mechatronics Course Union, TMU</title>
 <meta name="description" content="The Mechatronics Course Union at Toronto Metropolitan University. Engineer the future with study halls, workshops, and a community that actually helps." />
-<meta name="theme-color" content="#0b0506" />
+<meta name="theme-color" content="#171312" />
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -21,13 +21,23 @@
 </script>
 <style>
 html{scroll-behavior:auto} /* the smooth wheel driver owns scrolling here */
-body{background:#0b0506;--home-pad:clamp(84px,11vh,132px)}
+body{--home-pad:clamp(84px,11vh,132px)}
+/* ONE continuous surface for the whole page: warm charcoal, soft red orbs and one hidden 64px blueprint grid behind every section. No band edges, no section backgrounds. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(58vw 62vh at 74% 26%,rgba(227,27,35,.24),rgba(227,27,35,.07) 42%,transparent 70%),
+  radial-gradient(52vw 48vh at 12% 78%,rgba(227,27,35,.12),transparent 70%),
+  radial-gradient(46vw 42vh at 92% 92%,rgba(255,142,88,.09),transparent 72%),
+  radial-gradient(44vw 44vh at 22% 8%,rgba(255,226,208,.07),transparent 72%),
+  radial-gradient(34vw 36vh at 88% 58%,rgba(227,27,35,.10),transparent 72%),
+  linear-gradient(rgba(255,236,222,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,236,222,.035) 1px,transparent 1px);
+  background-size:auto,auto,auto,auto,auto,64px 64px,64px 64px}
 /* landing: hero with the building logo on the right, then normal sections */
-#hero{position:relative;overflow:hidden;min-height:100svh;padding-top:0;display:flex;flex-direction:column;background:#0b0506}
+#hero{position:relative;overflow:hidden;min-height:100svh;padding-top:0;display:flex;flex-direction:column;background:transparent}
 #hero::after{content:none}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}
 .hero-in{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1440px;margin:0 auto;padding:calc(var(--nav-h) + 32px) clamp(20px,5vw,64px) 96px;pointer-events:none}
-.hero-in::before{content:"";position:absolute;left:0;top:0;bottom:0;width:64%;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(11,5,6,.95),rgba(11,5,6,.78) 55%,transparent)}
+.hero-in::before{content:"";position:absolute;left:0;top:0;bottom:0;width:60%;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(23,19,18,.94),rgba(23,19,18,.64) 56%,transparent)}
 .hero-in a,.hero-in button{pointer-events:auto}
 .hero-copy{max-width:min(58%,760px)}
 .big{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,min(9vw,15vh),160px);line-height:.9;letter-spacing:.005em}
@@ -39,26 +49,26 @@ body{background:#0b0506;--home-pad:clamp(84px,11vh,132px)}
 .bar i{display:block;height:100%;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
 @media(max-width:820px){
   .hero-in{justify-content:flex-start;padding-bottom:46vh}
-  .hero-in::before{width:100%;height:64%;bottom:auto;background:linear-gradient(180deg,rgba(11,5,6,.95),rgba(11,5,6,.8) 70%,transparent)}
+  .hero-in::before{width:100%;height:64%;bottom:auto;background:linear-gradient(180deg,rgba(23,19,18,.94),rgba(23,19,18,.7) 70%,transparent)}
   .hero-copy{max-width:100%}
 }
 /* the rest of the page: plain sections, one shared vertical rhythm, no scroll effects */
-.panel{position:relative;isolation:isolate;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:var(--home-pad) clamp(20px,5vw,64px);overflow:hidden;background:#0b0506;border-top:1px solid rgba(255,255,255,.07)}
+.panel{position:relative;isolation:isolate;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:var(--home-pad) clamp(20px,5vw,64px);overflow:hidden;background:transparent;border-top:0}
 #events-preview{padding:var(--home-pad) 0}
 /* stats band: three columns, number on top, label under, count up on view */
-#stats{padding:var(--home-pad) clamp(20px,5vw,64px);background:#0b0506;border-top:1px solid rgba(255,255,255,.07)}
+#stats{padding:var(--home-pad) clamp(20px,5vw,64px);background:transparent;border-top:0}
 #stats::after{content:none}
-.stats-row{display:grid;grid-template-columns:repeat(3,1fr);max-width:1320px;margin:0 auto;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);max-width:1320px;margin:0 auto;background:linear-gradient(165deg,#2a2423,#1f1a19);border:1px solid rgba(255,236,224,.14);box-shadow:0 28px 70px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,242,232,.07)}
 .stat-col{position:relative;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,12px);padding:clamp(20px,3.4vw,42px) clamp(16px,3vw,40px);min-width:0}
-.stat-col+.stat-col{border-left:1px solid rgba(255,255,255,.08)}
+.stat-col+.stat-col{border-left:1px solid rgba(255,236,224,.1)}
 .stat-col::before{content:"";position:absolute;left:clamp(16px,3vw,40px);top:-1px;width:32px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.16,1,.3,1)}
 .js .stat-col{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .7s cubic-bezier(.16,1,.3,1)}
 .js .stat-col.in{opacity:1;transform:none}
 .js .stat-col.in::before{transform:scaleX(1);transition-delay:.25s}
-.stat-num{font-family:var(--font-display);font-weight:400;font-size:clamp(54px,min(7.4vw,10vh),104px);line-height:.95;color:#fff;display:flex;align-items:baseline;gap:3px;font-variant-numeric:tabular-nums}
+.stat-num{font-family:var(--font-display);font-weight:400;font-size:clamp(54px,min(7.4vw,10vh),104px);line-height:.95;color:var(--warm);display:flex;align-items:baseline;gap:3px;font-variant-numeric:tabular-nums}
 .stat-num b{font-weight:400}
 .stat-num i{font-style:normal;color:var(--red);font-size:.58em;line-height:1}
-.stat-lab{font-family:var(--font-cond);font-weight:600;font-size:clamp(12px,1.25vw,16px);letter-spacing:.16em;text-transform:uppercase;color:#b9aea8;line-height:1.3}
+.stat-lab{font-family:var(--font-cond);font-weight:600;font-size:clamp(12px,1.25vw,16px);letter-spacing:.16em;text-transform:uppercase;color:#c9bdb4;line-height:1.3}
 @media(max-width:560px){
   .stat-col{padding:20px 12px;gap:8px}
   .stat-col::before{left:12px;width:22px}
@@ -85,42 +95,44 @@ body{background:#0b0506;--home-pad:clamp(84px,11vh,132px)}
   .rv,.rv.in,#join .mega span.dm,#join .mega.cin span.dm{opacity:1;transform:none;animation:none}
 }
 .tag{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;color:var(--red);display:block;margin-bottom:6px}
-.h2{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,min(6vw,9vh),88px);line-height:.95;margin-bottom:clamp(10px,2vh,22px)}
+.h2{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,min(6vw,9vh),88px);line-height:.95;margin-bottom:clamp(10px,2vh,22px);color:var(--warm)}
 /* technical module cards */
 .mods{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.6vh,16px)}
-.mod{position:relative;display:flex;flex-direction:column;gap:8px;padding:clamp(12px,2vh,20px);color:inherit;text-decoration:none;background:linear-gradient(155deg,rgba(227,27,35,.16),rgba(12,6,6,.8) 60%);border:1px solid rgba(227,27,35,.5);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));transition:border-color .3s,background .3s}
+.mod{position:relative;display:flex;flex-direction:column;gap:8px;padding:clamp(12px,2vh,20px);color:inherit;text-decoration:none;background:linear-gradient(160deg,#2c2423,rgba(33,27,26,.96) 62%);border:1px solid rgba(255,232,218,.14);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));transition:border-color .3s,background .3s}
 .mod::before{content:"";position:absolute;left:6px;top:6px;width:10px;height:10px;border-left:2px solid var(--red);border-top:2px solid var(--red)}
-.mod svg{width:clamp(26px,4.4vh,42px);height:auto;stroke:var(--red);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.mod h3{font-family:var(--font-cond);font-weight:700;font-size:clamp(16px,2.4vh,22px);letter-spacing:.08em;text-transform:uppercase;line-height:1}
-.mod p{font-size:clamp(12px,1.7vh,14px);font-weight:300;line-height:1.5;color:#e2d9d3}
-.mod .st{margin-top:auto;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:#a89c96;display:flex;align-items:center;gap:6px}
+.mod svg{width:clamp(26px,4.4vh,42px);height:auto;stroke:#ff6468;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mod h3{font-family:var(--font-cond);font-weight:700;font-size:clamp(16px,2.4vh,22px);letter-spacing:.08em;text-transform:uppercase;line-height:1;color:var(--warm)}
+.mod p{font-size:clamp(12px,1.7vh,14px);font-weight:300;line-height:1.5;color:#e8dfd8}
+.mod .st{margin-top:auto;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:#c3b6ad;display:flex;align-items:center;gap:6px}
 .mod .st i{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:bl 2s steps(2) infinite}
 @keyframes bl{50%{opacity:.25}}
-@media(hover:hover){.mod:hover{border-color:var(--red);background:linear-gradient(155deg,rgba(227,27,35,.34),rgba(12,6,6,.85) 60%)}}
+@media(hover:hover){.mod:hover{border-color:rgba(255,110,104,.72);background:linear-gradient(160deg,rgba(227,27,35,.24),#2a2221 62%)}}
 @media(max-width:900px){.mods{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.mod p{display:none}.mod{padding:12px}}
 @media(max-height:640px){.mod p{display:none}}
-/* join: full screen */
-.glow{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 90% 70% at 50% 105%,rgba(227,27,35,.6),transparent 70%)}
-.mega{font-family:var(--font-display);font-weight:400;font-size:clamp(60px,min(17vw,30vh),320px);line-height:.86;display:flex;justify-content:space-between;width:100%}
-.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.6vh,16px);margin:clamp(14px,3vh,32px) 0 clamp(14px,3vh,28px)}
-@media(max-width:700px){.mega{flex-direction:column;font-size:27vw}.mega span:nth-child(2){align-self:flex-end}.ways{display:none}}
-@media(max-height:560px){.ways{display:none}}
-/* old events section (restored) */
-.after{position:relative;z-index:2;background:#0e0d0d}
+/* join: closing moment (card and button layout lives in css/assembly.css) */
+.mega{font-family:var(--font-display);font-weight:400;font-size:clamp(60px,min(17vw,30vh),320px);line-height:.86;display:flex;justify-content:space-between;width:100%;color:var(--warm)}
+@media(max-width:700px){.mega{flex-direction:column;font-size:27vw}.mega span:nth-child(2){align-self:flex-end}}
+/* the rest of the page sits on the same surface: no panel colours, no divider lines */
+.after{position:relative;z-index:2;background:transparent}
+#events-preview.section-dark{background:transparent;padding:var(--home-pad) 0}
+#events-preview .section-title{color:var(--warm)}
+#events-preview .event-card{background:#272120;border:1px solid rgba(255,236,224,.1)}
+#events-preview .event-card:hover{background:#312927}
+.after #footer{background:transparent;border-top:0}
 /* the rest of the year: every other archived event, compact and scannable */
-.events-more{margin-top:clamp(20px,3vw,34px);padding-top:clamp(14px,2vw,22px);border-top:1px solid rgba(255,255,255,.08)}
+.events-more{margin-top:clamp(20px,3vw,34px);padding-top:clamp(14px,2vw,22px);border-top:1px solid rgba(255,236,224,.1)}
 .events-more-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .events-more-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.42)}
 .events-more-count{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(227,27,35,.9)}
 .events-more-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:2px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.05)}
-.ev-tile{position:relative;display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 15px 15px;background:#181616;text-decoration:none;color:inherit;transition:background .3s}
+.ev-tile{position:relative;display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 15px 15px;background:#241e1d;text-decoration:none;color:inherit;transition:background .3s}
 .ev-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);transform:scaleY(0);transform-origin:top;transition:transform .35s var(--ease-out-expo)}
-.ev-tile:hover,.ev-tile:focus-visible{background:#211d1d}
+.ev-tile:hover,.ev-tile:focus-visible{background:#2f2826}
 .ev-tile:hover::before,.ev-tile:focus-visible::before{transform:scaleY(1)}
-.ev-tile-meta{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45)}
-.ev-tile-name{font-family:var(--font-cond);font-weight:700;font-size:15px;line-height:1.15;letter-spacing:.02em;text-transform:uppercase;color:#fff}
-.ev-tile-place{font-size:11px;font-weight:300;line-height:1.35;color:rgba(255,255,255,.42)}
+.ev-tile-meta{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,238,226,.5)}
+.ev-tile-name{font-family:var(--font-cond);font-weight:700;font-size:15px;line-height:1.15;letter-spacing:.02em;text-transform:uppercase;color:var(--warm)}
+.ev-tile-place{font-size:11px;font-weight:300;line-height:1.35;color:rgba(255,238,226,.5)}
 .events-more-link{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:2px;transition:color .2s,border-color .2s}
 .events-more-link:hover{color:#fff;border-color:var(--red)}
 @media(max-width:560px){.events-more-grid{grid-template-columns:1fr 1fr}.ev-tile{padding:12px 11px}.ev-tile-name{font-size:13px}.ev-tile-place{display:none}}
@@ -159,6 +171,65 @@ body{background:#0b0506;--home-pad:clamp(84px,11vh,132px)}
 
 <main>
 <section id="hero">
+  <div class="hero-schem" aria-hidden="true">
+    <svg class="hs-bay" viewBox="0 0 800 800" focusable="false" aria-hidden="true">
+      <circle class="s-l2" cx="400" cy="400" r="388"/>
+      <circle class="s-l" cx="400" cy="400" r="372" stroke-width="16" stroke-dasharray="1 27"/>
+      <circle class="s-l2" cx="400" cy="400" r="346" stroke-dasharray="3 9"/>
+      <circle class="s-l" cx="400" cy="400" r="302" stroke-width="10" stroke-dasharray="1 15"/>
+      <circle class="s-r" cx="400" cy="400" r="330" stroke-dasharray="54 2000" transform="rotate(-38 400 400)"/>
+      <path class="s-l" d="M400 12V86M400 714V788M12 400H86M714 400H788M125 125l38 38M637 637l38 38M675 125l-38 38M163 637l-38 38"/>
+      <circle class="s-l" cx="400" cy="96" r="5"/><circle class="s-l" cx="704" cy="400" r="5"/><circle class="s-l" cx="400" cy="704" r="5"/><circle class="s-l" cx="96" cy="400" r="5"/>
+      <path class="s-l2" d="M0 400H800M400 0V800"/>
+      <circle class="s-l" cx="400" cy="400" r="26"/><circle class="s-r" cx="400" cy="400" r="4"/>
+      <text class="s-t" x="400" y="88" text-anchor="middle">AXIS Y+</text>
+      <text class="s-t" x="712" y="392" text-anchor="end">AXIS X+</text>
+      <text class="s-t" x="400" y="726" text-anchor="middle">BAY 02</text>
+      <text class="s-t2" x="712" y="410" text-anchor="end">SERVO RING</text>
+      <path class="s-r" d="M716 400h12M84 400h-12M400 716v12M400 84v-12"/>
+    </svg>
+    <svg class="hs-edge" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
+      <path class="s-l2" d="M36 128h26M36 128v26M1404 128h-26M1404 128v26M36 862h26M36 862v-26M1404 862h-26M1404 862v-26"/>
+      <text class="s-t" x="74" y="140">MCU // MECHATRONICS COURSE UNION</text>
+      <text class="s-t2" x="74" y="160">43.6577° N · 79.3788° W · EPH 117</text>
+      <g transform="translate(108 236)">
+        <circle class="s-l" r="52" stroke-width="7" stroke-dasharray="5 6.2"/>
+        <circle class="s-l" r="43"/>
+        <circle class="s-l2" r="30" stroke-dasharray="2 5"/>
+        <circle class="s-l" r="12"/>
+        <path class="s-l" d="M-58 0h16M42 0h16M0-58v16M0 42v16"/>
+        <circle class="s-fr" r="2.4"/>
+        <text class="s-t2" x="66" y="4">CAM A</text>
+        <text class="s-t2" x="66" y="18">R 52.0</text>
+      </g>
+      <line class="s-l2" x1="26" y1="330" x2="26" y2="700" stroke-width="7" stroke-dasharray="1 17"/>
+      <g transform="translate(58 742)">
+        <rect class="s-l" x="-14" y="26" width="52" height="14"/>
+        <path class="s-l" d="M12 26 66-36 132-12"/>
+        <circle class="s-l" cx="12" cy="26" r="9"/><circle class="s-l" cx="66" cy="-36" r="7"/><circle class="s-l" cx="132" cy="-12" r="7"/>
+        <circle class="s-fr" cx="12" cy="26" r="2"/>
+        <path class="s-l" d="M132-12l20-8M132-12l18 10"/>
+        <path class="s-l2" d="M96 26h84M96 26v-5M180 26v-5"/>
+        <text class="s-t2" x="96" y="44">LINK A</text>
+        <text class="s-t2" x="150" y="-40">L 140</text>
+      </g>
+      <text class="s-t" x="1176" y="140" text-anchor="end">REV 2.6 · ASSEMBLY</text>
+      <text class="s-t2" x="1176" y="160" text-anchor="end">SERVO 04 · TORQUE 24 N·m</text>
+      <g transform="translate(1150 210)">
+        <path class="s-l" d="M0 0h42l18 18h52M42 0v-18M112 18h26M0 14h42l14 14h40"/>
+        <circle class="s-fr" cx="0" cy="0" r="2.4"/><circle class="s-fr" cx="0" cy="14" r="2.4"/>
+        <circle class="s-f" cx="42" cy="-18" r="2.2"/><circle class="s-f" cx="138" cy="18" r="2.2"/><circle class="s-f" cx="96" cy="28" r="2.2"/>
+        <text class="s-t2" x="0" y="42">BUS J2</text>
+      </g>
+      <g transform="translate(1010 760)">
+        <path class="s-l2" d="M0 0h210M0-6v12M210-6v12M0-14V-60M210-14V-60"/>
+        <path class="s-r" d="M0 0l7-4M0 0l7 4M210 0l-7-4M210 0l-7 4"/>
+        <text class="s-t2" x="105" y="18" text-anchor="middle">Ø 240.00</text>
+      </g>
+      <g transform="translate(640 150)"><circle class="s-l" r="7"/><path class="s-l" d="M-14 0h28M0-14v28"/></g>
+      <g transform="translate(1338 690)"><circle class="s-l" r="7"/><path class="s-l" d="M-14 0h28M0-14v28"/></g>
+    </svg>
+  </div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <div class="hero-in">
@@ -218,18 +289,6 @@ body{background:#0b0506;--home-pad:clamp(84px,11vh,132px)}
         <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
         <h3>Community</h3><p>Our Discord is where announcements, study groups and event sign-ups happen.</p><span class="st"><i></i>ONLINE</span></a>
     </div>
-  </section>
-
-<section class="panel" id="join">
-
-    <div class="glow"></div>
-    <h2 class="mega" aria-label="Join the union."><span>JOIN</span><span>THE</span><span>UNION.</span></h2>
-    <div class="ways">
-      <a class="mod" href="https://discord.gg/zHs7e9KayC" target="_blank" rel="noopener noreferrer"><h3>Join the Discord</h3><p>The quickest way in. Announcements, study groups and event sign-ups.</p><span class="st"><i></i>OPEN TO ALL</span></a>
-      <a class="mod" href="events.html"><h3>Come to an event</h3><p>Workshops, game nights and study halls open to every Mechatronics student.</p><span class="st"><i></i>OPEN TO ALL</span></a>
-      <a class="mod" href="team.html"><h3>Help run it</h3><p>Meet the team and see which roles are open this year.</p><span class="st"><i></i>OPEN TO ALL</span></a>
-    </div>
-    <div class="acts"><a href="contact.html" class="btn-primary"><span>Get involved</span></a><a href="team.html" class="btn-ghost"><span>Meet the team</span></a></div>
   </section>
 
 <div class="after">
@@ -303,6 +362,17 @@ body{background:#0b0506;--home-pad:clamp(84px,11vh,132px)}
     </div>
   </section>
 
+  <!-- JOIN: the closing moment on the same surface, before the footer -->
+  <section class="panel" id="join">
+    <h2 class="mega" aria-label="Join the union."><span>JOIN</span><span>THE</span><span>UNION.</span></h2>
+    <div class="ways">
+      <a class="way" href="https://discord.gg/zHs7e9KayC" target="_blank" rel="noopener noreferrer"><span class="way-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v10.5H9.5L4 19z"/><circle cx="8.8" cy="10.2" r="1"/><circle cx="15.2" cy="10.2" r="1"/></svg></span><h3>Join the Discord</h3><p>The quickest way in. Announcements, study groups and event sign-ups.</p><span class="st"><i></i>OPEN TO ALL</span></a>
+      <a class="way" href="events.html"><span class="way-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3M13 15h3M8 18h3"/></svg></span><h3>Come to an event</h3><p>Workshops, game nights and study halls open to every Mechatronics student.</p><span class="st"><i></i>OPEN TO ALL</span></a>
+      <a class="way" href="team.html"><span class="way-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></span><h3>Help run it</h3><p>Meet the team and see which roles are open this year.</p><span class="st"><i></i>OPEN TO ALL</span></a>
+    </div>
+    <div class="acts"><a href="contact.html" class="btn-primary"><span>Get involved</span></a><a href="team.html" class="btn-ghost"><span>Meet the team</span></a></div>
+  </section>
+
   <footer id="footer">
     <div class="container">
       <div class="footer-inner">
@@ -359,8 +429,8 @@ body{background:#0b0506;--home-pad:clamp(84px,11vh,132px)}
     if(document.hidden)return;
     var W=window.__scene, elapsed=(now-t0)/1000;
     /* the readout runs on its own clock, so it shows even if the 3D never loads */
-    var done=W.total>1?W.placed>=W.total:elapsed>2.4, t=Math.max(W.t,elapsed);
-    var av=clamp(ss(.2,.6,t)*(1-ss(9.6,10.6,t)),0,1), show=av>.01;
+    var done=W.total>1?W.placed>=W.total:elapsed>1.9, t=Math.max(W.t,elapsed);
+    var av=clamp(ss(.15,.45,t)*(1-ss(5.2,6.2,t)),0,1), show=av>.01;
     if(A._v!==show){A._v=show; A.style.visibility=show?'visible':'hidden'}
     if(A._o!==av){A._o=av; A.style.opacity=av.toFixed(3); A.style.transform='translate3d(0,'+((1-av)*16).toFixed(1)+'px,0)'}
     if(!show)return;
@@ -470,14 +540,14 @@ const lite=!!(window.MCU&&window.MCU.lite), reduce=matchMedia('(prefers-reduced-
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rnd=Math.random;
 
 /* ---------- renderer, camera, light ---------- */
-const R=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:!lite,powerPreference:'high-performance'});
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:!lite,alpha:true,powerPreference:'high-performance'});
 const dpr=Math.min(devicePixelRatio,lite?1:1.5); R.setPixelRatio(dpr);
-R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b0506);
+R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.14;
+const scene=new THREE.Scene(); scene.background=null;
 const cam=new THREE.PerspectiveCamera(45,1,.1,80);
 scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
-const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(3,5,6); scene.add(sun);
-const glow=new THREE.PointLight(0xe31b23,45,16,2); glow.position.set(0,.4,2.5); scene.add(glow);
+const sun=new THREE.DirectionalLight(0xfff3ea,1.35); sun.position.set(3,5,6); scene.add(sun);
+const glow=new THREE.PointLight(0xe31b23,32,16,2); glow.position.set(0,.4,-1.6); scene.add(glow);
 let composer=null;
 if(!lite){composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,cam));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.5,.55,.3))}
 
@@ -537,9 +607,9 @@ let LW=7.4; if(LW*ROWS/COLS>5) LW=5*COLS/ROWS;
 const CW=LW/COLS, LH=CW*ROWS;
 const pcs=cells.map(([c,r])=>({tx:(c+.5-COLS/2)*CW,ty:(ROWS/2-r-.5)*CW+.25,tz:0,key:c+rnd()*9,o:new THREE.Vector3(rnd()-.5,rnd(),rnd()),cur:new THREE.Vector3(),done:0}));
 pcs.sort((a,b)=>a.key-b.key);
-const N=pcs.length, DUR=.85, BUILD=5.2; W.total=N;
-pcs.forEach((p,i)=>{p.t0=.9+i*(BUILD/N); p.arm=(p.tx>0?1:0)+(p.ty>.25?2:0)});
-const doneAt=pcs[N-1].t0+DUR+1;
+const N=pcs.length, DUR=.55, BUILD=2.5, LEAD=.45; W.total=N;
+pcs.forEach((p,i)=>{p.t0=LEAD+i*(BUILD/N); p.arm=(p.tx>0?1:0)+(p.ty>.25?2:0)});
+const doneAt=pcs[N-1].t0+DUR+.35;
 const cubes=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xffffff,metalness:.85,roughness:.3,envMapIntensity:.8}),N);
 cubes.frustumCulled=false; rig.add(cubes);
 const back=new THREE.Mesh(new THREE.PlaneGeometry(LW*1.03,LH*1.03),new THREE.MeshBasicMaterial({color:0xe31b23,transparent:true,opacity:0,depthWrite:false}));
@@ -551,7 +621,7 @@ const darkM=new THREE.MeshStandardMaterial({color:0x2b2e35,metalness:.8,roughnes
 const steelM=new THREE.MeshStandardMaterial({color:0x9aa0aa,metalness:1,roughness:.18});
 const redM=new THREE.MeshStandardMaterial({color:0xe31b23,emissive:0xe31b23,emissiveIntensity:.9});
 const mk=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o};
-const L=5, Y=new THREE.Vector3(0,1,0), Z=new THREE.Vector3(0,0,1);
+const L=2.2, Y=new THREE.Vector3(0,1,0), Z=new THREE.Vector3(0,0,1);
 const _u=new THREE.Vector3(),_n=new THREE.Vector3(),_E=new THREE.Vector3(),_T=new THREE.Vector3(),_a=new THREE.Vector3(),_h=new THREE.Vector3(),_d=new THREE.Vector3();
 function limb(){
   const g=new THREE.Group();
@@ -571,7 +641,6 @@ const arms=[0,1,2,3].map(i=>{
   A.b=new THREE.Group(); A.b.add(mk(new THREE.BoxGeometry(1.1,.5,1.1),darkM,0,0,0),mk(new THREE.CylinderGeometry(.62,.7,.3,24),steelM,0,.3*A.dy,0),mk(new THREE.TorusGeometry(.66,.04,8,32).rotateX(Math.PI/2),redM,0,.46*A.dy,0));
   rig.add(A.u,A.f,A.sh,A.el,A.g,A.b); return A;
 });
-pcs.forEach(p=>arms[p.arm].q.push(p));
 function place(g,a,d){g.position.copy(a);g.quaternion.setFromUnitVectors(Y,d)}
 function ik(A,T){
   const B=A.base; _u.subVectors(T,B); const d=clamp(_u.length(),1,2*L-.05); _u.normalize();
@@ -587,16 +656,22 @@ function layout(){
   const w=Math.max(1,hero.clientWidth), h=Math.max(1,hero.clientHeight), aspect=w/h;
   W.z0=11;
   const hw=W.z0*.414*aspect, hh=W.z0*.414, tall=aspect<1.05;
-  /* fit the whole rig (logo plus arms, about 13 by 8 units) into the space it gets */
-  const s=tall?Math.min(.58,hw*1.62/13):Math.min(.58,hw*1.04/13);
+  /* fit the whole rig (logo plus its four framing arms, about 14.5 by 11 units) into the space it gets */
+  const s=tall?Math.min(.56,hw*1.8/14.5):Math.min(.56,hw*1.0/14.5);
   rig.scale.setScalar(s);
   W.offX=tall?0:(.5-.72)*2*hw;
-  W.offY=tall?(.68-.5)*2*hh:0;
-  const bx=Math.min(6.5,Math.max(3.4,hw*.9));
-  arms.forEach(A=>{A.base.set(A.sx*bx,A.dy>0?-3.4:3.9,-.4);A.b.position.copy(A.base);A.rest.set(A.sx*1.8,A.dy>0?-2.4:2.9,1.6);A.tg.copy(A.rest);A.open=.3;ik(A,A.rest)});
+  W.offY=tall?(.68-.5)*2*hh:-.045*hh;
+  /* the four arms sit outside the logo corners and reach in only as far as its edge, so they frame it and never cross it */
+  const ex=LW/2, ey=LH/2+.25;
+  arms.forEach(A=>{
+    A.base.set(A.sx*(ex+3.0), A.dy*(ey+2.4), -.3);
+    A.b.position.copy(A.base);
+    A.rest.set(A.sx*(ex+.9), A.dy*(ey+.7), .55);
+    A.tg.copy(A.rest); A.open=.3; ik(A,A.rest);
+  });
   cam.position.set(W.offX,W.offY+.3,W.z0); cam.lookAt(W.offX,W.offY+.2,W.z0-10);
 }
-const start=(A,p,v)=>v.set(A.base.x-A.sx*1.2+p.o.x*1.4,A.base.y+A.dy*(1+p.o.y),A.base.z+1+p.o.z);
+const start=(A,p,v)=>v.set(A.base.x-A.sx*.9+p.o.x*1.0,A.base.y+A.dy*(.5+p.o.y*.6),A.base.z+.7+p.o.z*.5);
 
 /* sparks */
 const SN=400, sp=new Float32Array(SN*3).fill(-999), sv=new Float32Array(SN*3), sl=new Float32Array(SN); let si=0;
@@ -616,8 +691,8 @@ function frame(now){
   if(!onScreen||document.hidden) return;     // hero off screen: draw nothing
   const dt=Math.min(.05,(now-last)/1000); last=now; time+=dt;
   if(!started){started=true;t0=now}
-  const t=reduce?99:(now-t0)/1000-.7; W.t=Math.max(t,0);
-  gu.uT.value=time; gu.uA.value=clamp(t/2.2,0,1); gu.uExp.value=1;
+  const t=reduce?99:(now-t0)/1000-.45; W.t=Math.max(t,0);
+  gu.uT.value=time; gu.uA.value=clamp(t/1.4,0,1); gu.uExp.value=1;
   const spin=.04*dt; galaxy.rotation.y+=spin; galaxy.rotation.x+=spin*.35;
   /* pieces fly from the arms' bins into the logo */
   if(!built){
@@ -635,19 +710,14 @@ function frame(now){
       cubes.setMatrixAt(i,dummy.matrix); cubes.setColorAt(i,col.copy(steel).lerp(hot,flash));
     }
     cubes.instanceMatrix.needsUpdate=true; cubes.instanceColor.needsUpdate=true; W.placed=placed;
-    back.material.opacity=.38*placed/N;
-    if(t>=doneAt){built=true;W.placed=N;back.material.opacity=.38}
+    back.material.opacity=.14*placed/N;
+    if(t>=doneAt){built=true;W.placed=N;back.material.opacity=.14}
   }
-  /* arms track the piece they are carrying */
-  arms.forEach(A=>{
-    while(A.ptr<A.q.length-1&&t>A.q[A.ptr].t0+DUR+.15)A.ptr++;
-    const p=A.q[A.ptr]; let tg=A.rest,w=.06,grip=.3;
-    if(p&&t>p.t0-.45&&t<p.t0+DUR+.2){tg=t<p.t0?start(A,p,_h):p.cur;w=.35;grip=t<p.t0?.3:.07}
-    A.open=lerp(A.open,grip,.25); A.tg.lerp(tg,w); ik(A,A.tg);
-  });
+  /* arms hold their framing pose around the logo: they never reach across it */
+  arms.forEach(A=>{ A.open=lerp(A.open,.3,.1); ik(A,A.rest); });
   for(let i=0;i<SN;i++){if(sl[i]<=0){sp[i*3+1]=-999;continue}sl[i]-=dt;sv[i*3+1]-=5*dt;sp[i*3]+=sv[i*3]*dt;sp[i*3+1]+=sv[i*3+1]*dt;sp[i*3+2]+=sv[i*3+2]*dt}
   sg.attributes.position.needsUpdate=true;
-  glow.intensity=45+12*Math.sin(time*2)*(built?1:.3);
+  glow.intensity=32+10*Math.sin(time*2)*(built?1:.3);
   rig.rotation.y=lerp(rig.rotation.y,mx*.14+Math.sin(time*.4)*.04,.05); rig.rotation.x=lerp(rig.rotation.x,my*.06,.05);
   const ox=W.offX, oy=W.offY, z=W.z0;
   cam.position.set(lerp(cam.position.x,ox+mx*.35,.05), lerp(cam.position.y,oy+.3+Math.sin(time*.3)*.15-my*.12,.05), z);
