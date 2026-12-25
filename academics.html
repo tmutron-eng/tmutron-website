@@ -14,7 +14,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Barlow+Condensed:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
   <style>
     #academics-hero {
       min-height: 60vh;
@@ -690,21 +689,61 @@
     #office-hours { padding: clamp(44px, 6vw, 86px) 0; }
     #ac-quicklinks { background: transparent !important; border-top-color: var(--line) !important; border-bottom-color: var(--line) !important; }
     #footer { background: transparent !important; border-top: 0 !important; }
-    /* ── resource drive hero: full-bleed archive bay with one giant cinematic title ── */
-    #academics-hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(600px,46vw,690px);padding:0;isolation:isolate}
+    /* ── resource drive hero: giant printed title with a bolted glass console under it ── */
+    #academics-hero{display:block;min-height:0;isolation:isolate;
+      padding:calc(var(--nav-h) + clamp(12px,2.2vw,30px) + clamp(54px,12.9vw,236px) * .9 + clamp(28px,3vw,44px)) clamp(20px,5vw,60px) clamp(56px,7vw,92px)}
     #academics-hero .ac-hero-grid{-webkit-mask-image:radial-gradient(ellipse 74% 92% at 50% 42%,#000 4%,transparent 82%);mask-image:radial-gradient(ellipse 74% 92% at 50% 42%,#000 4%,transparent 82%)}
     #academics-hero .ac-hero-glow{animation:acGlowBreath 10s ease-in-out infinite}
 
-    /* full-bleed archive bay cell */
-    #academics-hero .ac-hero-scene{position:absolute;inset:0;width:100%;height:100%;z-index:2;border:0;border-radius:0;box-shadow:none;overflow:hidden;pointer-events:none;
+    /* mechanical console under the title: blurred glass plate bolted to a steel gantry */
+    #academics-hero .ac-hero-console{position:relative;z-index:6;width:min(1060px,100%);margin:0 auto;text-align:center}
+    #academics-hero .ac-hero-console::before{content:'';position:absolute;z-index:0;left:8%;right:8%;top:-8%;bottom:-22%;pointer-events:none;
+      background:radial-gradient(ellipse 58% 62% at 50% 46%,rgba(227,27,35,.34),rgba(255,120,80,.12) 46%,transparent 76%);filter:blur(26px)}
+    #academics-hero .ac-console-gantry{position:absolute;z-index:0;left:0;right:0;top:50%;height:56px;transform:translateY(-50%);pointer-events:none;
       background:
-        radial-gradient(ellipse 58% 54% at 50% 56%,rgba(227,27,35,.15),transparent 72%),
-        radial-gradient(70vw 46vh at 50% 100%,rgba(255,142,88,.08),transparent 70%)}
-    #academics-hero .ac-hero-scene .hero-cell-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;
-      -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 76%,rgba(0,0,0,.72) 89%,rgba(0,0,0,.22) 97%,transparent 100%);
-      mask-image:linear-gradient(180deg,#000 0%,#000 76%,rgba(0,0,0,.72) 89%,rgba(0,0,0,.22) 97%,transparent 100%)}
-    #academics-hero .ac-hero-scene .hero-corner{display:none}
-    #academics-hero .ac-hero-scene .hero-hud{left:auto;right:clamp(20px,5vw,60px);bottom:clamp(16px,2vw,28px);max-width:min(46vw,420px)}
+        repeating-linear-gradient(90deg,rgba(255,236,222,.16) 0 1px,transparent 1px 9px) 26px center/54px 9px no-repeat,
+        repeating-linear-gradient(90deg,rgba(255,236,222,.16) 0 1px,transparent 1px 9px) calc(100% - 26px) center/54px 9px no-repeat,
+        linear-gradient(180deg,#352c29 0%,#211a19 42%,#171211 100%);
+      border-top:1px solid rgba(255,236,222,.16);border-bottom:1px solid rgba(0,0,0,.7);border-radius:2px;
+      box-shadow:0 16px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,236,222,.12)}
+    #academics-hero .ac-console-gantry::before,#academics-hero .ac-console-gantry::after{content:'';position:absolute;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,rgba(227,27,35,0),rgba(227,27,35,.8),rgba(227,27,35,0));opacity:.75}
+    #academics-hero .ac-console-gantry::before{left:14px}
+    #academics-hero .ac-console-gantry::after{right:14px}
+    #academics-hero .ac-gantry-clamp{position:absolute;top:50%;width:34px;height:70px;transform:translateY(-50%);border:1px solid rgba(255,236,222,.16);border-radius:2px;
+      background:linear-gradient(180deg,#3d3330,#1d1615);box-shadow:inset 0 1px 0 rgba(255,236,222,.14),0 8px 18px rgba(0,0,0,.55)}
+    #academics-hero .ac-gantry-clamp::before{content:'';position:absolute;left:50%;top:9px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;
+      background:radial-gradient(circle at 35% 30%,#fff 0,#cfc2b9 32%,#6f615a 68%,#2a211f 100%);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+    #academics-hero .ac-gantry-clamp::after{content:'';position:absolute;left:50%;bottom:10px;width:10px;height:10px;margin-left:-5px;border:1px solid rgba(227,27,35,.8);background:rgba(227,27,35,.32);transform:rotate(45deg);box-shadow:0 0 10px rgba(227,27,35,.5)}
+    #academics-hero .ac-gantry-clamp.cl{left:-7px}
+    #academics-hero .ac-gantry-clamp.cr{right:-7px}
+    #academics-hero .ac-console-plate{position:relative;z-index:1;width:min(880px,100%);margin:0 auto;
+      padding:clamp(22px,2.2vw,30px) clamp(16px,3vw,40px) clamp(22px,2.4vw,28px);
+      background:linear-gradient(180deg,rgba(40,32,31,.66) 0%,rgba(22,17,17,.56) 100%);
+      -webkit-backdrop-filter:blur(18px) saturate(1.18);backdrop-filter:blur(18px) saturate(1.18);
+      border:1px solid rgba(255,236,222,.17);border-radius:4px;
+      box-shadow:0 26px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,242,232,.11),inset 0 0 0 1px rgba(0,0,0,.35)}
+    #academics-hero .ac-console-plate::before{content:'';position:absolute;left:16px;right:16px;top:0;height:3px;pointer-events:none;
+      background:linear-gradient(90deg,rgba(255,236,222,.12) 0 36%,rgba(255,80,66,.9) 44% 56%,rgba(255,236,222,.12) 64%);
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+    #academics-hero .ac-console-brk{position:absolute;width:18px;height:18px;pointer-events:none;opacity:.9}
+    #academics-hero .ac-console-brk.tl{left:8px;top:8px;border-left:2px solid rgba(226,212,202,.55);border-top:2px solid rgba(226,212,202,.55);border-top-left-radius:2px}
+    #academics-hero .ac-console-brk.tr{right:8px;top:8px;border-right:2px solid rgba(226,212,202,.55);border-top:2px solid rgba(226,212,202,.55);border-top-right-radius:2px}
+    #academics-hero .ac-console-brk.bl{left:8px;bottom:8px;border-left:2px solid rgba(226,212,202,.55);border-bottom:2px solid rgba(226,212,202,.55);border-bottom-left-radius:2px}
+    #academics-hero .ac-console-brk.br{right:8px;bottom:8px;border-right:2px solid rgba(226,212,202,.55);border-bottom:2px solid rgba(226,212,202,.55);border-bottom-right-radius:2px}
+    #academics-hero .ac-console-brk::after{content:'';position:absolute;width:5px;height:5px;border-radius:50%;
+      background:radial-gradient(circle at 35% 30%,#fff 0,#d5c8bf 32%,#776961 68%,#2a211f 100%);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+    #academics-hero .ac-console-brk.tl::after{left:4px;top:4px}
+    #academics-hero .ac-console-brk.tr::after{right:4px;top:4px}
+    #academics-hero .ac-console-brk.bl::after{left:4px;bottom:4px}
+    #academics-hero .ac-console-brk.br::after{right:4px;bottom:4px}
+    #academics-hero .ac-console-head{display:flex;align-items:center;gap:10px;margin:0 6px clamp(12px,1.4vw,16px);color:rgba(226,212,202,.75)}
+    #academics-hero .ac-console-tick{flex:1;min-width:18px;height:9px;
+      background:repeating-linear-gradient(90deg,rgba(255,236,222,.24) 0 1px,transparent 1px 7px);
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(90deg,transparent,#000 28%,#000 72%,transparent)}
+    #academics-hero .ac-console-gear{width:15px;height:15px;flex:none;color:rgba(226,212,202,.82)}
+    #academics-hero .ac-console-gear.g2{color:rgba(226,212,202,.55)}
+    #academics-hero .ac-console-code{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#d8ccc4;white-space:nowrap}
+    #academics-hero .ac-console-led{width:6px;height:6px;flex:none;border-radius:50%;background:#ff443c;box-shadow:0 0 8px #ff443c;animation:acConsoleLed 3.2s ease-in-out infinite}
 
     /* soft shade band that lets the title pop over the cell */
     #academics-hero .ac-hero-shade{position:absolute;z-index:3;left:0;right:0;top:0;height:calc(var(--nav-h) + clamp(180px,13.5vw,270px));pointer-events:none;
@@ -746,23 +785,43 @@
       box-shadow:0 0 8px rgba(255,126,84,.85),0 0 18px rgba(227,27,35,.55);
       animation:acEmber var(--d) linear var(--dl) infinite}
 
-    /* copy and buttons sit on a soft scrim in front of the scene */
-    #academics-hero .ac-hero-scrim{position:absolute;z-index:5;left:0;bottom:0;width:min(820px,68%);height:52%;pointer-events:none;
-      background:radial-gradient(ellipse 86% 100% at 0% 100%,rgba(14,10,10,.95) 0%,rgba(14,10,10,.82) 36%,rgba(14,10,10,.42) 62%,rgba(14,10,10,0) 82%)}
-    #academics-hero .ac-hero-copy{position:relative;z-index:6;width:100%;max-width:min(1280px,100%);margin:0 auto;padding:clamp(300px,35vw,470px) clamp(20px,5vw,60px) clamp(30px,3.2vw,48px)}
-    #academics-hero .ac-hero-lede{font-family:var(--font-body);font-size:clamp(15px,1.5vw,18px);color:var(--steel-light);font-weight:300;max-width:470px;line-height:1.6;margin:0;text-shadow:0 1px 16px rgba(8,5,5,.9)}
-    #academics-hero .ac-hero-actions{margin-top:clamp(20px,2.4vw,30px);display:flex;gap:12px;flex-wrap:wrap}
+    /* copy and the three links, centered inside the glass plate */
+    #academics-hero .ac-hero-lede{font-family:var(--font-body);font-size:clamp(14.5px,1.3vw,16.5px);color:#efe6de;font-weight:300;line-height:1.6;max-width:58ch;margin:0 auto;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+    #academics-hero .ac-console-link{display:flex;align-items:center;gap:10px;margin:clamp(12px,1.4vw,16px) 8px 0}
+    #academics-hero .ac-console-link span{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,236,222,0),rgba(255,236,222,.28))}
+    #academics-hero .ac-console-link span:last-child{transform:scaleX(-1)}
+    #academics-hero .ac-console-link i{width:6px;height:6px;flex:none;border:1px solid rgba(255,124,104,.85);background:rgba(227,27,35,.55);transform:rotate(45deg);box-shadow:0 0 10px rgba(227,27,35,.55)}
+    #academics-hero .ac-hero-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:clamp(14px,1.8vw,20px)}
+    #academics-hero .ac-hero-actions .oh-link-btn{box-shadow:0 8px 20px rgba(0,0,0,.35)}
+    #academics-hero .ac-hero-actions .oh-link-btn.ghost{background:rgba(255,236,222,.04)}
+
+    /* small mechanical motion on hover: gears turn, brackets and rails heat up */
+    @media (hover:hover){
+      #academics-hero .ac-console-plate{transition:border-color .35s,box-shadow .35s}
+      #academics-hero .ac-console-gear{transition:transform .9s cubic-bezier(.16,1,.3,1)}
+      #academics-hero .ac-console-brk{transition:border-color .35s}
+      #academics-hero .ac-console-gantry::before,#academics-hero .ac-console-gantry::after{transition:opacity .35s,box-shadow .35s}
+      #academics-hero .ac-console-link i{transition:box-shadow .35s,background .35s}
+      #academics-hero .ac-hero-console:hover .ac-console-plate{border-color:rgba(227,27,35,.44);box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 0 1px rgba(227,27,35,.16),inset 0 1px 0 rgba(255,242,232,.14)}
+      #academics-hero .ac-hero-console:hover .ac-console-brk{border-color:rgba(255,124,104,.9)}
+      #academics-hero .ac-hero-console:hover .ac-console-gear{transform:rotate(42deg)}
+      #academics-hero .ac-hero-console:hover .ac-console-gear.g2{transform:rotate(-42deg)}
+      #academics-hero .ac-hero-console:hover .ac-console-gantry::before,#academics-hero .ac-hero-console:hover .ac-console-gantry::after{opacity:1;box-shadow:0 0 10px rgba(227,27,35,.8)}
+      #academics-hero .ac-hero-console:hover .ac-console-link i{background:rgba(227,27,35,.85);box-shadow:0 0 14px rgba(255,80,66,.9)}
+    }
 
     @keyframes acTitleIn{from{clip-path:inset(-.3em 100% -.34em -.05em);transform:translateY(.05em)}to{clip-path:inset(-.3em -1.2em -.34em -1.2em);transform:none}}
     @keyframes acSheen{0%{background-position:96% 0}12%{background-position:78% 0}52%{background-position:28% 0}64%{background-position:12% 0}100%{background-position:12% 0}}
     @keyframes acEmber{0%{transform:translate3d(0,0,0) scale(.7);opacity:0}14%{opacity:var(--o)}70%{opacity:calc(var(--o) * .65)}100%{transform:translate3d(var(--drift),calc(var(--r) * -1),0) scale(1.15);opacity:0}}
     @keyframes acGlowBreath{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+    @keyframes acConsoleLed{0%,100%{opacity:1}50%{opacity:.32}}
 
-    /* tablets and phones: title + cell in one top band, copy and buttons below */
+    @media (max-width:1040px){
+      #academics-hero .ac-console-gantry{display:none}
+    }
+    /* tablets and phones: two-line title above the centered console */
     @media (max-width:820px){
-      #academics-hero{display:block;min-height:0}
-      #academics-hero .ac-hero-scene{inset:0 0 auto 0;height:clamp(320px,92vw,460px)}
-      #academics-hero .ac-hero-scene .hero-cell-canvas{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 84%,rgba(0,0,0,.6) 94%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 84%,rgba(0,0,0,.6) 94%,transparent 100%)}
+      #academics-hero{padding:calc(var(--nav-h) + clamp(12px,3.2vw,26px) + clamp(60px,19vw,96px) * 1.95 + clamp(20px,5vw,36px)) clamp(16px,4.5vw,24px) clamp(64px,10vw,84px)}
       #academics-hero .ac-hero-big,
       #academics-hero .ac-hero-sheen{top:calc(var(--nav-h) + clamp(12px,3.2vw,26px));text-align:left;font-size:clamp(60px,19vw,96px);line-height:.84}
       #academics-hero .ac-hero-big span,
@@ -772,18 +831,29 @@
       #academics-hero .ac-hero-embers{top:calc(var(--nav-h) + clamp(6px,2.4vw,20px));height:clamp(150px,40vw,250px)}
       #academics-hero .ac-hero-shade{height:calc(var(--nav-h) + clamp(160px,42vw,290px));
         background:linear-gradient(180deg,rgba(14,10,10,.76) 0%,rgba(14,10,10,.42) 46%,rgba(14,10,10,.3) 74%,rgba(14,10,10,0) 100%)}
-      #academics-hero .ac-hero-scrim{display:none}
-      #academics-hero .ac-hero-copy{padding:calc(clamp(320px,92vw,460px) + clamp(8px,2.4vw,22px)) clamp(20px,5vw,60px) clamp(62px,9vw,76px)}
-      #academics-hero .ac-hero-scene .hero-hud{left:clamp(20px,5vw,60px);right:clamp(20px,5vw,60px);bottom:14px;max-width:none;justify-content:space-between}
+      #academics-hero .ac-console-plate{padding:20px 14px 22px}
+      #academics-hero .ac-console-head{gap:8px;margin:0 2px 12px}
+      #academics-hero .ac-console-gear{width:13px;height:13px}
+      #academics-hero .ac-console-code{font-size:8.5px;letter-spacing:.15em;gap:6px}
+      #academics-hero .ac-console-brk{width:14px;height:14px}
+      #academics-hero .ac-console-brk.tl,#academics-hero .ac-console-brk.bl{left:6px}
+      #academics-hero .ac-console-brk.tr,#academics-hero .ac-console-brk.br{right:6px}
+      #academics-hero .ac-console-brk.tl,#academics-hero .ac-console-brk.tr{top:6px}
+      #academics-hero .ac-console-brk.bl,#academics-hero .ac-console-brk.br{bottom:6px}
     }
     @media (prefers-reduced-motion:reduce){
       #academics-hero .ac-hero-big{animation:none;clip-path:none;transform:none}
       #academics-hero .ac-hero-sheen,#academics-hero .ac-hero-embers{display:none}
       #academics-hero .ac-hero-glow{animation:none}
+      #academics-hero .ac-console-led{animation:none}
+      #academics-hero .ac-console-plate,#academics-hero .ac-console-gear,#academics-hero .ac-console-brk,
+      #academics-hero .ac-console-gantry::before,#academics-hero .ac-console-gantry::after,
+      #academics-hero .ac-console-link i{transition:none}
     }
     html.lite #academics-hero .ac-hero-sheen,html.lite #academics-hero .ac-hero-embers{display:none}
     html.lite #academics-hero .ac-hero-big{animation:none;clip-path:none}
     html.lite #academics-hero .ac-hero-glow{animation:none}
+    html.lite #academics-hero .ac-console-led{animation:none}
     .ac-toolbar { background: rgba(23,19,18,.93) !important; border-top-color: var(--line) !important; border-bottom-color: var(--line) !important; }
     #ac-contribute { padding: clamp(48px, 6vw, 86px) 0; }
     #ac-tutoring { padding: clamp(48px, 6vw, 86px) 0; }
@@ -1071,43 +1141,51 @@
     <div class="hud-corner hud-tl"></div><div class="hud-corner hud-tr"></div>
     <div class="hud-corner hud-bl"></div><div class="hud-corner hud-br"></div>
 
-    <!-- full-bleed archive bay robot cell -->
-    <div class="ac-hero-scene rd-stage hero-stage" aria-hidden="true">
-      <canvas id="rd-cell" class="hero-cell-canvas"></canvas>
-      <div class="hero-hud"><i class="hero-hud-led"></i><span>BAY 02 · ARCHIVE DRIVE</span><b id="rd-hud-n">FILES 0 / 7</b></div>
-      <span class="hero-corner hc-tl"></span><span class="hero-corner hc-tr"></span><span class="hero-corner hc-bl"></span><span class="hero-corner hc-br"></span>
-    </div>
-
-    <!-- soft shade band behind the title, then the giant rolled-metal title over the cell -->
+    <!-- soft shade band behind the title, then the giant rolled-metal title -->
     <div class="ac-hero-shade" aria-hidden="true"></div>
     <h1 class="ac-hero-big" aria-label="The Resource Drive.">
       <span class="ac-hero-big-metal" aria-hidden="true">THE RESOURCE</span> <span class="ac-hero-big-hot" aria-hidden="true">DRIVE.</span>
     </h1>
 
-    <!-- light sweep and embers that pass over the letters and the cell -->
+    <!-- light sweep and embers that pass over the letters -->
     <div class="ac-hero-sheen" aria-hidden="true">
       <span class="ac-hero-big-metal">THE RESOURCE</span> <span class="ac-hero-big-hot">DRIVE.</span>
     </div>
     <div class="ac-hero-embers" aria-hidden="true"></div>
-    <div class="ac-hero-scrim" aria-hidden="true"></div>
 
-    <div class="ac-hero-copy">
-      <p class="ac-hero-lede reveal-up delay-2">
-        Past exams, lecture slides and mock finals, organized by course in one shared drive.
-      </p>
-      <div class="ac-hero-actions reveal-up delay-3">
-        <a href="#course-reviews" class="oh-link-btn" style="padding: 16px 24px;font-size:13px;">
-          Course Reviews
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-        </a>
-        <a href="https://drive.google.com/drive/folders/1IYH_3oKZ9xxQHEKsciUeWlGd0ZxcA2xr?usp=sharing" target="_blank" rel="noopener" class="oh-link-btn" style="padding: 16px 24px;font-size:13px;">
-          Open the Resource Drive
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
-        <a href="https://forms.gle/FZHc3XCTvAjBExw76" target="_blank" rel="noopener" class="oh-link-btn ghost" style="padding: 16px 24px;font-size:13px;">
-          Submit Exams &amp; Notes
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </a>
+    <!-- centered bolted glass console: copy and the three links, visible from the start -->
+    <div class="ac-hero-console">
+      <div class="ac-console-gantry" aria-hidden="true">
+        <span class="ac-gantry-clamp cl"></span><span class="ac-gantry-clamp cr"></span>
+      </div>
+      <div class="ac-console-plate">
+        <span class="ac-console-brk tl" aria-hidden="true"></span><span class="ac-console-brk tr" aria-hidden="true"></span>
+        <span class="ac-console-brk bl" aria-hidden="true"></span><span class="ac-console-brk br" aria-hidden="true"></span>
+        <div class="ac-console-head" aria-hidden="true">
+          <span class="ac-console-tick"></span>
+          <svg class="ac-console-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2.6 2.2"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="1.2" fill="#e31b23"/></svg>
+          <span class="ac-console-code"><i class="ac-console-led"></i>RD-02 · RESOURCE CONSOLE</span>
+          <svg class="ac-console-gear g2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2.6 2.2"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="1.2" fill="#e31b23"/></svg>
+          <span class="ac-console-tick"></span>
+        </div>
+        <p class="ac-hero-lede">
+          Past exams, lecture slides and mock finals, organized by course in one shared drive.
+        </p>
+        <div class="ac-console-link" aria-hidden="true"><span></span><i></i><span></span></div>
+        <div class="ac-hero-actions">
+          <a href="#course-reviews" class="oh-link-btn" style="padding: 16px 24px;font-size:13px;">
+            Course Reviews
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </a>
+          <a href="https://drive.google.com/drive/folders/1IYH_3oKZ9xxQHEKsciUeWlGd0ZxcA2xr?usp=sharing" target="_blank" rel="noopener" class="oh-link-btn" style="padding: 16px 24px;font-size:13px;">
+            Open the Resource Drive
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <a href="https://forms.gle/FZHc3XCTvAjBExw76" target="_blank" rel="noopener" class="oh-link-btn ghost" style="padding: 16px 24px;font-size:13px;">
+            Submit Exams &amp; Notes
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -2859,10 +2937,6 @@
         box.appendChild(e);
       }
     })();
-  </script>
-  <script type="module">
-    import {bootHeroCell} from './js/hero-cell.js';
-    bootHeroCell({canvas:document.getElementById('rd-cell'),stage:document.querySelector('.rd-stage'),hero:document.getElementById('academics-hero'),mode:'academics',hudEl:document.getElementById('rd-hud-n'),hudPrefix:'FILES ',verticalFit:4.5,lookY:2.9});
   </script>
 </body>
 </html>
